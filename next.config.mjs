@@ -4,6 +4,7 @@ const nextConfig = {
   poweredByHeader: false,
   allowedDevOrigins: ['192.168.31.151', '192.168.*', 'localhost:3000', 'localhost:3001'],
   experimental: {
+    agentUpgrade: 'security',
     serverActions: {
       bodySizeLimit: '100mb',
     },
