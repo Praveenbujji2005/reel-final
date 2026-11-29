@@ -37,9 +37,9 @@ const INSTANT_PACKAGES = [
     name: 'Vehicle Shoot',
     description: 'Specialized dynamic reels for car & superbike deliveries, unboxings, and rallies.',
     price: '₹3,999',
-    priceSuffix: 'onwards',
+    priceSuffix: '',
     isPopular: false,
-    shootType: 'Vehicle Shoot (From ₹3,999 - Regular / Premium / Drone)',
+    shootType: 'Vehicle Shoot (₹3,999) - Automotive',
     inclusions: [
       'Regular ₹3,999 · Premium ₹4,999 · Drone ₹8,999',
       'Dynamic rolling & tracking shots',
@@ -70,26 +70,6 @@ const INSTANT_PACKAGES = [
       'reelXpress Logo Mandatory',
     ],
     ctaText: 'Book Half Day',
-  },
-  {
-    id: 'instant-full-day',
-    tag: 'EIGHT HOURS',
-    name: 'Full Day',
-    description: 'Complete day-long coverage for exhibitions, major festivals, and marathon events.',
-    price: '₹15,000',
-    priceSuffix: '',
-    isPopular: false,
-    shootType: 'Full Day Plan (₹15,000 - Up to 8 Hours, 7 Reels)',
-    inclusions: [
-      'Covers up to 8 hours event',
-      'Includes 7 High-Impact Edited Reels',
-      'Shot on Latest iPhone',
-      'Priority on-site delivery',
-      'Full event storytelling & coverage',
-      'All RAW footage provided on request',
-      'reelXpress Logo Mandatory',
-    ],
-    ctaText: 'Book Full Day',
   },
 ];
 
@@ -201,29 +181,9 @@ const WEDDING_PACKAGES = [
     ],
     ctaText: 'Book Gold',
   },
-  {
-    id: 'wedding-platinum',
-    tag: 'COMPLETE WEDDING',
-    name: 'Platinum',
-    description: 'For couples who want it all: every moment captured with unmatched attention to detail.',
-    price: '₹99,999',
-    priceSuffix: '',
-    isPopular: false,
-    shootType: 'Wedding Platinum (₹99,999 - Complete Wedding, 25 Reels)',
-    inclusions: [
-      'Covers whole wedding events',
-      'Includes 25 Reels',
-      'Shot on iPhone',
-      'Instant reel delivery',
-      'Interaction videos with complimentary mobile portraits',
-      'Please provide an SD card to receive all raw content if needed',
-      'reelXpress Logo Mandatory',
-    ],
-    ctaText: 'Book Platinum',
-  },
 ];
 
-function PricingCardSkeleton({ count = 4, colsClass = 'md:grid-cols-2 lg:grid-cols-4' }) {
+function PricingCardSkeleton({ count = 3, colsClass = 'md:grid-cols-2 lg:grid-cols-3' }) {
   return (
     <div
       className={`
@@ -263,8 +223,10 @@ function PricingCardSkeleton({ count = 4, colsClass = 'md:grid-cols-2 lg:grid-co
   );
 }
 
-function PriceBox({ price, priceSuffix, tag }) {
-  const cleanSuffix = (priceSuffix || '')
+function PriceBox({ price, priceSuffix, tag, id, name }) {
+  const isVehicle = id === 'instant-vehicle' || name?.toLowerCase().includes('vehicle');
+  const rawSuffix = isVehicle ? (priceSuffix || '').replace(/\bonwards\b/gi, '').trim() : (priceSuffix || '');
+  const cleanSuffix = rawSuffix
     .replace(/\+?\s*18%\s*gst/gi, '')
     .replace(/\+?\s*gst/gi, '')
     .trim();
@@ -318,7 +280,7 @@ function PricingCard({ pkg, onBooking }) {
           {pkg.description}
         </p>
 
-        <PriceBox price={pkg.price} priceSuffix={pkg.priceSuffix} tag={pkg.tag} />
+        <PriceBox price={pkg.price} priceSuffix={pkg.priceSuffix} tag={pkg.tag} id={pkg.id} name={pkg.name} />
 
         <div>
           <span className="text-[11px] font-bold uppercase tracking-widest text-white/40 mb-3.5 block">
@@ -380,8 +342,8 @@ function ScrollRevealPricingCard({ pkg, onBooking, index = 0 }) {
   useEffect(() => {
     if (
       typeof window !== 'undefined' &&
-      (window.innerWidth < 768 ||
-        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches))
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
       setIsVisible(true);
       return;
@@ -562,9 +524,17 @@ export default function PricingSection() {
     const applyPlans = (plans) => {
       if (plans && plans.length > 0) {
         const activePlans = plans.filter((p) => p.enabled !== false);
-        const instant = activePlans.filter((p) => p.category === 'instant');
-        const business = activePlans.filter((p) => p.category === 'business');
-        const wedding = activePlans.filter((p) => p.category === 'wedding');
+        const instant = activePlans
+          .filter((p) => p.category === 'instant' && p.id !== 'instant-full-day')
+          .slice(0, 3)
+          .map((p) => {
+            if (p.id === 'instant-vehicle' || p.name?.toLowerCase().includes('vehicle')) {
+              return { ...p, priceSuffix: (p.priceSuffix || '').replace(/\bonwards\b/gi, '').trim() };
+            }
+            return p;
+          });
+        const business = activePlans.filter((p) => p.category === 'business').slice(0, 3);
+        const wedding = activePlans.filter((p) => p.category === 'wedding').slice(0, 3);
         if (instant.length > 0) setInstantPlans(instant);
         if (business.length > 0) setBusinessPlans(business);
         if (wedding.length > 0) setWeddingPlans(wedding);
@@ -649,7 +619,7 @@ export default function PricingSection() {
     <section className="relative py-16 md:py-24 px-4 sm:px-6 md:px-margin max-w-[1440px] mx-auto scroll-mt-20 md:scroll-mt-28" id="pricing">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[340px] bg-[radial-gradient(ellipse_60%_40%_at_50%_0%,rgba(255,109,41,0.16),transparent_70%)] pointer-events-none -z-10" />
 
-      <div className="flex justify-center mb-10 sm:mb-14 px-2 overflow-x-auto no-scrollbar">
+      <div className="reveal-on-scroll flex justify-center mb-10 sm:mb-14 px-2 overflow-x-auto no-scrollbar">
         <div
           role="tablist"
           aria-label="Pricing Categories"
@@ -681,7 +651,7 @@ export default function PricingSection() {
         </div>
       </div>
 
-      <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
+      <div className="reveal-on-scroll text-center max-w-2xl mx-auto mb-12 sm:mb-16">
         {activeTab === 'wedding' && (
           <>
             <span className="text-[#FF7A33] text-[11px] sm:text-xs font-bold uppercase tracking-[0.25em] block mb-2.5">
@@ -727,11 +697,11 @@ export default function PricingSection() {
 
       {isLoading ? (
         <PricingCardSkeleton
-          count={activeTab === 'business' ? 2 : 4}
+          count={activeTab === 'business' ? 2 : 3}
           colsClass={
             activeTab === 'business'
               ? 'grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto'
-              : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+              : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto'
           }
         />
       ) : (
@@ -747,8 +717,8 @@ export default function PricingSection() {
                 plans={instantPlans}
                 onBooking={handleBooking}
                 category="instant"
-                gridColsClass="md:grid-cols-2 lg:grid-cols-4"
-                maxWClass="max-w-md md:max-w-3xl lg:max-w-7xl"
+                gridColsClass="md:grid-cols-2 lg:grid-cols-3"
+                maxWClass="max-w-md md:max-w-3xl lg:max-w-6xl"
               />
             </div>
           )}
@@ -781,8 +751,8 @@ export default function PricingSection() {
                 plans={weddingPlans}
                 onBooking={handleBooking}
                 category="wedding"
-                gridColsClass="md:grid-cols-2 lg:grid-cols-4"
-                maxWClass="max-w-md md:max-w-3xl lg:max-w-7xl"
+                gridColsClass="md:grid-cols-2 lg:grid-cols-3"
+                maxWClass="max-w-md md:max-w-3xl lg:max-w-6xl"
               />
             </div>
           )}

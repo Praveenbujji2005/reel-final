@@ -19,11 +19,6 @@ export default function WhyUsSection() {
       />
 
       <div className="reveal-on-scroll text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-glass-tinted border border-border-amber text-primary text-label-sm font-label-sm uppercase tracking-widest mb-3 shadow-[0_0_15px_rgba(255,94,30,0.2)]">
-          <span className="w-1.5 h-1.5 rounded-full bg-primary-container rec-indicator" />
-          <span>THE ADVANTAGE</span>
-        </div>
-
         <h2 className="text-3xl sm:text-4xl md:text-headline-lg font-headline-lg font-extrabold text-text-primary tracking-tight flex items-center justify-center gap-2.5 sm:gap-3.5 flex-wrap">
           <span>Why</span>
           <span className="inline-flex items-center align-middle whitespace-nowrap">

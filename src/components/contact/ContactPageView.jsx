@@ -7,6 +7,37 @@ import Navbar from '@/components/layout/Navbar';
 import MobileMenu from '@/components/layout/MobileMenu';
 import Footer from '@/components/layout/Footer';
 
+const EVENT_TYPE_OPTIONS = [
+  'Weddings & Ceremonies (Marriage, Haldi, Sangeet & more)',
+  'Parties & Celebrations (Birthdays, Anniversaries, Housewarmings & more)',
+  'Personal Shoots & Reels (Outfit shoots, Car deliveries, Personal reels & more)',
+  'Business & Brand Content (Decor, Salons, Real Estate, Events & more)',
+  'Something Else (Tell us what you’re looking for)',
+];
+
+const mapShootTypeToOccasion = (typeStr) => {
+  if (!typeStr) return '';
+  const lower = typeStr.toLowerCase();
+  const direct = EVENT_TYPE_OPTIONS.find((opt) => opt.toLowerCase() === lower);
+  if (direct) return direct;
+  if (lower.includes('wedding') || lower.includes('ceremon') || lower.includes('haldi') || lower.includes('sangeet') || lower.includes('reception') || lower.includes('marriage')) {
+    return EVENT_TYPE_OPTIONS[0];
+  }
+  if (lower.includes('party') || lower.includes('celebrat') || lower.includes('birthday') || lower.includes('anniversary') || lower.includes('housewarm')) {
+    return EVENT_TYPE_OPTIONS[1];
+  }
+  if (lower.includes('vehicle') || lower.includes('outfit') || lower.includes('hourly') || lower.includes('half day') || lower.includes('personal') || lower.includes('car')) {
+    return EVENT_TYPE_OPTIONS[2];
+  }
+  if (lower.includes('business') || lower.includes('brand') || lower.includes('corporate') || lower.includes('decor') || lower.includes('salon') || lower.includes('real estate')) {
+    return EVENT_TYPE_OPTIONS[3];
+  }
+  if (lower.includes('luxe')) {
+    return EVENT_TYPE_OPTIONS[0];
+  }
+  return EVENT_TYPE_OPTIONS[4];
+};
+
 export default function ContactPageView() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const todayDate = new Date().toISOString().split('T')[0];
@@ -15,7 +46,7 @@ export default function ContactPageView() {
     fullName: '',
     email: '',
     phone: '',
-    subject: 'Hourly Plan (₹2,200) - Single Event',
+    subject: '',
     eventDate: '',
     city: 'Bengaluru',
     locality: '',
@@ -34,7 +65,8 @@ export default function ContactPageView() {
       const params = new URLSearchParams(window.location.search);
       const serviceParam = params.get('service');
       if (serviceParam) {
-        setFormData((prev) => ({ ...prev, subject: serviceParam }));
+        const mapped = mapShootTypeToOccasion(serviceParam);
+        setFormData((prev) => ({ ...prev, subject: mapped || serviceParam }));
       }
     }
   }, []);
@@ -64,8 +96,8 @@ export default function ContactPageView() {
       errors.phone = 'Please enter a valid 10-digit phone number.';
     }
 
-    if (!formData.subject.trim()) {
-      errors.subject = 'Please select or provide a package / shoot type.';
+    if (!formData.subject || !formData.subject.trim() || formData.subject === 'Select Occasion') {
+      errors.subject = 'Please select an event type.';
     }
 
     if (!formData.eventDate) {
@@ -140,7 +172,7 @@ export default function ContactPageView() {
       fullName: '',
       email: '',
       phone: '',
-      subject: 'Hourly Plan (₹2,200) - Single Event',
+      subject: '',
       eventDate: '',
       city: 'Bengaluru',
       locality: '',
@@ -395,7 +427,7 @@ export default function ContactPageView() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="subject" className="block text-xs font-bold text-text-muted uppercase tracking-wider mb-1.5">
-                        Selected Package <span className="text-primary-container">*</span>
+                        Event Type <span className="text-primary-container">*</span>
                       </label>
                       <select
                         id="subject"
@@ -404,27 +436,19 @@ export default function ContactPageView() {
                         onChange={handleChange}
                         className="w-full px-4 py-3 sm:py-3.5 rounded-xl bg-[#09080b] border border-white/15 text-white text-sm focus:outline-none focus:border-primary-container transition-colors cursor-pointer"
                       >
-                        <option value="Hourly Plan (₹2,200) - Single Event">Hourly Plan (₹2,200) - Single Event</option>
-                        <option value="Vehicle Shoot (₹3,999 onwards) - Automotive">Vehicle Shoot (₹3,999 onwards) - Automotive</option>
-                        <option value="Half Day (₹8,500) - Four Hours">Half Day (₹8,500) - Four Hours</option>
-                        <option value="Full Day (₹15,000) - Eight Hours">Full Day (₹15,000) - Eight Hours</option>
-                        <option value="ReelXpress Luxe (Starts at ₹19,999)">ReelXpress Luxe (Starts at ₹19,999)</option>
-                        <option value="Wedding / Reception Reel Shoot">Wedding / Reception Reel Shoot</option>
-                        <option value="Brand Launch / Corporate Event">Brand Launch / Corporate Event</option>
-                        <option value="Custom / Other">Custom / Other</option>
-                        {formData.subject && ![
-                          'Hourly Plan (₹2,200) - Single Event',
-                          'Vehicle Shoot (₹3,999 onwards) - Automotive',
-                          'Half Day (₹8,500) - Four Hours',
-                          'Full Day (₹15,000) - Eight Hours',
-                          'ReelXpress Luxe (Starts at ₹19,999)',
-                          'Wedding / Reception Reel Shoot',
-                          'Brand Launch / Corporate Event',
-                          'Custom / Other',
-                        ].includes(formData.subject) && (
+                        <option value="" disabled>Select Occasion</option>
+                        {EVENT_TYPE_OPTIONS.map((opt) => (
+                          <option key={opt} value={opt} className="bg-[#110e13] text-white py-1">
+                            {opt}
+                          </option>
+                        ))}
+                        {formData.subject && !EVENT_TYPE_OPTIONS.includes(formData.subject) && formData.subject !== 'Select Occasion' && (
                           <option value={formData.subject}>{formData.subject}</option>
                         )}
                       </select>
+                      {formErrors.subject && (
+                        <p className="text-red-400 text-xs mt-1 font-medium">{formErrors.subject}</p>
+                      )}
                     </div>
 
                     <div>

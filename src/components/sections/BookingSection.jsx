@@ -4,16 +4,36 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { trackEnquiryConversion } from '@/lib/metaPixel';
 
-const SUBJECT_OPTIONS = [
-  'Hourly Plan (₹2,200) - Single Event',
-  'Vehicle Shoot (₹3,999 onwards) - Automotive',
-  'Half Day (₹8,500) - Four Hours',
-  'Full Day (₹15,000) - Eight Hours',
-  'ReelXpress Luxe (Starts at ₹19,999)',
-  'Wedding / Reception Reel Shoot',
-  'Brand Launch / Corporate Event',
-  'Custom / Other',
+const EVENT_TYPE_OPTIONS = [
+  'Weddings & Ceremonies (Marriage, Haldi, Sangeet & more)',
+  'Parties & Celebrations (Birthdays, Anniversaries, Housewarmings & more)',
+  'Personal Shoots & Reels (Outfit shoots, Car deliveries, Personal reels & more)',
+  'Business & Brand Content (Decor, Salons, Real Estate, Events & more)',
+  'Something Else (Tell us what you’re looking for)',
 ];
+
+const mapShootTypeToOccasion = (typeStr) => {
+  if (!typeStr) return '';
+  const lower = typeStr.toLowerCase();
+  const direct = EVENT_TYPE_OPTIONS.find((opt) => opt.toLowerCase() === lower);
+  if (direct) return direct;
+  if (lower.includes('wedding') || lower.includes('ceremon') || lower.includes('haldi') || lower.includes('sangeet') || lower.includes('reception') || lower.includes('marriage')) {
+    return EVENT_TYPE_OPTIONS[0];
+  }
+  if (lower.includes('party') || lower.includes('celebrat') || lower.includes('birthday') || lower.includes('anniversary') || lower.includes('housewarm')) {
+    return EVENT_TYPE_OPTIONS[1];
+  }
+  if (lower.includes('vehicle') || lower.includes('outfit') || lower.includes('hourly') || lower.includes('half day') || lower.includes('personal') || lower.includes('car')) {
+    return EVENT_TYPE_OPTIONS[2];
+  }
+  if (lower.includes('business') || lower.includes('brand') || lower.includes('corporate') || lower.includes('decor') || lower.includes('salon') || lower.includes('real estate')) {
+    return EVENT_TYPE_OPTIONS[3];
+  }
+  if (lower.includes('luxe')) {
+    return EVENT_TYPE_OPTIONS[0];
+  }
+  return EVENT_TYPE_OPTIONS[4];
+};
 
 export default function BookingSection({ onBookingSuccess }) {
   const todayDate = new Date().toISOString().split('T')[0];
@@ -22,7 +42,7 @@ export default function BookingSection({ onBookingSuccess }) {
     fullName: '',
     email: '',
     phone: '',
-    subject: SUBJECT_OPTIONS[0],
+    subject: '',
     eventDate: '',
     city: 'Bengaluru',
     locality: '',
@@ -44,12 +64,10 @@ export default function BookingSection({ onBookingSuccess }) {
   useEffect(() => {
     const handleSelectType = (e) => {
       if (e.detail?.type) {
-        const matching = SUBJECT_OPTIONS.find((opt) =>
-          opt.toLowerCase().includes(e.detail.type.toLowerCase())
-        );
+        const mapped = mapShootTypeToOccasion(e.detail.type);
         setFormData((prev) => ({
           ...prev,
-          subject: matching || e.detail.type,
+          subject: mapped || e.detail.type,
         }));
       }
     };
@@ -84,8 +102,8 @@ export default function BookingSection({ onBookingSuccess }) {
       errors.phone = 'Please enter a valid 10-digit phone number.';
     }
 
-    if (!formData.subject.trim()) {
-      errors.subject = 'Please select a package / shoot type.';
+    if (!formData.subject || !formData.subject.trim() || formData.subject === 'Select Occasion') {
+      errors.subject = 'Please select an event type.';
     }
 
     if (!formData.eventDate) {
@@ -158,7 +176,7 @@ export default function BookingSection({ onBookingSuccess }) {
         fullName: '',
         email: '',
         phone: '',
-        subject: SUBJECT_OPTIONS[0],
+        subject: '',
         eventDate: '',
         message: '',
         website_trap: '',
@@ -362,7 +380,7 @@ export default function BookingSection({ onBookingSuccess }) {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label htmlFor="booking-subject" className="block text-xs font-bold text-text-muted uppercase tracking-wider mb-1.5">
-                          Selected Package <span className="text-primary-container">*</span>
+                          Event Type <span className="text-primary-container">*</span>
                         </label>
                         <select
                           id="booking-subject"
@@ -371,11 +389,15 @@ export default function BookingSection({ onBookingSuccess }) {
                           onChange={handleChange}
                           className="w-full px-4 py-3 rounded-xl bg-[#09080b] border border-white/15 text-white text-sm focus:outline-none focus:border-primary-container transition-colors cursor-pointer"
                         >
-                          {SUBJECT_OPTIONS.map((opt) => (
+                          <option value="" disabled>Select Occasion</option>
+                          {EVENT_TYPE_OPTIONS.map((opt) => (
                             <option key={opt} value={opt} className="bg-[#110e13] text-white py-1">
                               {opt}
                             </option>
                           ))}
+                          {formData.subject && !EVENT_TYPE_OPTIONS.includes(formData.subject) && formData.subject !== 'Select Occasion' && (
+                            <option value={formData.subject}>{formData.subject}</option>
+                          )}
                         </select>
                         {formErrors.subject && (
                           <p className="text-red-400 text-xs mt-1 font-medium">{formErrors.subject}</p>

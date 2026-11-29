@@ -163,16 +163,6 @@ export default function LuxeSection() {
           backdrop-filter: blur(14px);
           -webkit-backdrop-filter: blur(14px);
           border: 1px solid rgba(212, 175, 55, 0.18);
-          transition: border-color 0.3s ease,
-                      background-color 0.3s ease,
-                      transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-          animation: luxeFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-        }
-
-        .luxe-feature-row:hover {
-          border-color: rgba(249, 226, 125, 0.55);
-          background-color: rgba(70, 37, 20, 0.45);
-          transform: translateX(6px);
         }
 
         @keyframes luxeFadeUp {
@@ -187,7 +177,15 @@ export default function LuxeSection() {
         }
       `}</style>
 
-      <div className="relative z-10 w-full">
+      <div className="reveal-on-scroll relative z-10 w-full rounded-3xl sm:rounded-[36px] bg-[#161218]/55 backdrop-blur-2xl border border-white/10 sm:border-[#D4AF37]/25 shadow-[0_24px_60px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.12)] p-6 sm:p-10 md:p-12 lg:p-14 overflow-hidden">
+        <div
+          className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-gradient-to-br from-[#D4AF37]/12 to-transparent blur-3xl pointer-events-none -z-10"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-gradient-to-tr from-[#FF7A33]/08 to-transparent blur-3xl pointer-events-none -z-10"
+          aria-hidden="true"
+        />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
           <div className="lg:col-span-7 flex flex-col items-start text-left space-y-5 sm:space-y-6">
             <div className="flex items-center">

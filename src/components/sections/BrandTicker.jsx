@@ -10,7 +10,7 @@ export default function BrandTicker() {
 
   return (
     <section
-      className="py-12 md:py-16 border-y border-border-specular/40 bg-surface-deep/70 overflow-hidden relative select-none"
+      className="reveal-on-scroll py-12 md:py-16 border-y border-border-specular/40 bg-surface-deep/70 overflow-hidden relative select-none"
       aria-label="Client Brands Ticker"
     >
       <div className="absolute left-0 inset-y-0 w-24 sm:w-40 bg-gradient-to-r from-background via-background/80 to-transparent z-10 pointer-events-none" />

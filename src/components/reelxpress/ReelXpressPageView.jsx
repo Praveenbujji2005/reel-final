@@ -121,9 +121,6 @@ export default function ReelXpressPageView() {
 
         <section className="py-12 px-6 md:px-margin max-w-[1440px] mx-auto mb-20">
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="text-primary text-xs sm:text-sm font-bold uppercase tracking-[0.2em] block mb-2">
-              THE ADVANTAGE
-            </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
               Built for Speed. Tuned for Reach.
             </h2>

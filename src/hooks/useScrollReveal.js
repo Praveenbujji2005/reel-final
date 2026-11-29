@@ -35,7 +35,7 @@ export function useScrollReveal() {
 
     const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
     revealElements.forEach((el) => {
-      if (el.closest('#hero')) {
+      if (el.closest('#hero') && !el.closest('#showcase')) {
         markRevealed(el);
         return;
       }

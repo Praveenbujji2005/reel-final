@@ -516,14 +516,6 @@ html.js-ready .reveal-scale-on-scroll[data-revealed="true"],
 .delay-200 { transition-delay: 200ms !important; }
 .delay-300 { transition-delay: 300ms !important; }
 .delay-400 { transition-delay: 400ms !important; }
-#hero .reveal-on-scroll,
-#hero .reveal-scale-on-scroll,
-#showcase,
-#showcase .reveal-on-scroll,
-#showcase .reveal-scale-on-scroll {
-  opacity: 1 !important;
-  transform: none !important;
-}
 @media (prefers-reduced-motion: reduce) {
   .reveal-on-scroll,
   .reveal-scale-on-scroll,
@@ -1173,7 +1165,7 @@ body {
 @keyframes heroEntranceAnim {
   0% {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(44px);
   }
   100% {
     opacity: 1;
@@ -1182,25 +1174,25 @@ body {
 }
 
 .hero-animate-1 {
-  animation: heroEntranceAnim 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+  animation: heroEntranceAnim 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
 }
 .hero-animate-2 {
-  animation: heroEntranceAnim 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+  animation: heroEntranceAnim 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
 }
 .hero-animate-3 {
-  animation: heroEntranceAnim 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+  animation: heroEntranceAnim 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
 }
 .hero-animate-4 {
-  animation: heroEntranceAnim 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+  animation: heroEntranceAnim 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
 }
 .hero-animate-5 {
-  animation: heroEntranceAnim 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
+  animation: heroEntranceAnim 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
 }
 .hero-animate-6 {
-  animation: heroEntranceAnim 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+  animation: heroEntranceAnim 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
 }
 .hero-animate-7 {
-  animation: heroEntranceAnim 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.65s both;
+  animation: heroEntranceAnim 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.65s both;
 }
 .btn-glass-creator {
   background: rgba(22, 17, 24, 0.50);

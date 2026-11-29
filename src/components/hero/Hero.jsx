@@ -133,7 +133,7 @@ export default function Hero({ onShowToast }) {
         aria-hidden="true"
       />
 
-      <h1 className="reveal-on-scroll hero-animate-1 text-white w-full max-w-6xl mx-auto mb-6 sm:mb-8 select-none text-center">
+      <h1 className="hero-animate-1 text-white w-full max-w-6xl mx-auto mb-6 sm:mb-8 select-none text-center">
         <span className="inline-flex flex-wrap items-center justify-center text-[clamp(15px,4.3vw,52px)] font-extrabold tracking-tight leading-[1.2]">
           <span className="whitespace-nowrap">Shoot The Moment</span>
           <img
@@ -149,11 +149,11 @@ export default function Hero({ onShowToast }) {
         </span>
       </h1>
 
-      <p className="reveal-on-scroll hero-animate-3 text-sm sm:text-lg md:text-xl font-normal text-white/75 max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed">
+      <p className="hero-animate-3 text-sm sm:text-lg md:text-xl font-normal text-white/75 max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed">
         You live the moment. reelXpress captures it — instantly. Shot on latest iPhone gear with on-spot live editing.
       </p>
 
-      <div className="hidden md:flex reveal-on-scroll hero-animate-4 relative z-30 w-full max-w-xl mx-auto flex-row items-center justify-center gap-6 mb-10 px-4">
+      <div className="hidden md:flex hero-animate-4 relative z-30 w-full max-w-xl mx-auto flex-row items-center justify-center gap-6 mb-10 px-4">
         <a
           href="#booking"
           onClick={handleBookNow}
@@ -165,7 +165,7 @@ export default function Hero({ onShowToast }) {
         </a>
       </div>
 
-      <div className="hidden md:block reveal-on-scroll hero-animate-5 relative z-30 w-full max-w-3xl mx-auto mb-14 px-4">
+      <div className="hidden md:block hero-animate-5 relative z-30 w-full max-w-3xl mx-auto mb-14 px-4">
         <div className="grid grid-cols-3 gap-6">
           <StatCard value="10,000+" label="Reels delivered" />
           <StatCard value="12,000+" label="Booking Done" />
@@ -283,11 +283,7 @@ export default function Hero({ onShowToast }) {
           aria-hidden="true"
         />
 
-        <div className="relative text-center max-w-3xl mx-auto mb-6 md:mb-10 z-20">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-glass-tinted border border-border-amber text-primary text-label-sm font-label-sm uppercase tracking-widest mb-3 shadow-[0_0_15px_rgba(255,94,30,0.2)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary-container rec-indicator" />
-            <span>LIVE FEED</span>
-          </div>
+        <div className="reveal-on-scroll relative text-center max-w-3xl mx-auto mb-6 md:mb-10 z-20">
           <h2 className="text-3xl md:text-headline-lg font-display-xl font-extrabold text-text-primary tracking-tight mb-2">
             THE REAL WORK
           </h2>
