@@ -128,6 +128,15 @@ export default function BookingModal({ isOpen, bookingDetails, onClose }) {
             <span className="text-white/80">Date:</span>
             <span className="text-white font-medium">{formattedDate}</span>
           </div>
+          {(bookingDetails?.startTime || bookingDetails?.eventStartTime) && (
+            <div className="flex justify-between items-center">
+              <span className="text-white/80">Time:</span>
+              <span className="text-white font-medium">
+                {bookingDetails?.eventStartTime || bookingDetails?.startTime}
+                {(bookingDetails?.eventEndTime || bookingDetails?.endTime) ? ` - ${bookingDetails?.eventEndTime || bookingDetails?.endTime}` : ''}
+              </span>
+            </div>
+          )}
           <div className="flex justify-between items-center">
             <span className="text-white/80">City Zone:</span>
             <span className="text-white font-medium">{bookingDetails?.city || 'Bengaluru'}</span>

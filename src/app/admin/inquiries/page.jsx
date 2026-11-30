@@ -316,7 +316,9 @@ export default function AdminInquiriesPage() {
     const email = inq.email || 'Not provided';
     const service = inq.selectedService || inq.serviceType || 'General Shoot';
     const shootDate = inq.eventDate || inq.date || 'Not specified';
-    const shootTime = inq.eventTime || inq.time || '';
+    const shootStartTime = inq.eventStartTime || inq.startTime || '';
+    const shootEndTime = inq.eventEndTime || inq.endTime || '';
+    const shootTimeStr = shootStartTime && shootEndTime ? `${shootStartTime} - ${shootEndTime}` : (shootStartTime || inq.eventTime || inq.time || '');
     const city = inq.city || 'Bengaluru';
     const locality = inq.locality || '';
     const status = inq.status || 'New';
@@ -331,7 +333,7 @@ export default function AdminInquiriesPage() {
       `📞 Phone: ${phone}`,
       `✉️ Email: ${email}`,
       `🎬 Service: ${service}`,
-      `📅 Shoot Date: ${shootDate}${shootTime ? ` at ${shootTime}` : ''}`,
+      `📅 Shoot Date: ${shootDate}${shootTimeStr ? ` (${shootTimeStr})` : ''}`,
       `📍 Location: ${locality ? `${locality}, ` : ''}${city}, India`,
       `📌 Status: ${status}`,
       `🌐 Source: ${source}`,
@@ -544,6 +546,8 @@ export default function AdminInquiriesPage() {
       'Phone',
       'Selected Package / Service',
       'Event Date',
+      'Event Start Time',
+      'Event End Time',
       'City',
       'Locality',
       'Status',
@@ -560,6 +564,8 @@ export default function AdminInquiriesPage() {
       `"${(inq.phone || '').replace(/"/g, '""')}"`,
       `"${(inq.selectedService || inq.package || inq.companyName || '').replace(/"/g, '""')}"`,
       `"${(inq.eventDate || inq.date || '').replace(/"/g, '""')}"`,
+      `"${(inq.eventStartTime || inq.startTime || '').replace(/"/g, '""')}"`,
+      `"${(inq.eventEndTime || inq.endTime || '').replace(/"/g, '""')}"`,
       `"${(inq.city || 'Bengaluru').replace(/"/g, '""')}"`,
       `"${(inq.locality || '').replace(/"/g, '""')}"`,
       `"${(inq.status || 'New').replace(/"/g, '""')}"`,
@@ -927,6 +933,11 @@ export default function AdminInquiriesPage() {
                         <div className="text-xs text-white">
                           📅 {inq.eventDate || 'Date not specified'}
                         </div>
+                        {(inq.eventStartTime || inq.startTime || inq.eventEndTime || inq.endTime) && (
+                          <div className="text-[11px] text-[#F28C3C] mt-0.5 font-medium">
+                            ⏰ {inq.eventStartTime || inq.startTime || '--:--'} - {inq.eventEndTime || inq.endTime || '--:--'}
+                          </div>
+                        )}
                         <div className="text-[11px] text-text-muted mt-0.5">
                           📍 {inq.locality ? `${inq.locality}, ` : ''}{inq.city || 'Bengaluru'}
                         </div>
@@ -1175,6 +1186,17 @@ export default function AdminInquiriesPage() {
                   </span>
                   <span className="text-white font-semibold">
                     {selectedInquiry.eventDate || 'Not specified'}
+                  </span>
+                </div>
+
+                <div>
+                  <span className="text-[11px] uppercase tracking-wider text-text-muted font-bold block mb-1">
+                    Event Time
+                  </span>
+                  <span className="text-white font-semibold">
+                    {(selectedInquiry.eventStartTime || selectedInquiry.startTime || selectedInquiry.eventEndTime || selectedInquiry.endTime)
+                      ? `${selectedInquiry.eventStartTime || selectedInquiry.startTime || '--:--'} - ${selectedInquiry.eventEndTime || selectedInquiry.endTime || '--:--'}`
+                      : 'Not specified'}
                   </span>
                 </div>
 

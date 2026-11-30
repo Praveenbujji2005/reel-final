@@ -55,6 +55,9 @@ export function normalizeEnquiry(id, raw = {}) {
   const city = raw.city || 'Bengaluru';
   const locality = raw.locality || raw.area || '';
   const eventDate = raw.eventDate || raw.date || '';
+  const eventStartTime = raw.eventStartTime || raw.startTime || '';
+  const eventEndTime = raw.eventEndTime || raw.endTime || '';
+  const eventTime = raw.eventTime || (eventStartTime && eventEndTime ? `${eventStartTime} - ${eventEndTime}` : (eventStartTime || ''));
   const status = raw.status || 'New';
   const sourcePage = raw.sourcePage || raw.source || 'Website Booking Form';
   const createdAt = raw.createdAt || new Date().toISOString();
@@ -113,6 +116,11 @@ export function normalizeEnquiry(id, raw = {}) {
     city,
     locality,
     eventDate,
+    eventStartTime,
+    eventEndTime,
+    startTime: eventStartTime,
+    endTime: eventEndTime,
+    eventTime,
     status,
     sourcePage,
     source: sourcePage,
@@ -192,6 +200,9 @@ export async function createEnquiry(enquiryData) {
   const city = (enquiryData.city || 'Bengaluru').trim();
   const locality = (enquiryData.locality || enquiryData.area || '').trim();
   const eventDate = enquiryData.eventDate || enquiryData.date || '';
+  const eventStartTime = enquiryData.eventStartTime || enquiryData.startTime || '';
+  const eventEndTime = enquiryData.eventEndTime || enquiryData.endTime || '';
+  const eventTime = enquiryData.eventTime || (eventStartTime && eventEndTime ? `${eventStartTime} - ${eventEndTime}` : (eventStartTime || ''));
   const sourcePage = enquiryData.sourcePage || enquiryData.source || 'Booking Section';
   const createdAt = new Date().toISOString();
 
@@ -208,6 +219,11 @@ export async function createEnquiry(enquiryData) {
     city,
     locality,
     eventDate,
+    eventStartTime,
+    eventEndTime,
+    startTime: eventStartTime,
+    endTime: eventEndTime,
+    eventTime,
     status: 'New',
     sourcePage,
     source: sourcePage,

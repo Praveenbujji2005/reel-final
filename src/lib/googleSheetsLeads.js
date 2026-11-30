@@ -15,6 +15,12 @@ export function isGoogleSheetsSyncEnabled() {
 
 function toSheetLead(enquiry) {
   const email = String(enquiry.email || '');
+  const startTime = enquiry.eventStartTime || enquiry.startTime || '';
+  const endTime = enquiry.eventEndTime || enquiry.endTime || '';
+  const timeStr = startTime && endTime ? `${startTime} - ${endTime}` : (startTime || '');
+  const dateStr = enquiry.eventDate || enquiry.date || '';
+  const compositeDate = dateStr && timeStr ? `${dateStr} (${timeStr})` : (dateStr || timeStr);
+
   return {
     id: enquiry.id,
     createdAt: enquiry.createdAt,
@@ -22,7 +28,13 @@ function toSheetLead(enquiry) {
     phone: enquiry.phone,
     email: email.endsWith(PLACEHOLDER_EMAIL_DOMAIN) ? '' : email,
     selectedService: enquiry.selectedService,
-    eventDate: enquiry.eventDate,
+    eventDate: compositeDate,
+    rawEventDate: dateStr,
+    eventStartTime: startTime,
+    eventEndTime: endTime,
+    startTime,
+    endTime,
+    eventTime: timeStr,
     city: enquiry.city,
     locality: enquiry.locality,
     companyName: enquiry.companyName,

@@ -72,6 +72,9 @@ export async function POST(request) {
     const city = sanitizeString(body.city || 'Bengaluru', 60);
     const locality = sanitizeString(body.locality || body.area || '', 100);
     const eventDate = sanitizeString(body.eventDate || body.date || '', 30);
+    const eventStartTime = sanitizeString(body.eventStartTime || body.startTime || '', 30);
+    const eventEndTime = sanitizeString(body.eventEndTime || body.endTime || '', 30);
+    const eventTime = eventStartTime && eventEndTime ? `${eventStartTime} - ${eventEndTime}` : (eventStartTime || '');
     const sourcePage = sanitizeString(body.sourcePage || body.source || 'Website Booking Form', 100);
     const createdAt = new Date().toISOString();
 
@@ -88,6 +91,11 @@ export async function POST(request) {
       city,
       locality,
       eventDate,
+      eventStartTime,
+      eventEndTime,
+      startTime: eventStartTime,
+      endTime: eventEndTime,
+      eventTime,
       status: 'New',
       sourcePage,
       createdAt,

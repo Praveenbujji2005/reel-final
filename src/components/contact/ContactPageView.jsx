@@ -7,35 +7,33 @@ import Navbar from '@/components/layout/Navbar';
 import MobileMenu from '@/components/layout/MobileMenu';
 import Footer from '@/components/layout/Footer';
 
-const EVENT_TYPE_OPTIONS = [
-  'Weddings & Ceremonies (Marriage, Haldi, Sangeet & more)',
-  'Parties & Celebrations (Birthdays, Anniversaries, Housewarmings & more)',
-  'Personal Shoots & Reels (Outfit shoots, Car deliveries, Personal reels & more)',
-  'Business & Brand Content (Decor, Salons, Real Estate, Events & more)',
-  'Something Else (Tell us what you’re looking for)',
+const PACKAGE_OPTIONS = [
+  'Hourly · ₹2,200/hr',
+  'Vehicle Shoot · ₹3,999',
+  'Half Day · ₹8,500',
+  'Wedding · Basic · ₹14,999',
+  'Wedding · Silver · ₹44,999',
+  'Wedding · Gold · ₹59,999',
+  'Wedding · Platinum · ₹99,999',
+  'Wedding · Luxe · Starts at ₹20,000',
+  'Business · Customised Pricing',
 ];
 
-const mapShootTypeToOccasion = (typeStr) => {
+const mapShootTypeToPackage = (typeStr) => {
   if (!typeStr) return '';
   const lower = typeStr.toLowerCase();
-  const direct = EVENT_TYPE_OPTIONS.find((opt) => opt.toLowerCase() === lower);
+  const direct = PACKAGE_OPTIONS.find((opt) => opt.toLowerCase() === lower);
   if (direct) return direct;
-  if (lower.includes('wedding') || lower.includes('ceremon') || lower.includes('haldi') || lower.includes('sangeet') || lower.includes('reception') || lower.includes('marriage')) {
-    return EVENT_TYPE_OPTIONS[0];
-  }
-  if (lower.includes('party') || lower.includes('celebrat') || lower.includes('birthday') || lower.includes('anniversary') || lower.includes('housewarm')) {
-    return EVENT_TYPE_OPTIONS[1];
-  }
-  if (lower.includes('vehicle') || lower.includes('outfit') || lower.includes('hourly') || lower.includes('half day') || lower.includes('personal') || lower.includes('car')) {
-    return EVENT_TYPE_OPTIONS[2];
-  }
-  if (lower.includes('business') || lower.includes('brand') || lower.includes('corporate') || lower.includes('decor') || lower.includes('salon') || lower.includes('real estate')) {
-    return EVENT_TYPE_OPTIONS[3];
-  }
-  if (lower.includes('luxe')) {
-    return EVENT_TYPE_OPTIONS[0];
-  }
-  return EVENT_TYPE_OPTIONS[4];
+  if (lower.includes('hourly')) return PACKAGE_OPTIONS[0];
+  if (lower.includes('vehicle') || lower.includes('automotive') || lower.includes('car')) return PACKAGE_OPTIONS[1];
+  if (lower.includes('half day') || lower.includes('four hours')) return PACKAGE_OPTIONS[2];
+  if (lower.includes('basic')) return PACKAGE_OPTIONS[3];
+  if (lower.includes('silver')) return PACKAGE_OPTIONS[4];
+  if (lower.includes('gold')) return PACKAGE_OPTIONS[5];
+  if (lower.includes('platinum')) return PACKAGE_OPTIONS[6];
+  if (lower.includes('luxe')) return PACKAGE_OPTIONS[7];
+  if (lower.includes('business') || lower.includes('brand') || lower.includes('corporate') || lower.includes('custom')) return PACKAGE_OPTIONS[8];
+  return typeStr;
 };
 
 export default function ContactPageView() {
@@ -48,6 +46,8 @@ export default function ContactPageView() {
     phone: '',
     subject: '',
     eventDate: '',
+    eventStartTime: '',
+    eventEndTime: '',
     city: 'Bengaluru',
     locality: '',
     message: '',
@@ -65,7 +65,7 @@ export default function ContactPageView() {
       const params = new URLSearchParams(window.location.search);
       const serviceParam = params.get('service');
       if (serviceParam) {
-        const mapped = mapShootTypeToOccasion(serviceParam);
+        const mapped = mapShootTypeToPackage(serviceParam);
         setFormData((prev) => ({ ...prev, subject: mapped || serviceParam }));
       }
     }
@@ -96,14 +96,22 @@ export default function ContactPageView() {
       errors.phone = 'Please enter a valid 10-digit phone number.';
     }
 
-    if (!formData.subject || !formData.subject.trim() || formData.subject === 'Select Occasion') {
-      errors.subject = 'Please select an event type.';
+    if (!formData.subject || !formData.subject.trim() || formData.subject === 'Select Occasion' || formData.subject === 'Select a package') {
+      errors.subject = 'Please select a package.';
     }
 
     if (!formData.eventDate) {
       errors.eventDate = 'Please select your event / shoot date.';
     } else if (formData.eventDate < todayDate) {
       errors.eventDate = 'Shoot date cannot be in the past.';
+    }
+
+    if (!formData.eventStartTime) {
+      errors.eventStartTime = 'Please select event start time.';
+    }
+
+    if (!formData.eventEndTime) {
+      errors.eventEndTime = 'Please select event end time.';
     }
 
     setFormErrors(errors);
@@ -128,11 +136,16 @@ export default function ContactPageView() {
       email: formData.email.trim(),
       phone: formData.phone.trim(),
       companyName: formData.subject.trim(),
-      selectedService: formData.subject.trim() || 'Hourly Plan',
-      serviceType: formData.subject.trim() || 'Hourly Plan',
+      selectedService: formData.subject.trim() || 'Hourly · ₹2,200/hr',
+      serviceType: formData.subject.trim() || 'Hourly · ₹2,200/hr',
       package: formData.subject.trim(),
       eventDate: formData.eventDate,
       date: formData.eventDate,
+      eventStartTime: formData.eventStartTime,
+      eventEndTime: formData.eventEndTime,
+      startTime: formData.eventStartTime,
+      endTime: formData.eventEndTime,
+      eventTime: formData.eventStartTime && formData.eventEndTime ? `${formData.eventStartTime} - ${formData.eventEndTime}` : formData.eventStartTime,
       city: formData.city.trim() || 'Bengaluru',
       locality: formData.locality.trim(),
       enquiryMessage: formData.message.trim() || 'No additional notes provided.',
@@ -174,6 +187,8 @@ export default function ContactPageView() {
       phone: '',
       subject: '',
       eventDate: '',
+      eventStartTime: '',
+      eventEndTime: '',
       city: 'Bengaluru',
       locality: '',
       message: '',
@@ -427,7 +442,7 @@ export default function ContactPageView() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="subject" className="block text-xs font-bold text-text-muted uppercase tracking-wider mb-1.5">
-                        Event Type <span className="text-primary-container">*</span>
+                        Package Type <span className="text-primary-container">*</span>
                       </label>
                       <select
                         id="subject"
@@ -436,13 +451,13 @@ export default function ContactPageView() {
                         onChange={handleChange}
                         className="w-full px-4 py-3 sm:py-3.5 rounded-xl bg-[#09080b] border border-white/15 text-white text-sm focus:outline-none focus:border-primary-container transition-colors cursor-pointer"
                       >
-                        <option value="" disabled>Select Occasion</option>
-                        {EVENT_TYPE_OPTIONS.map((opt) => (
+                        <option value="" disabled>Select a package</option>
+                        {PACKAGE_OPTIONS.map((opt) => (
                           <option key={opt} value={opt} className="bg-[#110e13] text-white py-1">
                             {opt}
                           </option>
                         ))}
-                        {formData.subject && !EVENT_TYPE_OPTIONS.includes(formData.subject) && formData.subject !== 'Select Occasion' && (
+                        {formData.subject && !PACKAGE_OPTIONS.includes(formData.subject) && formData.subject !== 'Select a package' && (
                           <option value={formData.subject}>{formData.subject}</option>
                         )}
                       </select>
@@ -469,6 +484,48 @@ export default function ContactPageView() {
                       />
                       {formErrors.eventDate && (
                         <p className="text-red-400 text-xs mt-1 font-medium">{formErrors.eventDate}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="eventStartTime" className="block text-xs font-bold text-text-muted uppercase tracking-wider mb-1.5">
+                        Event Start Time <span className="text-primary-container">*</span>
+                      </label>
+                      <input
+                        type="time"
+                        id="eventStartTime"
+                        name="eventStartTime"
+                        value={formData.eventStartTime}
+                        onChange={handleChange}
+                        className={`w-full px-4 py-3 sm:py-3.5 rounded-xl bg-[#09080b] border ${
+                          formErrors.eventStartTime ? 'border-red-500 ring-1 ring-red-500' : 'border-white/15 focus:border-primary-container'
+                        } text-white placeholder-text-muted/40 text-sm focus:outline-none transition-colors [color-scheme:dark]`}
+                        required
+                      />
+                      {formErrors.eventStartTime && (
+                        <p className="text-red-400 text-xs mt-1 font-medium">{formErrors.eventStartTime}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label htmlFor="eventEndTime" className="block text-xs font-bold text-text-muted uppercase tracking-wider mb-1.5">
+                        Event End Time <span className="text-primary-container">*</span>
+                      </label>
+                      <input
+                        type="time"
+                        id="eventEndTime"
+                        name="eventEndTime"
+                        value={formData.eventEndTime}
+                        onChange={handleChange}
+                        className={`w-full px-4 py-3 sm:py-3.5 rounded-xl bg-[#09080b] border ${
+                          formErrors.eventEndTime ? 'border-red-500 ring-1 ring-red-500' : 'border-white/15 focus:border-primary-container'
+                        } text-white placeholder-text-muted/40 text-sm focus:outline-none transition-colors [color-scheme:dark]`}
+                        required
+                      />
+                      {formErrors.eventEndTime && (
+                        <p className="text-red-400 text-xs mt-1 font-medium">{formErrors.eventEndTime}</p>
                       )}
                     </div>
                   </div>

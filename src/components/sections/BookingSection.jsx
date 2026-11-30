@@ -4,35 +4,33 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { trackEnquiryConversion } from '@/lib/metaPixel';
 
-const EVENT_TYPE_OPTIONS = [
-  'Weddings & Ceremonies (Marriage, Haldi, Sangeet & more)',
-  'Parties & Celebrations (Birthdays, Anniversaries, Housewarmings & more)',
-  'Personal Shoots & Reels (Outfit shoots, Car deliveries, Personal reels & more)',
-  'Business & Brand Content (Decor, Salons, Real Estate, Events & more)',
-  'Something Else (Tell us what you’re looking for)',
+const PACKAGE_OPTIONS = [
+  'Hourly · ₹2,200/hr',
+  'Vehicle Shoot · ₹3,999',
+  'Half Day · ₹8,500',
+  'Wedding · Basic · ₹14,999',
+  'Wedding · Silver · ₹44,999',
+  'Wedding · Gold · ₹59,999',
+  'Wedding · Platinum · ₹99,999',
+  'Wedding · Luxe · Starts at ₹20,000',
+  'Business · Customised Pricing',
 ];
 
-const mapShootTypeToOccasion = (typeStr) => {
+const mapShootTypeToPackage = (typeStr) => {
   if (!typeStr) return '';
   const lower = typeStr.toLowerCase();
-  const direct = EVENT_TYPE_OPTIONS.find((opt) => opt.toLowerCase() === lower);
+  const direct = PACKAGE_OPTIONS.find((opt) => opt.toLowerCase() === lower);
   if (direct) return direct;
-  if (lower.includes('wedding') || lower.includes('ceremon') || lower.includes('haldi') || lower.includes('sangeet') || lower.includes('reception') || lower.includes('marriage')) {
-    return EVENT_TYPE_OPTIONS[0];
-  }
-  if (lower.includes('party') || lower.includes('celebrat') || lower.includes('birthday') || lower.includes('anniversary') || lower.includes('housewarm')) {
-    return EVENT_TYPE_OPTIONS[1];
-  }
-  if (lower.includes('vehicle') || lower.includes('outfit') || lower.includes('hourly') || lower.includes('half day') || lower.includes('personal') || lower.includes('car')) {
-    return EVENT_TYPE_OPTIONS[2];
-  }
-  if (lower.includes('business') || lower.includes('brand') || lower.includes('corporate') || lower.includes('decor') || lower.includes('salon') || lower.includes('real estate')) {
-    return EVENT_TYPE_OPTIONS[3];
-  }
-  if (lower.includes('luxe')) {
-    return EVENT_TYPE_OPTIONS[0];
-  }
-  return EVENT_TYPE_OPTIONS[4];
+  if (lower.includes('hourly')) return PACKAGE_OPTIONS[0];
+  if (lower.includes('vehicle') || lower.includes('automotive') || lower.includes('car')) return PACKAGE_OPTIONS[1];
+  if (lower.includes('half day') || lower.includes('four hours')) return PACKAGE_OPTIONS[2];
+  if (lower.includes('basic')) return PACKAGE_OPTIONS[3];
+  if (lower.includes('silver')) return PACKAGE_OPTIONS[4];
+  if (lower.includes('gold')) return PACKAGE_OPTIONS[5];
+  if (lower.includes('platinum')) return PACKAGE_OPTIONS[6];
+  if (lower.includes('luxe')) return PACKAGE_OPTIONS[7];
+  if (lower.includes('business') || lower.includes('brand') || lower.includes('corporate') || lower.includes('custom')) return PACKAGE_OPTIONS[8];
+  return typeStr;
 };
 
 export default function BookingSection({ onBookingSuccess }) {
@@ -44,6 +42,8 @@ export default function BookingSection({ onBookingSuccess }) {
     phone: '',
     subject: '',
     eventDate: '',
+    eventStartTime: '',
+    eventEndTime: '',
     city: 'Bengaluru',
     locality: '',
     message: '',
@@ -64,7 +64,7 @@ export default function BookingSection({ onBookingSuccess }) {
   useEffect(() => {
     const handleSelectType = (e) => {
       if (e.detail?.type) {
-        const mapped = mapShootTypeToOccasion(e.detail.type);
+        const mapped = mapShootTypeToPackage(e.detail.type);
         setFormData((prev) => ({
           ...prev,
           subject: mapped || e.detail.type,
@@ -102,14 +102,22 @@ export default function BookingSection({ onBookingSuccess }) {
       errors.phone = 'Please enter a valid 10-digit phone number.';
     }
 
-    if (!formData.subject || !formData.subject.trim() || formData.subject === 'Select Occasion') {
-      errors.subject = 'Please select an event type.';
+    if (!formData.subject || !formData.subject.trim() || formData.subject === 'Select Occasion' || formData.subject === 'Select a package') {
+      errors.subject = 'Please select a package.';
     }
 
     if (!formData.eventDate) {
       errors.eventDate = 'Please select your event / shoot date.';
     } else if (formData.eventDate < todayDate) {
       errors.eventDate = 'Shoot date cannot be in the past.';
+    }
+
+    if (!formData.eventStartTime) {
+      errors.eventStartTime = 'Please select event start time.';
+    }
+
+    if (!formData.eventEndTime) {
+      errors.eventEndTime = 'Please select event end time.';
     }
 
     setFormErrors(errors);
@@ -135,11 +143,16 @@ export default function BookingSection({ onBookingSuccess }) {
       email: formData.email.trim(),
       phone: `+91 ${cleanPhone}`,
       companyName: formData.subject.trim(),
-      selectedService: formData.subject.trim(),
-      serviceType: formData.subject.trim(),
+      selectedService: formData.subject.trim() || 'Hourly · ₹2,200/hr',
+      serviceType: formData.subject.trim() || 'Hourly · ₹2,200/hr',
       package: formData.subject.trim(),
       eventDate: formData.eventDate,
       date: formData.eventDate,
+      eventStartTime: formData.eventStartTime,
+      eventEndTime: formData.eventEndTime,
+      startTime: formData.eventStartTime,
+      endTime: formData.eventEndTime,
+      eventTime: formData.eventStartTime && formData.eventEndTime ? `${formData.eventStartTime} - ${formData.eventEndTime}` : formData.eventStartTime,
       city: formData.city.trim() || 'Bengaluru',
       locality: formData.locality.trim(),
       enquiryMessage: formData.message.trim() || 'No additional notes provided.',
@@ -170,6 +183,12 @@ export default function BookingSection({ onBookingSuccess }) {
       onBookingSuccess?.({
         name: payload.customerName,
         type: payload.selectedService,
+        date: payload.eventDate,
+        startTime: payload.eventStartTime,
+        endTime: payload.eventEndTime,
+        eventStartTime: payload.eventStartTime,
+        eventEndTime: payload.eventEndTime,
+        city: payload.city,
       });
 
       setFormData({
@@ -178,6 +197,10 @@ export default function BookingSection({ onBookingSuccess }) {
         phone: '',
         subject: '',
         eventDate: '',
+        eventStartTime: '',
+        eventEndTime: '',
+        city: 'Bengaluru',
+        locality: '',
         message: '',
         website_trap: '',
       });
@@ -380,7 +403,7 @@ export default function BookingSection({ onBookingSuccess }) {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label htmlFor="booking-subject" className="block text-xs font-bold text-text-muted uppercase tracking-wider mb-1.5">
-                          Event Type <span className="text-primary-container">*</span>
+                          Package Type <span className="text-primary-container">*</span>
                         </label>
                         <select
                           id="booking-subject"
@@ -389,13 +412,13 @@ export default function BookingSection({ onBookingSuccess }) {
                           onChange={handleChange}
                           className="w-full px-4 py-3 rounded-xl bg-[#09080b] border border-white/15 text-white text-sm focus:outline-none focus:border-primary-container transition-colors cursor-pointer"
                         >
-                          <option value="" disabled>Select Occasion</option>
-                          {EVENT_TYPE_OPTIONS.map((opt) => (
+                          <option value="" disabled>Select a package</option>
+                          {PACKAGE_OPTIONS.map((opt) => (
                             <option key={opt} value={opt} className="bg-[#110e13] text-white py-1">
                               {opt}
                             </option>
                           ))}
-                          {formData.subject && !EVENT_TYPE_OPTIONS.includes(formData.subject) && formData.subject !== 'Select Occasion' && (
+                          {formData.subject && !PACKAGE_OPTIONS.includes(formData.subject) && formData.subject !== 'Select a package' && (
                             <option value={formData.subject}>{formData.subject}</option>
                           )}
                         </select>
@@ -422,6 +445,48 @@ export default function BookingSection({ onBookingSuccess }) {
                         />
                         {formErrors.eventDate && (
                           <p className="text-red-400 text-xs mt-1 font-medium">{formErrors.eventDate}</p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label htmlFor="booking-eventStartTime" className="block text-xs font-bold text-text-muted uppercase tracking-wider mb-1.5">
+                          Event Start Time <span className="text-primary-container">*</span>
+                        </label>
+                        <input
+                          id="booking-eventStartTime"
+                          type="time"
+                          name="eventStartTime"
+                          required
+                          value={formData.eventStartTime}
+                          onChange={handleChange}
+                          className={`w-full px-4 py-3 rounded-xl bg-[#09080b] border ${
+                            formErrors.eventStartTime ? 'border-red-500 ring-1 ring-red-500' : 'border-white/15 focus:border-primary-container'
+                          } text-white placeholder:text-text-muted/40 text-sm focus:outline-none transition-colors [color-scheme:dark]`}
+                        />
+                        {formErrors.eventStartTime && (
+                          <p className="text-red-400 text-xs mt-1 font-medium">{formErrors.eventStartTime}</p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label htmlFor="booking-eventEndTime" className="block text-xs font-bold text-text-muted uppercase tracking-wider mb-1.5">
+                          Event End Time <span className="text-primary-container">*</span>
+                        </label>
+                        <input
+                          id="booking-eventEndTime"
+                          type="time"
+                          name="eventEndTime"
+                          required
+                          value={formData.eventEndTime}
+                          onChange={handleChange}
+                          className={`w-full px-4 py-3 rounded-xl bg-[#09080b] border ${
+                            formErrors.eventEndTime ? 'border-red-500 ring-1 ring-red-500' : 'border-white/15 focus:border-primary-container'
+                          } text-white placeholder:text-text-muted/40 text-sm focus:outline-none transition-colors [color-scheme:dark]`}
+                        />
+                        {formErrors.eventEndTime && (
+                          <p className="text-red-400 text-xs mt-1 font-medium">{formErrors.eventEndTime}</p>
                         )}
                       </div>
                     </div>
