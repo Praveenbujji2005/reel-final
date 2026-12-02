@@ -6,8 +6,8 @@ import AnimatedPrice from '@/components/ui/AnimatedPrice';
 
 const TABS = [
   { id: 'instant', label: 'Instant packages' },
-  { id: 'business', label: 'Business packages' },
   { id: 'wedding', label: 'Wedding packages' },
+  { id: 'business', label: 'Business packages' },
 ];
 
 const INSTANT_PACKAGES = [
@@ -724,7 +724,7 @@ export default function PricingSection() {
                 tabIndex={isActive ? 0 : -1}
                 onClick={() => handleSelectTab(tab.id)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`px-1.5 min-[390px]:px-2.5 sm:px-6 md:px-7 py-2 sm:py-2.5 md:py-3 rounded-full text-[10px] min-[390px]:text-[10.5px] sm:text-sm md:text-[15px] font-semibold transition-all duration-200 text-center whitespace-nowrap cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A33] ${
+                className={`px-1.5 min-[390px]:px-2 sm:px-6 md:px-7 py-2 sm:py-2.5 md:py-3 rounded-full text-[10px] min-[390px]:text-[10.5px] sm:text-sm md:text-[15px] font-semibold transition-all duration-200 text-center whitespace-nowrap cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A33] ${
                   isActive
                     ? 'bg-gradient-to-r from-[#FF590A] via-[#EE4700] to-[#D13A00] text-white border border-[#FF9E66]/45 shadow-[0_0_26px_rgba(255,89,10,0.68)]'
                     : 'text-[#aba3aa] hover:text-[#FFB085] bg-transparent border border-transparent'
