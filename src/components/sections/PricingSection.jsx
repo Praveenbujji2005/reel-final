@@ -384,7 +384,7 @@ function ScrollRevealPricingCard({ pkg, onBooking, index = 0, previousPrice = nu
   return (
     <div
       ref={cardRef}
-      className={`pt-5 transition-all duration-700 ease-out h-full ${
+      className={`pt-5 transition-all duration-700 ease-out flex-1 w-full flex flex-col h-full ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-7'
       }`}
       style={{ transitionDelay: `${Math.min((index % 4) * 80, 240)}ms` }}
@@ -398,8 +398,6 @@ function PricingGridOrSlider({
   plans,
   onBooking,
   category = 'instant',
-  gridColsClass,
-  maxWClass,
   previousSlotPrices = null,
 }) {
   const [activeSlide, setActiveSlide] = useState(0);
@@ -407,21 +405,12 @@ function PricingGridOrSlider({
   const cardRefs = useRef([]);
   const total = plans.length;
 
-  const resolvedGridCols =
-    gridColsClass ||
-    (total === 1
-      ? 'md:grid-cols-1'
+  const desktopCardSizingClass =
+    total === 1
+      ? 'md:w-full md:max-w-[440px]'
       : total === 2
-      ? 'md:grid-cols-2'
-      : 'md:grid-cols-2 lg:grid-cols-3');
-
-  const resolvedMaxW =
-    maxWClass ||
-    (total === 1
-      ? 'md:max-w-md'
-      : total === 2
-      ? 'md:max-w-[880px] lg:max-w-4xl'
-      : 'md:max-w-3xl lg:max-w-6xl');
+      ? 'md:w-[calc(50%-12px)] md:max-w-[438px]'
+      : 'md:w-[calc(50%-12px)] lg:w-[calc(33.333%-14px)] lg:max-w-[374px]';
 
   const scrollToSlide = (idx) => {
     const target = cardRefs.current[idx];
@@ -468,47 +457,49 @@ function PricingGridOrSlider({
 
   return (
     <div className="w-full mb-14">
-      <div
-        ref={sliderRef}
-        onScroll={handleScroll}
-        className={`
-          flex md:grid overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none
-          gap-4 md:gap-6 lg:gap-5 pb-6 md:pb-0 pt-2 md:pt-0
-          -mx-4 sm:-mx-6 md:mx-auto md:px-0
-          ${total === 1 ? 'justify-center px-4 sm:px-6' : ''}
-          no-scrollbar scroll-smooth touch-pan-x
-          ${resolvedGridCols}
-          ${resolvedMaxW}
-        `}
-      >
-        {total > 1 && (
-          <div
-            className="shrink-0 md:hidden"
-            style={{ width: 'max(0px, calc(50% - min(41vw, 160px) - 1rem))' }}
-            aria-hidden="true"
-          />
-        )}
-        {plans.map((pkg, idx) => (
-          <div
-            key={`${category}-plan-${pkg.id || idx}-${idx}`}
-            ref={(el) => (cardRefs.current[idx] = el)}
-            className="w-[82vw] max-w-[320px] md:max-w-none md:w-auto shrink-0 md:shrink snap-center flex flex-col h-full"
-          >
-            <ScrollRevealPricingCard
-              pkg={pkg}
-              index={idx}
-              onBooking={onBooking}
-              previousPrice={previousSlotPrices?.[idx] ?? null}
+      <div className="-mx-4 sm:-mx-6 md:mx-0">
+        <div
+          ref={sliderRef}
+          onScroll={handleScroll}
+          className={`
+            flex md:flex-wrap overflow-x-auto md:overflow-visible
+            md:justify-center md:items-stretch
+            snap-x snap-mandatory md:snap-none
+            gap-4 md:gap-6 lg:gap-5 pb-6 md:pb-0 pt-2 md:pt-0
+            mx-auto w-full md:max-w-6xl
+            ${total === 1 ? 'justify-center px-4 sm:px-6 md:px-0' : ''}
+            no-scrollbar scroll-smooth touch-pan-x
+          `}
+        >
+          {total > 1 && (
+            <div
+              className="shrink-0 md:hidden"
+              style={{ width: 'max(0px, calc(50vw - min(41vw, 160px) - 1rem))' }}
+              aria-hidden="true"
             />
-          </div>
-        ))}
-        {total > 1 && (
-          <div
-            className="shrink-0 md:hidden"
-            style={{ width: 'max(0px, calc(50% - min(41vw, 160px) - 1rem))' }}
-            aria-hidden="true"
-          />
-        )}
+          )}
+          {plans.map((pkg, idx) => (
+            <div
+              key={`${category}-plan-${pkg.id || idx}-${idx}`}
+              ref={(el) => (cardRefs.current[idx] = el)}
+              className={`w-[82vw] max-w-[320px] md:max-w-none shrink-0 snap-center flex flex-col ${desktopCardSizingClass}`}
+            >
+              <ScrollRevealPricingCard
+                pkg={pkg}
+                index={idx}
+                onBooking={onBooking}
+                previousPrice={previousSlotPrices?.[idx] ?? null}
+              />
+            </div>
+          ))}
+          {total > 1 && (
+            <div
+              className="shrink-0 md:hidden"
+              style={{ width: 'max(0px, calc(50vw - min(41vw, 160px) - 1rem))' }}
+              aria-hidden="true"
+            />
+          )}
+        </div>
       </div>
 
       {total > 1 && (
@@ -718,7 +709,7 @@ export default function PricingSection() {
         <div
           role="tablist"
           aria-label="Pricing Categories"
-          className="inline-flex items-center justify-center p-1 sm:p-1.5 rounded-full bg-[#120e12] border border-[#FF7326]/25 shadow-[0_8px_32px_rgba(0,0,0,0.75)] gap-0.5 sm:gap-1 max-w-full select-none"
+          className="grid grid-cols-[1fr_auto_1fr] sm:inline-flex items-center justify-center p-1 sm:p-1.5 rounded-full bg-[#120e12] border border-[#FF7326]/25 shadow-[0_8px_32px_rgba(0,0,0,0.75)] gap-0.5 sm:gap-1 w-full max-w-[360px] sm:w-auto sm:max-w-none select-none"
         >
           {TABS.map((tab, idx) => {
             const isActive = activeTab === tab.id;
@@ -733,7 +724,7 @@ export default function PricingSection() {
                 tabIndex={isActive ? 0 : -1}
                 onClick={() => handleSelectTab(tab.id)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`px-2 sm:px-6 md:px-7 py-2 sm:py-2.5 md:py-3 rounded-full text-[11px] sm:text-sm md:text-[15px] font-semibold transition-all duration-200 text-center whitespace-nowrap cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A33] ${
+                className={`px-1.5 min-[390px]:px-2.5 sm:px-6 md:px-7 py-2 sm:py-2.5 md:py-3 rounded-full text-[10px] min-[390px]:text-[10.5px] sm:text-sm md:text-[15px] font-semibold transition-all duration-200 text-center whitespace-nowrap cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A33] ${
                   isActive
                     ? 'bg-gradient-to-r from-[#FF590A] via-[#EE4700] to-[#D13A00] text-white border border-[#FF9E66]/45 shadow-[0_0_26px_rgba(255,89,10,0.68)]'
                     : 'text-[#aba3aa] hover:text-[#FFB085] bg-transparent border border-transparent'
