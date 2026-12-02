@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { getPricingPlans, getCachedPricingPlans, subscribeToPricingPlans } from '@/lib/cmsServices';
+import AnimatedPrice from '@/components/ui/AnimatedPrice';
 
 const TABS = [
   { id: 'instant', label: 'Instant packages' },
@@ -41,7 +42,9 @@ const INSTANT_PACKAGES = [
     isPopular: false,
     shootType: 'Vehicle Shoot (₹3,999) - Automotive',
     inclusions: [
-      'Regular ₹3,999 · Premium ₹4,999 · Drone ₹8,999',
+      'Regular - 3,999 INR',
+      'Premium - 4,999 INR',
+      'Drone - 8,999 INR',
       'Dynamic rolling & tracking shots',
       'Shot on Latest iPhone with gimbal gear',
       'Instant reel delivery',
@@ -195,14 +198,14 @@ function PricingCardSkeleton({ count = 3, colsClass = 'md:grid-cols-2 lg:grid-co
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={`pricing-skel-${idx}`}
-          className="w-[82vw] xs:w-[310px] md:w-auto shrink-0 md:shrink relative rounded-[24px] sm:rounded-[28px] bg-[#110e13] p-5 sm:p-6 flex flex-col justify-between border border-white/5 min-h-[530px] ambient-skeleton shadow-lg"
+          className="w-[82vw] xs:w-[310px] md:w-auto shrink-0 md:shrink relative rounded-[24px] sm:rounded-[28px] bg-[#110e13] p-5 sm:p-6 flex flex-col justify-between border border-transparent min-h-[530px] ambient-skeleton shadow-lg"
         >
           <div>
             <div className="w-20 h-3.5 rounded-full bg-white/10 mb-2.5 ambient-pulse" />
             <div className="w-32 h-6 rounded-lg bg-white/10 mb-2.5 ambient-pulse" />
             <div className="w-full h-3 rounded bg-white/5 mb-1.5 ambient-pulse" />
             <div className="w-4/5 h-3 rounded bg-white/5 mb-5 ambient-pulse" />
-            <div className="flex items-baseline gap-2 pb-5 border-b border-white/5 mb-5">
+            <div className="flex items-baseline gap-2 pb-5 border-b border-[#FF7A33]/10 mb-5">
               <div className="w-20 h-7 rounded-lg bg-white/15 ambient-pulse" />
               <div className="w-12 h-3 rounded bg-white/5 ambient-pulse" />
             </div>
@@ -223,7 +226,7 @@ function PricingCardSkeleton({ count = 3, colsClass = 'md:grid-cols-2 lg:grid-co
   );
 }
 
-function PriceBox({ price, priceSuffix, tag, id, name }) {
+function PriceBox({ price, priceSuffix, tag, id, name, previousPrice = null, isPopular = false }) {
   const isVehicle = id === 'instant-vehicle' || name?.toLowerCase().includes('vehicle');
   const rawSuffix = isVehicle ? (priceSuffix || '').replace(/\bonwards\b/gi, '').trim() : (priceSuffix || '');
   const cleanSuffix = rawSuffix
@@ -232,19 +235,25 @@ function PriceBox({ price, priceSuffix, tag, id, name }) {
     .trim();
 
   return (
-    <div className="rounded-[16px] bg-[#161218]/90 border border-white/10 p-3.5 sm:p-4 mb-5 shadow-[0_4px_18px_rgba(0,0,0,0.4)] flex items-center justify-between gap-2 flex-wrap">
+    <div
+      className={`rounded-[16px] p-3.5 sm:p-4 mb-5 shadow-[0_4px_20px_rgba(0,0,0,0.45)] flex items-center justify-between gap-2 flex-wrap ${
+        isPopular
+          ? 'bg-[#191217]/95 border border-[#FF6B1A]/45'
+          : 'bg-[#18131a]/95 border border-transparent'
+      }`}
+    >
       <div className="flex items-baseline gap-1.5 flex-wrap">
         <span className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-          {price}
+          <AnimatedPrice value={price} initialFrom={previousPrice} duration={750} />
         </span>
         {cleanSuffix ? (
-          <span className="text-xs font-semibold text-white/70 tracking-normal whitespace-nowrap">
+          <span className="text-xs font-semibold text-white/75 tracking-normal whitespace-nowrap">
             {cleanSuffix}
           </span>
         ) : null}
       </div>
       {tag && (
-        <span className="text-[10px] uppercase font-bold tracking-wider text-[#FF7A33] bg-[#FF7A33]/15 px-2.5 py-1 rounded-full border border-[#FF7A33]/40 shrink-0">
+        <span className="text-[10px] uppercase font-extrabold tracking-wider text-[#FF9E5E] bg-[#FF6214]/25 px-2.5 py-1 rounded-full border border-[#FF7A33]/75 shadow-[0_0_12px_rgba(255,98,20,0.22)] shrink-0">
           {tag}
         </span>
       )}
@@ -252,23 +261,23 @@ function PriceBox({ price, priceSuffix, tag, id, name }) {
   );
 }
 
-function PricingCard({ pkg, onBooking }) {
+function PricingCard({ pkg, onBooking, previousPrice = null }) {
   return (
     <div
       className={`relative rounded-[24px] bg-[#130f14]/95 backdrop-blur-md p-5 sm:p-6 flex flex-col justify-between transition-all duration-300 min-h-0 h-full ${
         pkg.isPopular
-          ? 'border border-[#FF7A33]/80 shadow-[0_12px_45px_rgba(255,94,30,0.22)]'
-          : 'border border-white/10 hover:border-white/20 shadow-[0_10px_35px_rgba(0,0,0,0.6)]'
+          ? 'border-2 border-[#FF6B1A] shadow-[0_14px_50px_rgba(255,94,20,0.34),0_0_1px_rgba(255,148,77,0.5)]'
+          : 'border border-transparent hover:border-[#FF7A33]/55 shadow-[0_12px_38px_rgba(0,0,0,0.65)]'
       } hover:-translate-y-1`}
     >
       {pkg.badge && (
-        <div className="absolute -top-3.5 right-6 sm:right-7 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#FF7A33] to-[#FF5E1E] text-white text-[10px] font-extrabold uppercase tracking-wider shadow-[0_4px_14px_rgba(255,94,30,0.5)] z-20">
+        <div className="absolute -top-3.5 right-6 sm:right-7 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#FF6214] to-[#DC3B00] border border-[#FFA370]/60 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-[0_4px_18px_rgba(255,89,10,0.7)] z-20">
           {pkg.badge}
         </div>
       )}
 
       <div>
-        <span className="text-[10px] font-bold uppercase tracking-widest text-[#FF7A33] mb-1.5 block">
+        <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#FF944D] mb-1.5 block">
           {pkg.tag}
         </span>
 
@@ -276,21 +285,29 @@ function PricingCard({ pkg, onBooking }) {
           {pkg.name}
         </h3>
 
-        <p className="text-xs sm:text-[12.5px] text-[#a8a1a8] leading-relaxed mb-4 font-normal min-h-[40px]">
+        <p className="text-xs sm:text-[12.5px] text-[#b4adb4] leading-relaxed mb-4 font-normal min-h-[40px]">
           {pkg.description}
         </p>
 
-        <PriceBox price={pkg.price} priceSuffix={pkg.priceSuffix} tag={pkg.tag} id={pkg.id} name={pkg.name} />
+        <PriceBox
+          price={pkg.price}
+          priceSuffix={pkg.priceSuffix}
+          tag={pkg.tag}
+          id={pkg.id}
+          name={pkg.name}
+          previousPrice={previousPrice}
+          isPopular={pkg.isPopular}
+        />
 
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-widest text-white/40 mb-3.5 block">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-white/45 mb-3.5 block">
             WHAT&apos;S INCLUDED
           </span>
           <ul className="space-y-3">
             {pkg.inclusions.map((item, i) => (
-              <li key={i} className="flex items-start gap-2.5 text-xs sm:text-[13px] text-white/85 leading-normal">
+              <li key={i} className="flex items-start gap-2.5 text-xs sm:text-[13px] text-white/90 leading-normal">
                 <svg
-                  className="w-4 h-4 shrink-0 mt-0.5 text-[#FF7A33]"
+                  className="w-4 h-4 shrink-0 mt-0.5 text-[#FF8533] drop-shadow-[0_0_6px_rgba(255,115,38,0.45)]"
                   viewBox="0 0 20 20"
                   fill="currentColor"
                   aria-hidden="true"
@@ -311,10 +328,10 @@ function PricingCard({ pkg, onBooking }) {
       <a
         href="#booking"
         onClick={(e) => onBooking(e, pkg.shootType)}
-        className={`group w-full mt-7 py-3.5 px-6 rounded-full font-bold text-xs sm:text-sm tracking-wide flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none transition-all active:scale-95 ${
+        className={`group w-full mt-7 py-3.5 px-6 rounded-full font-extrabold text-xs sm:text-sm tracking-wide flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none transition-all active:scale-95 ${
           pkg.isPopular
-            ? 'btn-glow-orange btn-shine-sweep text-white shadow-[0_4px_20px_rgba(255,94,30,0.35)]'
-            : 'btn-glow-dark text-white'
+            ? 'btn-shine-sweep bg-gradient-to-r from-[#FF4F00] via-[#FF661A] to-[#FF8533] text-white border border-[#FFA875]/45 shadow-[0_6px_26px_rgba(255,89,10,0.55)] hover:shadow-[0_10px_34px_rgba(255,89,10,0.75)] hover:-translate-y-0.5'
+            : 'bg-[#100d12] border-[1.5px] border-[#FF7326]/85 text-white shadow-[0_0_20px_rgba(255,94,30,0.22)] hover:border-[#FF9452] hover:bg-[#FF6214]/15 hover:shadow-[0_0_28px_rgba(255,98,20,0.38)] hover:-translate-y-0.5'
         }`}
       >
         <span>{pkg.ctaText}</span>
@@ -335,7 +352,7 @@ function PricingCard({ pkg, onBooking }) {
   );
 }
 
-function ScrollRevealPricingCard({ pkg, onBooking, index = 0 }) {
+function ScrollRevealPricingCard({ pkg, onBooking, index = 0, previousPrice = null }) {
   const [isVisible, setIsVisible] = useState(false);
   const cardRef = useRef(null);
 
@@ -372,7 +389,7 @@ function ScrollRevealPricingCard({ pkg, onBooking, index = 0 }) {
       }`}
       style={{ transitionDelay: `${Math.min((index % 4) * 80, 240)}ms` }}
     >
-      <PricingCard pkg={pkg} onBooking={onBooking} />
+      <PricingCard pkg={pkg} onBooking={onBooking} previousPrice={previousPrice} />
     </div>
   );
 }
@@ -381,13 +398,30 @@ function PricingGridOrSlider({
   plans,
   onBooking,
   category = 'instant',
-  gridColsClass = 'md:grid-cols-2 lg:grid-cols-4',
-  maxWClass = 'max-w-md md:max-w-3xl lg:max-w-7xl',
+  gridColsClass,
+  maxWClass,
+  previousSlotPrices = null,
 }) {
   const [activeSlide, setActiveSlide] = useState(0);
   const sliderRef = useRef(null);
   const cardRefs = useRef([]);
   const total = plans.length;
+
+  const resolvedGridCols =
+    gridColsClass ||
+    (total === 1
+      ? 'md:grid-cols-1'
+      : total === 2
+      ? 'md:grid-cols-2'
+      : 'md:grid-cols-2 lg:grid-cols-3');
+
+  const resolvedMaxW =
+    maxWClass ||
+    (total === 1
+      ? 'md:max-w-md'
+      : total === 2
+      ? 'md:max-w-[880px] lg:max-w-4xl'
+      : 'md:max-w-3xl lg:max-w-6xl');
 
   const scrollToSlide = (idx) => {
     const target = cardRefs.current[idx];
@@ -439,25 +473,42 @@ function PricingGridOrSlider({
         onScroll={handleScroll}
         className={`
           flex md:grid overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none
-          gap-4 md:gap-6 lg:gap-5 pb-6 md:pb-0 pt-2 md:pt-0 px-4 -mx-4 md:mx-auto md:px-0
+          gap-4 md:gap-6 lg:gap-5 pb-6 md:pb-0 pt-2 md:pt-0
+          -mx-4 sm:-mx-6 md:mx-auto md:px-0
+          ${total === 1 ? 'justify-center px-4 sm:px-6' : ''}
           no-scrollbar scroll-smooth touch-pan-x
-          ${gridColsClass}
-          ${maxWClass}
+          ${resolvedGridCols}
+          ${resolvedMaxW}
         `}
       >
+        {total > 1 && (
+          <div
+            className="shrink-0 md:hidden"
+            style={{ width: 'max(0px, calc(50% - min(41vw, 160px) - 1rem))' }}
+            aria-hidden="true"
+          />
+        )}
         {plans.map((pkg, idx) => (
           <div
             key={`${category}-plan-${pkg.id || idx}-${idx}`}
             ref={(el) => (cardRefs.current[idx] = el)}
-            className="w-[82vw] xs:w-[310px] sm:w-[320px] md:w-auto shrink-0 md:shrink snap-center flex flex-col h-full"
+            className="w-[82vw] max-w-[320px] md:max-w-none md:w-auto shrink-0 md:shrink snap-center flex flex-col h-full"
           >
             <ScrollRevealPricingCard
               pkg={pkg}
               index={idx}
               onBooking={onBooking}
+              previousPrice={previousSlotPrices?.[idx] ?? null}
             />
           </div>
         ))}
+        {total > 1 && (
+          <div
+            className="shrink-0 md:hidden"
+            style={{ width: 'max(0px, calc(50% - min(41vw, 160px) - 1rem))' }}
+            aria-hidden="true"
+          />
+        )}
       </div>
 
       {total > 1 && (
@@ -466,8 +517,8 @@ function PricingGridOrSlider({
             onClick={prevSlide}
             disabled={activeSlide === 0}
             aria-label="Previous package"
-            className={`w-9 h-9 rounded-full bg-[#161218] border border-white/15 text-white flex items-center justify-center transition-all active:scale-95 shadow-md ${
-              activeSlide === 0 ? 'opacity-35 cursor-not-allowed' : 'hover:border-[#FF7A33]/50 cursor-pointer'
+            className={`w-9 h-9 rounded-full bg-[#161218] border text-white flex items-center justify-center transition-all active:scale-95 shadow-md ${
+              activeSlide === 0 ? 'border-transparent opacity-35 cursor-not-allowed' : 'border-[#FF7A33]/40 hover:border-[#FF8C42] cursor-pointer'
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -486,8 +537,8 @@ function PricingGridOrSlider({
                 <span
                   className={`block rounded-full transition-all duration-200 ${
                     dotIdx === activeSlide
-                      ? 'w-6 h-2 bg-gradient-to-r from-[#FF7A33] to-[#FF5E1E] shadow-[0_0_8px_rgba(255,122,51,0.6)]'
-                      : 'w-2 h-2 bg-white/20 hover:bg-white/40'
+                      ? 'w-6 h-2 bg-gradient-to-r from-[#FF7A33] to-[#FF5100] shadow-[0_0_10px_rgba(255,98,20,0.85)]'
+                      : 'w-2 h-2 bg-white/25 hover:bg-white/45'
                   }`}
                 />
               </button>
@@ -498,8 +549,8 @@ function PricingGridOrSlider({
             onClick={nextSlide}
             disabled={activeSlide === total - 1}
             aria-label="Next package"
-            className={`w-9 h-9 rounded-full bg-[#161218] border border-white/15 text-white flex items-center justify-center transition-all active:scale-95 shadow-md ${
-              activeSlide === total - 1 ? 'opacity-35 cursor-not-allowed' : 'hover:border-[#FF7A33]/50 cursor-pointer'
+            className={`w-9 h-9 rounded-full bg-[#161218] border text-white flex items-center justify-center transition-all active:scale-95 shadow-md ${
+              activeSlide === total - 1 ? 'border-transparent opacity-35 cursor-not-allowed' : 'border-[#FF7A33]/40 hover:border-[#FF8C42] cursor-pointer'
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -512,11 +563,36 @@ function PricingGridOrSlider({
   );
 }
 
+function reorderVehicleInclusions(inclusions) {
+  if (!Array.isArray(inclusions)) return [];
+  const tierOrder = ['regular', 'premium', 'drone'];
+  const tierItems = [];
+  const otherItems = [];
+
+  for (const item of inclusions) {
+    const str = String(item || '').trim();
+    if (/^(regular|premium|drone)\b/i.test(str)) {
+      tierItems.push(str);
+    } else {
+      otherItems.push(str);
+    }
+  }
+
+  tierItems.sort((a, b) => {
+    const idxA = tierOrder.findIndex((t) => a.toLowerCase().startsWith(t));
+    const idxB = tierOrder.findIndex((t) => b.toLowerCase().startsWith(t));
+    return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+  });
+
+  return [...tierItems, ...otherItems];
+}
+
 export default function PricingSection() {
   const [activeTab, setActiveTab] = useState('instant');
   const [instantPlans, setInstantPlans] = useState(INSTANT_PACKAGES);
   const [businessPlans, setBusinessPlans] = useState(BUSINESS_PACKAGES);
   const [weddingPlans, setWeddingPlans] = useState(WEDDING_PACKAGES);
+  const [previousSlotPrices, setPreviousSlotPrices] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const tabRefs = useRef([]);
 
@@ -529,7 +605,11 @@ export default function PricingSection() {
           .slice(0, 3)
           .map((p) => {
             if (p.id === 'instant-vehicle' || p.name?.toLowerCase().includes('vehicle')) {
-              return { ...p, priceSuffix: (p.priceSuffix || '').replace(/\bonwards\b/gi, '').trim() };
+              return {
+                ...p,
+                priceSuffix: (p.priceSuffix || '').replace(/\bonwards\b/gi, '').trim(),
+                inclusions: reorderVehicleInclusions(p.inclusions),
+              };
             }
             return p;
           });
@@ -566,6 +646,18 @@ export default function PricingSection() {
     };
   }, []);
 
+  const handleSelectTab = (newTabId) => {
+    if (newTabId === activeTab) return;
+    const currentList =
+      activeTab === 'instant'
+        ? instantPlans
+        : activeTab === 'business'
+        ? businessPlans
+        : weddingPlans;
+    setPreviousSlotPrices(currentList.map((p) => p?.price || ''));
+    setActiveTab(newTabId);
+  };
+
   const handleTabKeyDown = (e, index) => {
     let newIndex = index;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
@@ -583,7 +675,7 @@ export default function PricingSection() {
     }
 
     if (newIndex !== index) {
-      setActiveTab(TABS[newIndex].id);
+      handleSelectTab(TABS[newIndex].id);
       tabRefs.current[newIndex]?.focus();
     }
   };
@@ -617,13 +709,16 @@ export default function PricingSection() {
 
   return (
     <section className="relative py-16 md:py-24 px-4 sm:px-6 md:px-margin max-w-[1440px] mx-auto scroll-mt-20 md:scroll-mt-28" id="pricing">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[340px] bg-[radial-gradient(ellipse_60%_40%_at_50%_0%,rgba(255,109,41,0.16),transparent_70%)] pointer-events-none -z-10" />
+      <div
+        className="absolute -top-28 left-1/2 -translate-x-1/2 w-[min(100vw,60rem)] h-[460px] rounded-full bg-[radial-gradient(ellipse_55%_48%_at_50%_50%,rgba(255,102,26,0.22)_0%,rgba(255,94,30,0.09)_44%,transparent_74%)] blur-2xl pointer-events-none -z-10"
+        aria-hidden="true"
+      />
 
-      <div className="reveal-on-scroll flex justify-center mb-10 sm:mb-14 px-2 overflow-x-auto no-scrollbar">
+      <div className="reveal-on-scroll relative z-10 flex justify-center mb-10 sm:mb-14">
         <div
           role="tablist"
           aria-label="Pricing Categories"
-          className="inline-flex items-center p-1 sm:p-1.5 rounded-full bg-[#110e13] border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.7)] gap-0.5 sm:gap-1 max-w-full select-none shrink-0"
+          className="inline-flex items-center justify-center p-1 sm:p-1.5 rounded-full bg-[#120e12] border border-[#FF7326]/25 shadow-[0_8px_32px_rgba(0,0,0,0.75)] gap-0.5 sm:gap-1 max-w-full select-none"
         >
           {TABS.map((tab, idx) => {
             const isActive = activeTab === tab.id;
@@ -636,12 +731,12 @@ export default function PricingSection() {
                 aria-selected={isActive}
                 aria-controls={`tabpanel-${tab.id}`}
                 tabIndex={isActive ? 0 : -1}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => handleSelectTab(tab.id)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`px-2.5 xs:px-3 sm:px-6 md:px-7 py-1.5 sm:py-2.5 md:py-3 rounded-full text-[11px] sm:text-sm md:text-[15px] font-semibold transition-all duration-200 whitespace-nowrap cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container ${
+                className={`px-2 sm:px-6 md:px-7 py-2 sm:py-2.5 md:py-3 rounded-full text-[11px] sm:text-sm md:text-[15px] font-semibold transition-all duration-200 text-center whitespace-nowrap cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A33] ${
                   isActive
-                    ? 'bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white shadow-[0_4px_18px_rgba(242,140,60,0.45)]'
-                    : 'text-[#9e969d] hover:text-white bg-transparent'
+                    ? 'bg-gradient-to-r from-[#FF590A] via-[#EE4700] to-[#D13A00] text-white border border-[#FF9E66]/45 shadow-[0_0_26px_rgba(255,89,10,0.68)]'
+                    : 'text-[#aba3aa] hover:text-[#FFB085] bg-transparent border border-transparent'
                 }`}
               >
                 {tab.label}
@@ -651,16 +746,16 @@ export default function PricingSection() {
         </div>
       </div>
 
-      <div className="reveal-on-scroll text-center max-w-2xl mx-auto mb-12 sm:mb-16">
+      <div className="reveal-on-scroll relative z-10 text-center max-w-2xl mx-auto mb-12 sm:mb-16">
         {activeTab === 'wedding' && (
           <>
-            <span className="text-[#FF7A33] text-[11px] sm:text-xs font-bold uppercase tracking-[0.25em] block mb-2.5">
+            <span className="text-[#FF8C42] text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.25em] block mb-2.5">
               WEDDING REEL PACKAGES
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-              Capture Your Wedding <span className="font-serif italic font-normal text-white/70">Memories</span>
+              Capture Your Wedding <span className="font-serif italic font-normal text-white/75">Memories</span>
             </h2>
-            <p className="text-sm sm:text-base text-[#a8a1a8] mt-3 max-w-xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base text-[#b4adb4] mt-3 max-w-xl mx-auto leading-relaxed">
               Professional wedding reel services to preserve your special moments forever.
             </p>
           </>
@@ -668,13 +763,13 @@ export default function PricingSection() {
 
         {activeTab === 'business' && (
           <>
-            <span className="text-[#FF7A33] text-[11px] sm:text-xs font-bold uppercase tracking-[0.25em] block mb-2.5">
+            <span className="text-[#FF8C42] text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.25em] block mb-2.5">
               FOR BUSINESS AND BRANDS
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-              Cinematic coverage, <span className="font-serif italic font-normal text-white/70">built for brands.</span>
+              Cinematic coverage, <span className="font-serif italic font-normal text-white/75">built for brands.</span>
             </h2>
-            <p className="text-sm sm:text-base text-[#a8a1a8] mt-3 max-w-xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base text-[#b4adb4] mt-3 max-w-xl mx-auto leading-relaxed">
               Professional coverage for your business events, delivering polished content that aligns with your brand identity and marketing goals.
             </p>
           </>
@@ -682,13 +777,13 @@ export default function PricingSection() {
 
         {activeTab === 'instant' && (
           <>
-            <span className="text-[#FF7A33] text-[11px] sm:text-xs font-bold uppercase tracking-[0.25em] block mb-2.5">
+            <span className="text-[#FF8C42] text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.25em] block mb-2.5">
               INSTANT CONTENT PACKAGES
             </span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight">
-              Minutes to Delivery. <span className="font-serif italic font-normal text-white/70">Zero Hassle.</span>
+              Minutes to Delivery. <span className="font-serif italic font-normal text-white/75">Zero Hassle.</span>
             </h2>
-            <p className="text-sm sm:text-base text-white/70 mt-3 max-w-xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base text-white/75 mt-3 max-w-xl mx-auto leading-relaxed">
               Starting at ₹1,999 · On-demand shoots with delivery in minutes across Bengaluru.
             </p>
           </>
@@ -697,7 +792,7 @@ export default function PricingSection() {
 
       {isLoading ? (
         <PricingCardSkeleton
-          count={activeTab === 'business' ? 2 : 3}
+          count={activeTab === 'business' ? businessPlans.length : 3}
           colsClass={
             activeTab === 'business'
               ? 'grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto'
@@ -705,7 +800,7 @@ export default function PricingSection() {
           }
         />
       ) : (
-        <>
+        <div className="relative z-10">
           {activeTab === 'instant' && (
             <div
               role="tabpanel"
@@ -717,8 +812,7 @@ export default function PricingSection() {
                 plans={instantPlans}
                 onBooking={handleBooking}
                 category="instant"
-                gridColsClass="md:grid-cols-2 lg:grid-cols-3"
-                maxWClass="max-w-md md:max-w-3xl lg:max-w-6xl"
+                previousSlotPrices={previousSlotPrices}
               />
             </div>
           )}
@@ -734,8 +828,7 @@ export default function PricingSection() {
                 plans={businessPlans}
                 onBooking={handleBooking}
                 category="business"
-                gridColsClass="md:grid-cols-2"
-                maxWClass="max-w-md md:max-w-4xl"
+                previousSlotPrices={previousSlotPrices}
               />
             </div>
           )}
@@ -751,12 +844,11 @@ export default function PricingSection() {
                 plans={weddingPlans}
                 onBooking={handleBooking}
                 category="wedding"
-                gridColsClass="md:grid-cols-2 lg:grid-cols-3"
-                maxWClass="max-w-md md:max-w-3xl lg:max-w-6xl"
+                previousSlotPrices={previousSlotPrices}
               />
             </div>
           )}
-        </>
+        </div>
       )}
     </section>
   );

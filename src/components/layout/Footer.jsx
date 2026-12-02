@@ -107,9 +107,13 @@ export default function Footer() {
         </div>
 
 
-        <div className="pt-4 border-t border-border-specular/40 flex justify-center items-center text-center text-body-sm font-body-sm text-text-muted">
+        <div className="pt-4 border-t border-border-specular/40 flex flex-col sm:flex-row justify-center items-center gap-1.5 sm:gap-2.5 text-center text-body-sm font-body-sm text-text-muted">
           <div>
             Copyright © 2026 by ReelXpress. All rights reserved.
+          </div>
+          <span className="hidden sm:inline text-white/30">|</span>
+          <div>
+            Designed and developed by <span className="font-semibold text-white">PRO REZ</span>.
           </div>
         </div>
 

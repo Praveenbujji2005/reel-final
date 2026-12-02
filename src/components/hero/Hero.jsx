@@ -130,6 +130,10 @@ export default function Hero({ onShowToast }) {
     >
       <div
         className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none opacity-50 -z-10"
+        style={{
+          maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,1) 14%, rgba(0,0,0,1) 62%, transparent 96%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,1) 14%, rgba(0,0,0,1) 62%, transparent 96%)',
+        }}
         aria-hidden="true"
       />
 

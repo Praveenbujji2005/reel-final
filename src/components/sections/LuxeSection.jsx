@@ -2,26 +2,34 @@
 
 import React, { useState, useEffect } from 'react';
 import { getPricingPlans, getCachedPricingPlans, subscribeToPricingPlans } from '@/lib/cmsServices';
+import AnimatedPrice from '@/components/ui/AnimatedPrice';
+
+const LUXE_PACKAGE_INCLUSIONS = [
+  'Cinematic multi-day wedding coverage',
+  'Editorial-grade colour grading and sound',
+  'Traditional & modern Indian aesthetics',
+  'Same-day teaser reel, ready to post',
+  'Raw footage delivery on request',
+  'reelXpress Logo Mandatory',
+  'Lead director + dedicated Reel-Maker crew',
+  'Signature reels crafted per event',
+  'Heirloom highlight film (3-5 min)',
+  'Dedicated account manager end-to-end',
+  'Priority scheduling across all cities',
+];
 
 const DEFAULT_LUXE_DATA = {
   id: 'luxe-exclusive',
   category: 'luxe',
-  tag: 'LUXE EXPERIENCE',
+  tag: 'FOR PREMIUM AND LUXURY FEEL',
   name: 'ReelXpress Luxe',
-  headline: 'Our Most Exclusive Experience.',
+  headlineTop: 'Our Most Exclusive',
+  headlineBottom: 'Experience.',
   description:
     'Our premium tier — handpicked creators, cinematic shooting, and an experience built for the finest events.',
   price: '20,000',
-  priceSuffix: '',
   shootType: 'ReelXpress Luxe (Starts at ₹20,000)',
-  features: [
-    'iPhone 16/17 Pro only',
-    'Top 1% creators',
-    'Cinematic direction',
-    'Same-day delivery',
-    'Dedicated creative director on-site',
-    'High-bitrate 4K HDR ProRes capture',
-  ],
+  features: LUXE_PACKAGE_INCLUSIONS,
 };
 
 export default function LuxeSection() {
@@ -39,15 +47,17 @@ export default function LuxeSection() {
       );
       if (found) {
         const rawPrice = (found.price || '20,000').replace(/[^0-9,]/g, '') || '20,000';
+        const resolvedTag =
+          found.tag && found.tag.trim().toUpperCase() !== 'LUXE EXPERIENCE'
+            ? found.tag
+            : DEFAULT_LUXE_DATA.tag;
         setLuxeData((prev) => ({
           ...prev,
           ...found,
+          tag: resolvedTag,
           price: rawPrice,
           description: found.description || prev.description,
-          features:
-            Array.isArray(found.inclusions) && found.inclusions.length > 0
-              ? found.inclusions
-              : prev.features,
+          features: LUXE_PACKAGE_INCLUSIONS,
         }));
       }
     };
@@ -92,51 +102,49 @@ export default function LuxeSection() {
     }
   };
 
+  const buttonLabel =
+    luxeData.ctaText && luxeData.ctaText.trim() !== 'See Luxe'
+      ? luxeData.ctaText
+      : 'Book Now';
+
   return (
     <section
       id="luxe"
       aria-label="ReelXpress Luxe Experience"
-      className="relative w-full py-16 sm:py-20 md:py-28 px-4 sm:px-6 md:px-margin max-w-[1440px] mx-auto select-none scroll-mt-20 md:scroll-mt-28 bg-transparent"
+      className="relative w-full py-14 sm:py-20 md:py-24 px-4 sm:px-6 md:px-margin max-w-[1440px] mx-auto select-none scroll-mt-20 md:scroll-mt-28 bg-transparent"
     >
       <style jsx>{`
-        .luxe-gold-text {
-          background: linear-gradient(135deg, #F9E27D 0%, #D4AF37 45%, #B8860B 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-        }
-
-        .luxe-cta-button {
+        .luxe-cta-pill {
           position: relative;
           overflow: hidden;
-          background: linear-gradient(135deg, #F9E27D 0%, #D4AF37 45%, #B8860B 100%);
-          color: #1A1200;
-          box-shadow: 0 8px 30px rgba(212, 175, 55, 0.45);
-          transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
-                      box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+          background: linear-gradient(180deg, #E8C058 0%, #C5952C 55%, #A6791B 100%);
+          color: #161003;
+          box-shadow: 0 6px 26px rgba(208, 160, 48, 0.38), inset 0 1px 0 rgba(255, 240, 190, 0.45);
+          transition: filter 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
         }
 
-        .luxe-cta-button:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 12px 40px rgba(212, 175, 55, 0.65);
+        .luxe-cta-pill:hover {
+          filter: brightness(1.08);
+          box-shadow: 0 10px 34px rgba(218, 170, 56, 0.55), inset 0 1px 0 rgba(255, 245, 205, 0.6);
         }
 
-        .luxe-cta-button:active {
-          transform: translateY(0) scale(0.97);
+        .luxe-cta-pill:active {
+          transform: scale(0.97);
         }
 
         .luxe-cta-shine {
           position: absolute;
           top: -60%;
           bottom: -60%;
-          width: 75px;
+          width: 72px;
           background: linear-gradient(
             90deg,
             transparent 0%,
-            rgba(255, 255, 255, 0.85) 50%,
+            rgba(255, 255, 255, 0.65) 50%,
             transparent 100%
           );
           transform: skewX(-25deg);
-          animation: luxeShineSweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+          animation: luxeShineSweep 3.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
           pointer-events: none;
         }
 
@@ -148,122 +156,117 @@ export default function LuxeSection() {
           6% {
             opacity: 1;
           }
-          38% {
+          36% {
             left: 125%;
             opacity: 1;
           }
-          39%, 100% {
+          37%, 100% {
             left: 125%;
             opacity: 0;
-          }
-        }
-
-        .luxe-feature-row {
-          background: rgba(35, 18, 11, 0.45);
-          backdrop-filter: blur(14px);
-          -webkit-backdrop-filter: blur(14px);
-          border: 1px solid rgba(212, 175, 55, 0.18);
-        }
-
-        @keyframes luxeFadeUp {
-          from {
-            opacity: 0;
-            transform: translateY(16px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
           }
         }
       `}</style>
 
-      <div className="reveal-on-scroll relative z-10 w-full rounded-3xl sm:rounded-[36px] bg-[#161218]/55 backdrop-blur-2xl border border-white/10 sm:border-[#D4AF37]/25 shadow-[0_24px_60px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.12)] p-6 sm:p-10 md:p-12 lg:p-14 overflow-hidden">
+      <div className="reveal-on-scroll relative z-10 w-full rounded-[26px] sm:rounded-[34px] bg-[#0c0908]/88 backdrop-blur-2xl border border-[#C89B3C]/25 shadow-[0_24px_80px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,224,140,0.14)] p-6 sm:p-10 md:p-12 lg:p-14 xl:px-16 xl:py-14 overflow-hidden">
         <div
-          className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-gradient-to-br from-[#D4AF37]/12 to-transparent blur-3xl pointer-events-none -z-10"
+          className="absolute -top-28 -left-28 w-[420px] h-[360px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(196,146,48,0.22),transparent_70%)] blur-2xl pointer-events-none -z-10"
           aria-hidden="true"
         />
         <div
-          className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-gradient-to-tr from-[#FF7A33]/08 to-transparent blur-3xl pointer-events-none -z-10"
+          className="absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[280px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(128,36,20,0.16),transparent_72%)] blur-2xl pointer-events-none -z-10"
           aria-hidden="true"
         />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-          <div className="lg:col-span-7 flex flex-col items-start text-left space-y-5 sm:space-y-6">
-            <div className="flex items-center">
-              <img
-                src="/brand/reelxpress-luxe-logo-transparent.png"
-                alt="ReelXpress LUXE"
-                className="h-6 sm:h-7 md:h-8 w-auto object-contain drop-shadow-[0_2px_14px_rgba(212,175,55,0.35)] select-none"
-                loading="eager"
-              />
-            </div>
+        <div
+          className="absolute -bottom-28 -right-28 w-[400px] h-[360px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(184,138,42,0.18),transparent_70%)] blur-2xl pointer-events-none -z-10"
+          aria-hidden="true"
+        />
 
-            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-extrabold text-white tracking-tight leading-[1.12]">
-              Our Most Exclusive <span className="luxe-gold-text">Experience.</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 xl:gap-14 items-center">
+          <div className="lg:col-span-5 flex flex-col items-start text-left">
+            <span className="text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C89D3C] mb-4">
+              {luxeData.tag}
+            </span>
+
+            <h2 className="text-3xl sm:text-4xl lg:text-[42px] xl:text-[46px] font-normal tracking-[-0.02em] leading-[1.12] text-[#F5F3F0]">
+              {luxeData.headlineTop || 'Our Most Exclusive'}
+              <span className="block text-[#8E8984]">
+                {luxeData.headlineBottom || 'Experience.'}
+              </span>
             </h2>
 
-            <p className="text-sm sm:text-base md:text-lg text-white/80 font-normal leading-relaxed max-w-xl">
+            <p className="mt-4 text-xs sm:text-[13.5px] text-[#8E8984] leading-[1.6] max-w-[400px] font-normal">
               {luxeData.description}
             </p>
 
-            <div className="pt-2 sm:pt-3 w-full flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-7">
-              <div className="flex items-baseline gap-2">
-                <span className="text-[11px] sm:text-xs uppercase tracking-widest font-bold text-[#F9E27D]">
-                  Starts at
-                </span>
-                <span className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#F9E27D]">
+            <div className="mt-7 flex flex-wrap min-[360px]:flex-nowrap items-center justify-between sm:justify-start gap-3 sm:gap-5 w-full">
+              <div className="flex items-baseline gap-1.5 shrink-0">
+                <span className="text-lg sm:text-2xl font-light text-[#9E854E]">
                   ₹
                 </span>
-                <span className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight">
-                  {luxeData.price}
-                </span>
+                <AnimatedPrice
+                  value={luxeData.price}
+                  duration={850}
+                  className="text-[26px] min-[390px]:text-[28px] sm:text-[40px] xl:text-[44px] font-normal tracking-tight text-[#E0BA5B] leading-none"
+                />
               </div>
 
               <a
                 href="#booking"
                 onClick={handleBookLuxe}
-                className="luxe-cta-button group rounded-full px-8 py-4 font-bold text-sm sm:text-base tracking-wide flex items-center justify-center gap-3 w-full sm:w-auto cursor-pointer"
-                aria-label="See Luxe package and check availability"
+                className="luxe-cta-pill group rounded-full px-5 sm:px-7 py-2.5 sm:py-3 font-semibold text-xs sm:text-[13px] tracking-wide inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+                aria-label={`${buttonLabel} ReelXpress Luxe package`}
               >
                 <div className="luxe-cta-shine" aria-hidden="true" />
-                <span className="relative z-10">See Luxe</span>
+                <span className="relative z-10">{buttonLabel}</span>
                 <svg
-                  className="w-4 h-4 relative z-10 transition-transform duration-300 group-hover:translate-x-1"
+                  className="w-3.5 h-3.5 relative z-10 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.5"
+                  strokeWidth="2.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
                 >
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                  <polyline points="12 5 19 12 12 19" />
+                  <path d="M7 17L17 7M17 7H9M17 7V15" />
                 </svg>
               </a>
             </div>
           </div>
 
-          <div className="lg:col-span-5 flex flex-col gap-3 sm:gap-3.5 w-full">
-            <ul className="flex flex-col gap-3 sm:gap-3.5 w-full m-0 p-0 list-none">
+          <div className="lg:col-span-7 flex flex-col justify-center lg:pl-2 w-full">
+            <div className="flex justify-center mb-8 sm:mb-10">
+              <img
+                src="/brand/reelxpress-luxe-logo-transparent.png"
+                alt="ReelXpress LUXE"
+                className="h-12 sm:h-14 md:h-[60px] w-auto object-contain drop-shadow-[0_4px_22px_rgba(212,175,55,0.28)] select-none"
+                loading="eager"
+              />
+            </div>
+
+            <span className="text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.22em] text-white/45 block mb-5">
+              PACKAGE INCLUSIONS
+            </span>
+
+            <ul className="grid grid-cols-1 sm:grid-cols-2 sm:grid-flow-col sm:grid-rows-6 gap-x-6 lg:gap-x-8 gap-y-4 m-0 p-0 list-none w-full">
               {luxeData.features.map((feature, idx) => (
                 <li
                   key={`luxe-feature-${idx}`}
-                  style={{ animationDelay: `${idx * 80}ms` }}
-                  className="luxe-feature-row rounded-xl sm:rounded-2xl px-5 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between text-sm sm:text-[15px] font-semibold text-zinc-100 shadow-sm"
+                  className="flex items-start gap-2.5 text-[13px] sm:text-[13.5px] text-[#E0DCD6] font-normal leading-snug"
                 >
-                  <span className="tracking-wide">{feature}</span>
-                  <span
-                    className="w-6 h-6 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/35 text-[#F9E27D] flex items-center justify-center shrink-0 ml-3"
+                  <svg
+                    className="w-4 h-4 shrink-0 mt-0.5 text-[#C89D3C]"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                     aria-hidden="true"
                   >
-                    <svg
-                      className="w-3.5 h-3.5"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.4 14.4L2 12L9.6 9.6L12 2Z" />
-                    </svg>
-                  </span>
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>{feature}</span>
                 </li>
               ))}
             </ul>
