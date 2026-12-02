@@ -29,7 +29,7 @@ export default function JsonLd() {
     image: `${SITE_URL}/og-image.png`,
     telephone: SITE_CONFIG.contact.whatsappNumber,
     email: SITE_CONFIG.contact.email,
-    priceRange: '₹1999 - ₹99999',
+    priceRange: '₹2199 - ₹99999',
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Bengaluru',
@@ -84,7 +84,7 @@ export default function JsonLd() {
           '@type': 'Offer',
           price: '3999',
           priceCurrency: 'INR',
-          description: 'Starting at ₹1,999 / from ₹3,999 onwards',
+          description: 'Starting at ₹2,199 / from ₹3,999 onwards',
           availability: 'https://schema.org/InStock',
         },
       },

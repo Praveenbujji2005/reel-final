@@ -213,7 +213,7 @@ export default function Hero({ onShowToast }) {
             </div>
             <div className="inline-flex items-center gap-2 bg-[#161218]/70 backdrop-blur-md border border-white/10 rounded-full py-2.5 px-3.5 text-[13px] sm:text-[14px] font-medium text-white shadow-[0_4px_16px_rgba(0,0,0,0.3)]">
               <Icon name="currency_rupee" size={17} className="text-[#FF7A33]" />
-              <span>Starting at ₹1,999</span>
+              <span>Starting at ₹2,199</span>
             </div>
           </div>
         </div>

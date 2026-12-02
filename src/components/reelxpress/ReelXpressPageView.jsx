@@ -36,7 +36,7 @@ export default function ReelXpressPageView() {
     },
     {
       feature: 'Pricing Model',
-      reelxpress: 'Starting at ₹1,999 Flat Transparent Rates',
+      reelxpress: 'Starting at ₹2,199 Flat Transparent Rates',
       agency: '₹25,000+ with hidden post-production fees',
       advantage: true,
     },

@@ -61,7 +61,7 @@ export default function ServicesScreen() {
               Hourly Plan
             </div>
             <div className="text-[8.5px] font-bold text-[#7f2b00] mt-0.5">
-              Starting from ₹1,999
+              Starting from ₹2,199
             </div>
           </div>
         </div>

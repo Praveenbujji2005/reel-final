@@ -784,7 +784,7 @@ export default function PricingSection() {
               Minutes to Delivery. <span className="font-serif italic font-normal text-white/75">Zero Hassle.</span>
             </h2>
             <p className="text-sm sm:text-base text-white/75 mt-3 max-w-xl mx-auto leading-relaxed">
-              Starting at ₹1,999 · On-demand shoots with delivery in minutes across Bengaluru.
+              Starting at ₹2,199 · On-demand shoots with delivery in minutes across Bengaluru.
             </p>
           </>
         )}
