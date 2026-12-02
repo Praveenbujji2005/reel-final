@@ -1,13 +1,13 @@
 export const WHATSAPP_CONFIG = {
-  number: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '918431912122',
-  displayNumber: '+91 84319 12122',
+  number: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919880161474',
+  displayNumber: '+91 98801 61474',
   companyName: 'ReelXpress',
   subtitle: 'Instant Content Creation',
   defaultMessage: "Hello ReelXpress! I'd like to know more about your services.",
 };
 
 export function getWhatsAppUrl(message) {
-  const sanitizedNumber = (WHATSAPP_CONFIG.number || '918431912122').replace(/\D/g, '');
+  const sanitizedNumber = (WHATSAPP_CONFIG.number || '919880161474').replace(/\D/g, '');
   const rawMessage = message && message.trim().length > 0
     ? message.trim()
     : WHATSAPP_CONFIG.defaultMessage;

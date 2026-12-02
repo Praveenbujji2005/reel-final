@@ -12,8 +12,8 @@ export const SITE_CONFIG = {
   contact: {
     directLine: '+91 9988338180',
     directLineTel: '+919988338180',
-    whatsappNumber: '+91 84319 12122',
-    whatsappClean: '918431912122',
+    whatsappNumber: '+91 98801 61474',
+    whatsappClean: '919880161474',
     email: 'connect@reelxpress.com',
     primaryCity: 'Bengaluru',
     state: 'Karnataka',
