@@ -11,8 +11,13 @@ import {
   query,
   orderBy,
 } from 'firebase/firestore';
-import { INITIAL_TESTIMONIALS, INITIAL_PRICING_PLANS } from '@/lib/cmsServices';
-import { REEL_PORTFOLIO, FAQ_DATA } from '@/lib/data';
+import {
+  INITIAL_TESTIMONIALS,
+  INITIAL_PRICING_PLANS,
+  INITIAL_FAQS,
+  mergeCloudWithDefaults,
+} from '@/lib/cmsServices';
+import { REEL_PORTFOLIO } from '@/lib/data';
 import { isRequestAdmin } from '@/lib/auth';
 import { normalizeHeroSlides } from '@/lib/mediaCdn';
 
@@ -37,7 +42,7 @@ function getDefaultItems(type) {
   if (t === 'hero' || t === 'slides') return REEL_PORTFOLIO;
   if (t === 'pricing') return INITIAL_PRICING_PLANS;
   if (t === 'testimonials' || t === 'reviews') return INITIAL_TESTIMONIALS;
-  if (t === 'faqs') return FAQ_DATA;
+  if (t === 'faqs') return INITIAL_FAQS;
   if (t === 'activity') return [];
   return [];
 }
@@ -85,11 +90,13 @@ export async function GET(request) {
 
         const snap = await getDocs(q);
         if (!snap.empty) {
-          const rawItems = snap.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .filter((item) => !item._deleted);
+          const allDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          const mergedItems =
+            type === 'faqs'
+              ? mergeCloudWithDefaults(INITIAL_FAQS, allDocs, { type: 'faqs' })
+              : allDocs.filter((item) => !item._deleted);
 
-          const items = !isFresh && isPublicHero ? normalizeHeroSlides(rawItems) : rawItems;
+          const items = !isFresh && isPublicHero ? normalizeHeroSlides(mergedItems) : mergedItems;
 
           return NextResponse.json(
             { success: true, type, count: items.length, data: items, source: 'firestore' },

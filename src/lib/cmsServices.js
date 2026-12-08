@@ -681,7 +681,7 @@ async function safeQueryDocs(colName, sortField, sortDir = 'asc', options = {}) 
   return queryPromise;
 }
 
-function mergeCloudWithDefaults(defaults, cloudDocs, options = {}) {
+export function mergeCloudWithDefaults(defaults, cloudDocs, options = {}) {
   const map = new Map();
 
   (defaults || []).forEach((item) => {
