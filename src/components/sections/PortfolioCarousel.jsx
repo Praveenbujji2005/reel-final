@@ -56,6 +56,7 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
   const dragStartX = useRef(0);
   const dragStartY = useRef(0);
   const hasDragged = useRef(false);
+  const hasUserInteractedRef = useRef(false);
 
   const totalCards = reels.length;
 
@@ -87,14 +88,28 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
 
     let isSubscribed = true;
 
+    const isPlayableReel = (item) =>
+      Boolean(item && (item.videoUrl || item.videoSrc) && item.mediaType !== 'image');
+
     const applySlides = (slides) => {
       if (!isSubscribed || !Array.isArray(slides) || slides.length === 0) return;
       const normalized = normalizeHeroSlides(slides);
       if (normalized.length > 0) {
         setReels(normalized);
-        setActiveReelIndex((prev) =>
-          prev >= normalized.length ? Math.floor(normalized.length / 2) : prev
-        );
+        setActiveReelIndex((prev) => {
+          const mid = Math.floor(normalized.length / 2);
+          if (!hasUserInteractedRef.current) {
+            if (isPlayableReel(normalized[mid])) return mid;
+            for (let offset = 1; offset < normalized.length; offset++) {
+              const right = (mid + offset) % normalized.length;
+              if (isPlayableReel(normalized[right])) return right;
+              const left = (mid - offset + normalized.length) % normalized.length;
+              if (isPlayableReel(normalized[left])) return left;
+            }
+            return mid;
+          }
+          return prev >= normalized.length ? mid : prev;
+        });
       }
     };
 
@@ -148,7 +163,7 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
         videoEl.play().catch(() => {});
       }
     });
-  }, [activeReelIndex, isInViewport, unmutedIndex, fullscreenIndex]);
+  }, [activeReelIndex, reels, isInViewport, unmutedIndex, fullscreenIndex]);
 
   const getCardStyle = useCallback(
     (index) => {
@@ -169,6 +184,8 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
       }
 
       const absDiff = Math.abs(diff);
+      const maxDesktopSide = totalCards >= 7 ? 3 : totalCards >= 5 ? 2 : totalCards >= 3 ? 1 : 0;
+      const maxTabletSide = Math.min(2, maxDesktopSide);
 
       let tx = 0,
         ty = 0,
@@ -197,8 +214,15 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
         scale = absDiff === 0 ? 1.08 : absDiff === 1 ? 0.92 : absDiff === 2 ? 0.78 : 0.65;
         rot = diff === 0 ? 0 : diff < 0 ? (diff === -1 ? -4.5 : diff === -2 ? -9 : -13) : diff === 1 ? 4.5 : diff === 2 ? 9 : 13;
         zIndex = absDiff === 0 ? 30 : absDiff === 1 ? 20 : absDiff === 2 ? 10 : 5;
-        opacity = absDiff === 0 ? 1 : absDiff === 1 ? 0.9 : absDiff === 2 ? 0.72 : 0;
-        pointerEvents = absDiff <= 2 ? 'auto' : 'none';
+        opacity =
+          absDiff === 0
+            ? 1
+            : absDiff <= maxTabletSide
+            ? absDiff === 1
+              ? 0.9
+              : 0.72
+            : 0;
+        pointerEvents = absDiff <= maxTabletSide ? 'auto' : 'none';
         filter =
           absDiff === 0
             ? 'brightness(1) contrast(1)'
@@ -213,8 +237,17 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
         scale = absDiff === 0 ? 1.1 : absDiff === 1 ? 0.95 : absDiff === 2 ? 0.82 : 0.70;
         rot = diff === 0 ? 0 : diff < 0 ? (diff === -1 ? -5.5 : diff === -2 ? -11 : -16) : diff === 1 ? 5.5 : diff === 2 ? 11 : 16;
         zIndex = absDiff === 0 ? 30 : absDiff === 1 ? 20 : absDiff === 2 ? 10 : 5;
-        opacity = absDiff === 0 ? 1 : absDiff === 1 ? 0.94 : absDiff === 2 ? 0.82 : (absDiff === 3 ? 0.65 : 0);
-        pointerEvents = absDiff <= 3 ? 'auto' : 'none';
+        opacity =
+          absDiff === 0
+            ? 1
+            : absDiff <= maxDesktopSide
+            ? absDiff === 1
+              ? 0.94
+              : absDiff === 2
+              ? 0.82
+              : 0.65
+            : 0;
+        pointerEvents = absDiff <= maxDesktopSide ? 'auto' : 'none';
         filter =
           absDiff === 0
             ? 'brightness(1) contrast(1)'
@@ -247,6 +280,7 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
 
   const selectCard = useCallback(
     (index) => {
+      hasUserInteractedRef.current = true;
       const nextIndex = (index + totalCards) % totalCards;
       setActiveReelIndex(nextIndex);
       setUnmutedIndex((prev) => (prev !== null ? nextIndex : null));
@@ -257,6 +291,7 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
   const openFullscreen = useCallback(
     (index, e) => {
       if (e) e.stopPropagation();
+      hasUserInteractedRef.current = true;
 
       setUnmutedIndex(null);
 
@@ -295,6 +330,7 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
   const handleCardClick = useCallback(
     (index) => {
       if (hasDragged.current) return;
+      hasUserInteractedRef.current = true;
       if (index !== activeReelIndex) {
         selectCard(index);
         setUnmutedIndex(index);
@@ -490,7 +526,7 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
                 </video>
               )}
 
-              {isVideoReel && (
+              {isCenter && isVideoReel && (
                 <div
                   className="absolute top-3 right-3 z-30 pointer-events-auto"
                   onClick={(e) => {
