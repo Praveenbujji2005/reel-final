@@ -73,6 +73,35 @@ function isSameDay(d1, d2) {
   }
 }
 
+function formatShootDateForCopy(rawDate) {
+  if (!rawDate) return 'Not specified';
+  const parsed = parseDateSafe(rawDate);
+  if (!parsed) return String(rawDate).trim() || 'Not specified';
+  const day = String(parsed.getDate()).padStart(2, '0');
+  const month = String(parsed.getMonth() + 1).padStart(2, '0');
+  const year = parsed.getFullYear();
+  const weekday = parsed.toLocaleDateString('en-US', { weekday: 'long' });
+  return `${day}-${month}-${year} (${weekday})`;
+}
+
+function formatTime12hForCopy(rawTime) {
+  const s = String(rawTime || '').trim();
+  if (!s) return '';
+  const amPmMatch = s.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (amPmMatch) {
+    const h = String(parseInt(amPmMatch[1], 10)).padStart(2, '0');
+    return `${h}:${amPmMatch[2]} ${amPmMatch[3].toUpperCase()}`;
+  }
+  const match24 = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  if (!match24) return s;
+  let hours = parseInt(match24[1], 10);
+  const mins = match24[2];
+  if (isNaN(hours) || hours < 0 || hours > 23) return s;
+  const period = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12 || 12;
+  return `${String(hours).padStart(2, '0')}:${mins} ${period}`;
+}
+
 export function formatEnquiryDateTime(inq) {
   if (!inq) return 'Recent';
   let dateObj = null;
@@ -311,40 +340,49 @@ export default function AdminInquiriesPage() {
     }
     if (!inq) return;
 
-    const name = inq.customerName || inq.fullName || 'Client';
-    const phone = inq.phone || 'Not provided';
-    const email = inq.email || 'Not provided';
-    const service = inq.selectedService || inq.serviceType || 'General Shoot';
-    const shootDate = inq.eventDate || inq.date || 'Not specified';
-    const shootStartTime = inq.eventStartTime || inq.startTime || '';
-    const shootEndTime = inq.eventEndTime || inq.endTime || '';
-    const shootTimeStr = shootStartTime && shootEndTime ? `${shootStartTime} - ${shootEndTime}` : (shootStartTime || inq.eventTime || inq.time || '');
-    const city = inq.city || 'Bengaluru';
-    const locality = inq.locality || '';
-    const status = inq.status || 'New';
-    const source = inq.sourcePage || inq.source || 'Website';
-    const message = inq.enquiryMessage || inq.message || inq.notes || 'None';
-    const received = formatEnquiryDateTime(inq);
+    const name = (inq.customerName || inq.fullName || 'Client').trim();
+    const phone = (inq.phone || 'Not provided').trim();
+    const occasion = (inq.selectedService || inq.serviceType || 'General Shoot').trim();
+    const city = (inq.city || 'Bengaluru').trim();
+    const shootDate = formatShootDateForCopy(inq.eventDate || inq.date);
+
+    let rawStart = (inq.eventStartTime || inq.startTime || '').trim();
+    let rawEnd = (inq.eventEndTime || inq.endTime || '').trim();
+    const combinedTime = (inq.eventTime || inq.time || '').trim();
+    if ((!rawStart || !rawEnd) && combinedTime.includes('-')) {
+      const parts = combinedTime.split(/\s*-\s*/);
+      if (!rawStart && parts[0]) rawStart = parts[0].trim();
+      if (!rawEnd && parts[1]) rawEnd = parts[1].trim();
+    } else if (!rawStart && combinedTime) {
+      rawStart = combinedTime;
+    }
+
+    const startTime = formatTime12hForCopy(rawStart) || 'Not specified';
+    const endTime = formatTime12hForCopy(rawEnd) || 'Not specified';
+
+    const messageText = String(inq.enquiryMessage || inq.message || inq.notes || '');
+    const mapUrlInMessage = messageText.match(/https?:\/\/\S+/)?.[0] || '';
+    const locationValue =
+      (
+        inq.locationUrl ||
+        inq.googleMapsUrl ||
+        inq.location ||
+        inq.locality ||
+        inq.area ||
+        mapUrlInMessage ||
+        ''
+      ).trim() || city;
 
     const detailsText = [
-      `📋 REELXPRESS ENQUIRY DETAILS`,
-      `----------------------------------------`,
-      `👤 Customer: ${name}`,
-      `📞 Phone: ${phone}`,
-      `✉️ Email: ${email}`,
-      `🎬 Service: ${service}`,
-      `📅 Shoot Date: ${shootDate}${shootTimeStr ? ` (${shootTimeStr})` : ''}`,
-      `📍 Location: ${locality ? `${locality}, ` : ''}${city}, India`,
-      `📌 Status: ${status}`,
-      `🌐 Source: ${source}`,
-      received ? `⏰ Received: ${received}` : '',
-      inq.id ? `🆔 Enquiry ID: ${inq.id}` : '',
-      `----------------------------------------`,
-      `💬 Notes / Message:`,
-      `${message}`,
-    ]
-      .filter(Boolean)
-      .join('\n');
+      `Name : ${name}`,
+      `Phone : ${phone}`,
+      `Occasion: ${occasion}`,
+      `City: ${city}`,
+      `Shoot Date: ${shootDate}`,
+      `Start Time: ${startTime}`,
+      `End Time: ${endTime}`,
+      `location - ${locationValue}`,
+    ].join('\n');
 
     const onSuccess = () => {
       setCopiedInquiryId(inq.id);
