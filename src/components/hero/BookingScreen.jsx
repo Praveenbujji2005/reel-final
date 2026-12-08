@@ -9,7 +9,7 @@ export default function BookingScreen() {
         <button
           type="button"
           aria-label="Back to bookings"
-          className="w-5 h-5 flex items-center justify-center text-[#5c1d00] hover:opacity-80 transition-opacity"
+          className="w-5 h-5 flex items-center justify-center text-[#5c1d00] transition-opacity"
         >
           <svg className="w-4 h-4 stroke-current stroke-[2.5] fill-none" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -89,7 +89,7 @@ export default function BookingScreen() {
           {['4', '3', '0', '5'].map((digit, idx) => (
             <div
               key={idx}
-              className="pin-digit-seq w-8 h-9 rounded-lg bg-[#5c1d00] text-[#ffdbce] font-extrabold text-sm flex items-center justify-center shadow-md border border-[#7f2b00]/30 transition-transform hover:scale-105"
+              className="pin-digit-seq w-8 h-9 rounded-lg bg-[#5c1d00] text-[#ffdbce] font-extrabold text-sm flex items-center justify-center shadow-md border border-[#7f2b00]/30 transition-transform"
               style={{ animationDelay: `${idx * 150}ms` }}
             >
               {digit}

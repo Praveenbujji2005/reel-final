@@ -148,7 +148,7 @@ export default function AdminDashboardPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/admin/inquiries"
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-[0_0_20px_rgba(242,140,60,0.4)] hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
+            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-[0_0_20px_rgba(242,140,60,0.4)] active:scale-95 transition-all flex items-center gap-2"
           >
             <span className="material-symbols-outlined text-sm">mark_email_unread</span>
             <span>View Inquiries ({stats.newInquiries} New)</span>
@@ -156,7 +156,7 @@ export default function AdminDashboardPage() {
           <Link
             href="/"
             target="_blank"
-            className="px-4 py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white font-medium text-sm transition-all flex items-center gap-2"
+            className="px-4 py-2.5 rounded-xl bg-white/[0.08] border border-white/15 text-white font-medium text-sm transition-all flex items-center gap-2"
           >
             <span className="material-symbols-outlined text-sm">open_in_new</span>
             <span>Live Site</span>
@@ -167,7 +167,7 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
         <Link
           href="/admin/inquiries"
-          className="rounded-2xl p-5 bg-[#151215] border border-white/10 hover:border-[#F28C3C]/60 transition-all hover:scale-[1.02] group"
+          className="rounded-2xl p-5 bg-[#151215] border border-white/10 transition-all group"
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-text-muted uppercase tracking-wider">
@@ -177,7 +177,7 @@ export default function AdminDashboardPage() {
               <span className="material-symbols-outlined text-lg">inbox</span>
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-white group-hover:text-[#F28C3C] transition-colors tabular-nums">
+          <div className="text-3xl font-extrabold text-white transition-colors tabular-nums">
             {stats.totalInquiries}
           </div>
           <div className="mt-2 text-xs text-text-muted flex items-center gap-1.5">
@@ -190,7 +190,7 @@ export default function AdminDashboardPage() {
 
         <Link
           href="/admin/creators"
-          className="rounded-2xl p-5 bg-[#151215] border border-white/10 hover:border-emerald-500/60 transition-all hover:scale-[1.02] group"
+          className="rounded-2xl p-5 bg-[#151215] border border-white/10 transition-all group"
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-text-muted uppercase tracking-wider">
@@ -200,7 +200,7 @@ export default function AdminDashboardPage() {
               <span className="material-symbols-outlined text-lg">badge</span>
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-white group-hover:text-emerald-400 transition-colors tabular-nums">
+          <div className="text-3xl font-extrabold text-white transition-colors tabular-nums">
             {stats.totalCreators}
           </div>
           <div className="mt-2 text-xs text-text-muted flex items-center gap-1.5">
@@ -213,7 +213,7 @@ export default function AdminDashboardPage() {
 
         <Link
           href="/admin/hero"
-          className="rounded-2xl p-5 bg-[#151215] border border-white/10 hover:border-amber-500/60 transition-all hover:scale-[1.02] group"
+          className="rounded-2xl p-5 bg-[#151215] border border-white/10 transition-all group"
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-text-muted uppercase tracking-wider">
@@ -223,7 +223,7 @@ export default function AdminDashboardPage() {
               <span className="material-symbols-outlined text-lg">view_carousel</span>
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-white group-hover:text-amber-400 transition-colors tabular-nums">
+          <div className="text-3xl font-extrabold text-white transition-colors tabular-nums">
             {stats.totalSlides}
           </div>
           <p className="mt-2 text-xs text-text-muted">Featured reels deck</p>
@@ -231,7 +231,7 @@ export default function AdminDashboardPage() {
 
         <Link
           href="/admin/pricing"
-          className="rounded-2xl p-5 bg-[#151215] border border-white/10 hover:border-[#F28C3C]/60 transition-all hover:scale-[1.02] group"
+          className="rounded-2xl p-5 bg-[#151215] border border-white/10 transition-all group"
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-text-muted uppercase tracking-wider">
@@ -241,7 +241,7 @@ export default function AdminDashboardPage() {
               <span className="material-symbols-outlined text-lg">sell</span>
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-white group-hover:text-emerald-400 transition-colors tabular-nums">
+          <div className="text-3xl font-extrabold text-white transition-colors tabular-nums">
             {stats.totalPlans}
           </div>
           <p className="mt-2 text-xs text-text-muted">Instant &amp; Luxe tiers</p>
@@ -249,7 +249,7 @@ export default function AdminDashboardPage() {
 
         <Link
           href="/admin/testimonials"
-          className="rounded-2xl p-5 bg-[#151215] border border-white/10 hover:border-purple-500/60 transition-all hover:scale-[1.02] group"
+          className="rounded-2xl p-5 bg-[#151215] border border-white/10 transition-all group"
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-text-muted uppercase tracking-wider">
@@ -259,7 +259,7 @@ export default function AdminDashboardPage() {
               <span className="material-symbols-outlined text-lg">reviews</span>
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-white group-hover:text-purple-400 transition-colors tabular-nums">
+          <div className="text-3xl font-extrabold text-white transition-colors tabular-nums">
             {stats.totalTestimonials + stats.totalFaqs}
           </div>
           <p className="mt-2 text-xs text-text-muted">
@@ -288,7 +288,7 @@ export default function AdminDashboardPage() {
 
             <Link
               href="/admin/inquiries"
-              className="text-xs text-[#F28C3C] hover:underline font-bold flex items-center gap-1"
+              className="text-xs text-[#F28C3C] font-bold flex items-center gap-1"
             >
               <span>Manage All Enquiries</span>
               <span className="material-symbols-outlined text-sm">arrow_forward</span>
@@ -325,7 +325,7 @@ export default function AdminDashboardPage() {
                       st === 'completed' || st === 'resolved' ? 'COMPLETED' : st === 'contacted' ? 'CONTACTED' : 'NEW';
 
                     return (
-                      <tr key={inq.id ?? `recent-inq-${idx}`} className="hover:bg-white/[0.02] transition-colors">
+                      <tr key={inq.id ?? `recent-inq-${idx}`} className="transition-colors">
                         <td className="py-3.5 pr-3">
                           <div className="font-bold text-white">{inq.customerName || inq.fullName}</div>
                           <div className="text-xs text-text-muted">{inq.phone}</div>
@@ -347,7 +347,7 @@ export default function AdminDashboardPage() {
                         <td className="py-3.5 text-right whitespace-nowrap">
                           <Link
                             href="/admin/inquiries"
-                            className="inline-flex items-center gap-1 text-xs text-[#F28C3C] hover:underline font-semibold"
+                            className="inline-flex items-center gap-1 text-xs text-[#F28C3C] font-semibold"
                           >
                             <span>Details</span>
                             <span className="material-symbols-outlined text-xs">arrow_forward</span>
@@ -380,7 +380,7 @@ export default function AdminDashboardPage() {
 
             <Link
               href="/admin/creators"
-              className="text-xs text-emerald-400 hover:underline font-bold flex items-center gap-1"
+              className="text-xs text-emerald-400 font-bold flex items-center gap-1"
             >
               <span>Manage Creators</span>
               <span className="material-symbols-outlined text-sm">arrow_forward</span>
@@ -416,7 +416,7 @@ export default function AdminDashboardPage() {
                         : 'bg-white/10 text-white/70 border-white/20';
 
                     return (
-                      <tr key={creator.id ?? `recent-creator-${idx}`} className="hover:bg-white/[0.02] transition-colors">
+                      <tr key={creator.id ?? `recent-creator-${idx}`} className="transition-colors">
                         <td className="py-3.5 pr-3">
                           <div className="font-bold text-white">{creator.fullName}</div>
                           <div className="text-xs text-text-muted font-mono">{creator.mobileNumber}</div>
@@ -438,7 +438,7 @@ export default function AdminDashboardPage() {
                         <td className="py-3.5 text-right whitespace-nowrap">
                           <Link
                             href="/admin/creators"
-                            className="inline-flex items-center gap-1 text-xs text-emerald-400 hover:underline font-semibold"
+                            className="inline-flex items-center gap-1 text-xs text-emerald-400 font-semibold"
                           >
                             <span>Review</span>
                             <span className="material-symbols-outlined text-xs">arrow_forward</span>
@@ -460,65 +460,65 @@ export default function AdminDashboardPage() {
             <div className="space-y-2">
               <Link
                 href="/admin/inquiries"
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.03] hover:bg-[#F28C3C]/15 border border-white/5 hover:border-[#F28C3C]/40 text-sm font-semibold text-white transition-all group"
+                className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/5 text-sm font-semibold text-white transition-all group"
               >
                 <div className="flex items-center gap-3">
                   <span className="material-symbols-outlined text-[#F28C3C] text-base">inbox</span>
                   <span>Customer Enquiries</span>
                 </div>
-                <span className="material-symbols-outlined text-xs text-text-muted group-hover:translate-x-1 transition-transform">
+                <span className="material-symbols-outlined text-xs text-text-muted transition-transform">
                   chevron_right
                 </span>
               </Link>
 
               <Link
                 href="/admin/creators"
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.03] hover:bg-emerald-500/15 border border-white/5 hover:border-emerald-500/40 text-sm font-semibold text-white transition-all group"
+                className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/5 text-sm font-semibold text-white transition-all group"
               >
                 <div className="flex items-center gap-3">
                   <span className="material-symbols-outlined text-emerald-400 text-base">badge</span>
                   <span>Creator Applications</span>
                 </div>
-                <span className="material-symbols-outlined text-xs text-text-muted group-hover:translate-x-1 transition-transform">
+                <span className="material-symbols-outlined text-xs text-text-muted transition-transform">
                   chevron_right
                 </span>
               </Link>
 
               <Link
                 href="/admin/hero"
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/5 text-sm font-semibold text-white transition-all group"
+                className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/5 text-sm font-semibold text-white transition-all group"
               >
                 <div className="flex items-center gap-3">
                   <span className="material-symbols-outlined text-amber-400 text-base">view_carousel</span>
                   <span>Update Hero Slides</span>
                 </div>
-                <span className="material-symbols-outlined text-xs text-text-muted group-hover:translate-x-1 transition-transform">
+                <span className="material-symbols-outlined text-xs text-text-muted transition-transform">
                   chevron_right
                 </span>
               </Link>
 
               <Link
                 href="/admin/pricing"
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/5 text-sm font-semibold text-white transition-all group"
+                className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/5 text-sm font-semibold text-white transition-all group"
               >
                 <div className="flex items-center gap-3">
                   <span className="material-symbols-outlined text-emerald-400 text-base">sell</span>
                   <span>Edit Pricing Tiers</span>
                 </div>
-                <span className="material-symbols-outlined text-xs text-text-muted group-hover:translate-x-1 transition-transform">
+                <span className="material-symbols-outlined text-xs text-text-muted transition-transform">
                   chevron_right
                 </span>
               </Link>
 
               <Link
                 href="/admin/testimonials"
-                className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/5 text-sm font-semibold text-white transition-all group"
+                className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/5 text-sm font-semibold text-white transition-all group"
               >
                 <div className="flex items-center gap-3">
                   <span className="material-symbols-outlined text-purple-400 text-base">reviews</span>
                   <span>Manage Testimonials &amp; FAQs</span>
                 </div>
-                <span className="material-symbols-outlined text-xs text-text-muted group-hover:translate-x-1 transition-transform">
+                <span className="material-symbols-outlined text-xs text-text-muted transition-transform">
                   chevron_right
                 </span>
               </Link>

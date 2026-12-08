@@ -1,20 +1,21 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import confetti from 'canvas-confetti';
+import Icon from '@/components/ui/Icon';
 
 export default function CreatorSuccessModal({ isOpen, onClose, applicationData }) {
   useEffect(() => {
     if (isOpen) {
-      try {
-        confetti({
-          particleCount: 80,
-          spread: 70,
-          origin: { y: 0.6 },
-          colors: ['#ff6d29', '#FFD700', '#ffffff', '#ff9e66'],
-        });
-      } catch {
-      }
+      import('canvas-confetti')
+        .then(({ default: confetti }) => {
+          confetti({
+            particleCount: 80,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#ff6d29', '#FFD700', '#ffffff', '#ff9e66'],
+          });
+        })
+        .catch(() => {});
     }
   }, [isOpen]);
 
@@ -36,13 +37,13 @@ export default function CreatorSuccessModal({ isOpen, onClose, applicationData }
         <button
           onClick={onClose}
           aria-label="Close Confirmation Modal"
-          className="absolute top-5 right-5 w-9 h-9 rounded-full bg-surface-container border border-border-specular flex items-center justify-center text-text-muted hover:text-white hover:border-primary-container transition-all cursor-pointer"
+          className="absolute top-5 right-5 w-9 h-9 rounded-full bg-surface-container border border-border-specular flex items-center justify-center text-text-muted transition-all cursor-pointer"
         >
-          <span className="material-symbols-outlined text-lg">close</span>
+          <Icon name="close" size={18} />
         </button>
 
         <div className="w-16 h-16 rounded-2xl bg-primary-container/20 border border-border-amber text-primary mx-auto mb-6 flex items-center justify-center shadow-[0_0_30px_rgba(255,109,41,0.5)]">
-          <span className="material-symbols-outlined text-3xl">celebration</span>
+          <Icon name="celebration" size={30} />
         </div>
 
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-container/20 border border-border-amber text-primary text-xs uppercase font-bold tracking-wider mb-3">
@@ -60,7 +61,7 @@ export default function CreatorSuccessModal({ isOpen, onClose, applicationData }
 
         <div className="rounded-2xl bg-surface-container/60 border border-border-specular p-5 text-left mb-6 space-y-3">
           <div className="text-xs uppercase tracking-wider font-bold text-primary flex items-center gap-1.5">
-            <span className="material-symbols-outlined text-sm">schedule</span>
+            <Icon name="schedule" size={14} />
             <span>What happens in the next 24 hours:</span>
           </div>
           <div className="flex items-start gap-3 text-xs sm:text-sm text-text-muted">
@@ -85,7 +86,7 @@ export default function CreatorSuccessModal({ isOpen, onClose, applicationData }
 
         <button
           onClick={onClose}
-          className="btn-shine-sweep btn-ripple w-full py-3.5 px-6 rounded-full bg-primary-container text-white font-bold text-sm tracking-wide shadow-[0_0_25px_rgba(255,109,41,0.6)] hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
+          className="btn-shine-sweep btn-ripple w-full py-3.5 px-6 rounded-full bg-primary-container text-white font-bold text-sm tracking-wide shadow-[0_0_25px_rgba(255,109,41,0.6)] active:scale-95 transition-all cursor-pointer"
         >
           Got It, Thanks!
         </button>

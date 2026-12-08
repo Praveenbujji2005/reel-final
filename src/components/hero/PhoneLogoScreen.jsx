@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Icon from '@/components/ui/Icon';
 
 export default function PhoneLogoScreen() {
   return (
@@ -24,14 +25,14 @@ export default function PhoneLogoScreen() {
 
       <div className="relative z-10 flex flex-col items-center justify-center my-auto px-2">
         <div className="relative group">
-          <div className="absolute -inset-4 rounded-3xl bg-[#ff6d29]/20 blur-xl opacity-75 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+          <div className="absolute -inset-4 rounded-3xl bg-[#ff6d29]/20 blur-xl opacity-75 transition-opacity duration-300 pointer-events-none" />
           
           <img
             src="/brand/reelxpress-stacked-logo.png"
             alt="ReelXpress Brand Logo"
             width={1488}
             height={625}
-            className="relative w-48 sm:w-56 max-w-[88%] mx-auto h-auto object-contain drop-shadow-[0_0_30px_rgba(255,109,41,0.55)] transition-transform duration-300 hover:scale-105 pointer-events-none"
+            className="relative w-48 sm:w-56 max-w-[88%] mx-auto h-auto object-contain drop-shadow-[0_0_30px_rgba(255,109,41,0.55)] transition-transform duration-300 pointer-events-none"
             loading="eager"
           />
         </div>
@@ -47,7 +48,7 @@ export default function PhoneLogoScreen() {
         </div>
 
         <div className="mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container/10 border border-primary-container/30 text-primary-container text-[10px] font-bold tracking-wider shadow-sm">
-          <span className="material-symbols-outlined text-xs">bolt</span>
+          <Icon name="bolt" size={13} />
           <span>REELS IN MINUTES</span>
         </div>
       </div>

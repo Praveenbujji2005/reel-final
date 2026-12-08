@@ -23,13 +23,13 @@ export default function GlobalError({ error, reset }) {
       <div className="flex items-center gap-4">
         <button
           onClick={() => reset()}
-          className="px-7 py-3 rounded-xl bg-gradient-to-r from-[#ff5722] to-[#ff6d29] text-white font-bold text-sm shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer"
+          className="px-7 py-3 rounded-xl bg-gradient-to-r from-[#ff5722] to-[#ff6d29] text-white font-bold text-sm shadow-lg active:scale-95 transition-all cursor-pointer"
         >
           Try Again
         </button>
         <a
           href="/"
-          className="px-7 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm transition-all cursor-pointer"
+          className="px-7 py-3 rounded-xl bg-white/10 text-white font-semibold text-sm transition-all cursor-pointer"
         >
           Return Home
         </a>

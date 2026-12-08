@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
+import Icon from '@/components/ui/Icon';
 import Navbar from '@/components/layout/Navbar';
 import MobileMenu from '@/components/layout/MobileMenu';
 import Footer from '@/components/layout/Footer';
@@ -88,23 +90,23 @@ export default function ReelXpressPageView() {
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
               href="/#booking"
-              className="btn-shine-sweep btn-ripple inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#ff5722] to-[#ff6d29] text-white font-bold text-sm sm:text-base shadow-[0_10px_30px_rgba(255,109,41,0.4)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              className="btn-shine-sweep btn-ripple inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#ff5722] to-[#ff6d29] text-white font-bold text-sm sm:text-base shadow-[0_10px_30px_rgba(255,109,41,0.4)] active:scale-95 transition-all cursor-pointer"
             >
               <span>Book Your Shoot</span>
-              <span className="material-symbols-outlined text-lg">bolt</span>
+              <Icon name="bolt" size={18} />
             </Link>
 
             <Link
               href="/#pricing"
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-surface-glass border border-border-specular hover:border-border-amber text-text-primary font-semibold text-sm sm:text-base backdrop-blur-xl hover:bg-white/5 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-surface-glass border border-border-specular text-text-primary font-semibold text-sm sm:text-base backdrop-blur-xl transition-all cursor-pointer"
             >
               <span>Explore Packages</span>
-              <span className="material-symbols-outlined text-lg">arrow_forward</span>
+              <Icon name="arrow_forward" size={18} />
             </Link>
 
             <Link
               href="/creators"
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-transparent border border-white/20 hover:border-white/50 text-white/80 hover:text-white font-semibold text-sm sm:text-base transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-transparent border border-white/20 text-white/80 font-semibold text-sm sm:text-base transition-all cursor-pointer"
             >
               <span>Become a Partner</span>
             </Link>
@@ -133,17 +135,17 @@ export default function ReelXpressPageView() {
             {WHY_REELXPRESS_DATA.map((item) => (
               <div
                 key={item.title}
-                className="spotlight-card p-7 sm:p-8 rounded-2xl bg-surface-glass border border-border-specular backdrop-blur-xl hover:border-border-amber transition-all duration-300 group hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(0,0,0,0.6)]"
+                className="spotlight-card p-7 sm:p-8 rounded-2xl bg-surface-glass border border-border-specular backdrop-blur-xl transition-all duration-300 group "
               >
                 <div className="flex items-center justify-between mb-6">
-                  <div className="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-primary border border-border-specular group-hover:border-primary group-hover:scale-110 transition-all duration-300">
-                    <span className="material-symbols-outlined text-2xl">{item.icon}</span>
+                  <div className="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-primary border border-border-specular transition-all duration-300">
+                    <Icon name={item.icon} size={24} />
                   </div>
                   <span className="text-[10px] uppercase font-bold tracking-widest text-text-muted bg-surface-container px-2.5 py-1 rounded-full border border-border-specular/40">
                     {item.badge}
                   </span>
                 </div>
-                <h3 className="text-xl font-bold text-text-primary mb-3 group-hover:text-primary transition-colors">
+                <h3 className="text-xl font-bold text-text-primary mb-3 transition-colors">
                   {item.title}
                 </h3>
                 <p className="text-text-muted text-sm leading-relaxed">
@@ -168,7 +170,7 @@ export default function ReelXpressPageView() {
             <div className="p-8 rounded-3xl bg-surface-glass border border-border-specular backdrop-blur-xl relative">
               <span className="text-5xl font-extrabold text-white/10 absolute top-6 right-6">01</span>
               <div className="w-12 h-12 rounded-2xl bg-primary-container/20 border border-primary-container/40 flex items-center justify-center text-primary-container font-extrabold mb-6">
-                <span className="material-symbols-outlined">schedule</span>
+                <Icon name="schedule" size={22} />
               </div>
               <h3 className="text-xl font-bold text-white mb-2">Book in 60 Seconds</h3>
               <p className="text-text-muted text-sm leading-relaxed">
@@ -179,7 +181,7 @@ export default function ReelXpressPageView() {
             <div className="p-8 rounded-3xl bg-surface-glass border border-border-specular backdrop-blur-xl relative">
               <span className="text-5xl font-extrabold text-white/10 absolute top-6 right-6">02</span>
               <div className="w-12 h-12 rounded-2xl bg-primary-container/20 border border-primary-container/40 flex items-center justify-center text-primary-container font-extrabold mb-6">
-                <span className="material-symbols-outlined">videocam</span>
+                <Icon name="videocam" size={22} />
               </div>
               <h3 className="text-xl font-bold text-white mb-2">Shoot &amp; Live Edit</h3>
               <p className="text-text-muted text-sm leading-relaxed">
@@ -190,7 +192,7 @@ export default function ReelXpressPageView() {
             <div className="p-8 rounded-3xl bg-surface-glass border border-border-specular backdrop-blur-xl relative">
               <span className="text-5xl font-extrabold text-white/10 absolute top-6 right-6">03</span>
               <div className="w-12 h-12 rounded-2xl bg-primary-container/20 border border-primary-container/40 flex items-center justify-center text-primary-container font-extrabold mb-6">
-                <span className="material-symbols-outlined">send</span>
+                <Icon name="send" size={22} />
               </div>
               <h3 className="text-xl font-bold text-white mb-2">Delivered in Minutes</h3>
               <p className="text-text-muted text-sm leading-relaxed">
@@ -216,7 +218,7 @@ export default function ReelXpressPageView() {
                 <tr className="border-b border-white/10 bg-white/[0.02]">
                   <th className="py-4 px-6 font-bold text-text-muted uppercase text-xs">Feature</th>
                   <th className="py-4 px-6 font-extrabold text-primary uppercase text-xs flex items-center gap-2">
-                    <img src="/brand/icon-gold.png" alt="" className="w-4 h-4 object-contain" />
+                    <Image src="/brand/icon-gold-sm.webp" alt="" width={16} height={16} className="w-4 h-4 object-contain" />
                     <span>reelXpress</span>
                   </th>
                   <th className="py-4 px-6 font-bold text-white/40 uppercase text-xs">Traditional Agency</th>
@@ -224,10 +226,10 @@ export default function ReelXpressPageView() {
               </thead>
               <tbody className="divide-y divide-white/5">
                 {COMPARISON_ROWS.map((row, idx) => (
-                  <tr key={idx} className="hover:bg-white/[0.02] transition-colors">
+                  <tr key={idx} className="transition-colors">
                     <td className="py-4 px-6 font-semibold text-white/90">{row.feature}</td>
                     <td className="py-4 px-6 font-bold text-emerald-400 flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-base">check_circle</span>
+                      <Icon name="check_circle" size={16} />
                       <span>{row.reelxpress}</span>
                     </td>
                     <td className="py-4 px-6 text-text-muted">{row.agency}</td>
@@ -250,17 +252,17 @@ export default function ReelXpressPageView() {
             <div className="flex flex-wrap items-center justify-center gap-4">
               <Link
                 href="/#booking"
-                className="btn-shine-sweep btn-ripple inline-flex items-center gap-2 px-8 py-4 rounded-full bg-primary-container text-text-primary font-bold text-base shadow-[0_0_30px_rgba(255,109,41,0.5)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                className="btn-shine-sweep btn-ripple inline-flex items-center gap-2 px-8 py-4 rounded-full bg-primary-container text-text-primary font-bold text-base shadow-[0_0_30px_rgba(255,109,41,0.5)] active:scale-95 transition-all cursor-pointer"
               >
                 <span>Book a Creator Now</span>
-                <span className="material-symbols-outlined">bolt</span>
+                <Icon name="bolt" size={20} />
               </Link>
               <Link
                 href="/creators"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-surface-container border border-border-specular hover:border-white/30 text-white font-semibold text-base transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-surface-container border border-border-specular text-white font-semibold text-base transition-all cursor-pointer"
               >
                 <span>Partner as a Creator</span>
-                <span className="material-symbols-outlined">arrow_forward</span>
+                <Icon name="arrow_forward" size={20} />
               </Link>
             </div>
           </div>

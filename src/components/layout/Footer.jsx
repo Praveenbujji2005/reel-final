@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { FOOTER_NAV_LINKS, FOOTER_LEGAL_LINKS } from '@/lib/data';
 import ReelXpressWordmark from '@/components/ui/ReelXpressWordmark';
+import Icon from '@/components/ui/Icon';
 
 export default function Footer() {
   return (
@@ -10,7 +11,7 @@ export default function Footer() {
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-10">
           <div className="max-w-md">
             <Link href="/" className="inline-flex items-center gap-3 mb-4 group" aria-label="reelXpress Home">
-              <ReelXpressWordmark className="h-8 sm:h-9 w-auto align-middle drop-shadow-[0_0_16px_rgba(255,94,30,0.4)] transition-transform duration-300 group-hover:scale-105" />
+              <ReelXpressWordmark className="h-8 sm:h-9 w-auto align-middle drop-shadow-[0_0_16px_rgba(255,94,30,0.4)] transition-transform duration-300" />
             </Link>
             <p className="text-body-sm font-body-sm text-text-muted leading-relaxed mb-6">
               The intersection of speed and cinema. On-demand video production for the modern era.
@@ -28,11 +29,9 @@ export default function Footer() {
                   <Link
                     key={link.label}
                     href={link.href}
-                    className="text-text-muted hover:text-primary transition-colors flex items-center gap-1 group py-0.5"
+                    className="text-text-muted transition-colors flex items-center gap-1 group py-0.5"
                   >
-                    <span className="material-symbols-outlined text-xs text-text-muted/40 group-hover:text-primary transition-colors">
-                      chevron_right
-                    </span>
+                    <Icon name="chevron_right" size={14} className="text-text-muted/40 transition-colors" />
                     <span>{link.label}</span>
                   </Link>
                 ))}
@@ -44,7 +43,7 @@ export default function Footer() {
                 <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
                 <Link
                   href="/become-a-creator"
-                  className="hover:text-primary transition-colors inline-flex items-center gap-1"
+                  className="transition-colors inline-flex items-center gap-1"
                 >
                   <span>Career</span>
                 </Link>
@@ -52,11 +51,9 @@ export default function Footer() {
               <div className="flex flex-col gap-2.5 text-body-sm mb-6 sm:mb-0">
                 <Link
                   href="/become-a-creator"
-                  className="text-text-muted hover:text-primary transition-colors flex items-center gap-1 group py-0.5"
+                  className="text-text-muted transition-colors flex items-center gap-1 group py-0.5"
                 >
-                  <span className="material-symbols-outlined text-xs text-text-muted/40 group-hover:text-primary transition-colors">
-                    chevron_right
-                  </span>
+                  <Icon name="chevron_right" size={14} className="text-text-muted/40 transition-colors" />
                   <span>Become a Creator</span>
                 </Link>
               </div>
@@ -71,11 +68,9 @@ export default function Footer() {
                     <Link
                       key={link.label}
                       href={link.href}
-                      className="text-text-muted hover:text-primary transition-colors flex items-center gap-1 group py-0.5"
+                      className="text-text-muted transition-colors flex items-center gap-1 group py-0.5"
                     >
-                      <span className="material-symbols-outlined text-xs text-text-muted/40 group-hover:text-primary transition-colors">
-                        shield
-                      </span>
+                      <Icon name="shield" size={13} className="text-text-muted/40 transition-colors" />
                       <span>{link.label}</span>
                     </Link>
                   ))}
@@ -93,11 +88,9 @@ export default function Footer() {
                   <Link
                     key={link.label}
                     href={link.href}
-                    className="text-text-muted hover:text-primary transition-colors flex items-center gap-1 group py-0.5"
+                    className="text-text-muted transition-colors flex items-center gap-1 group py-0.5"
                   >
-                    <span className="material-symbols-outlined text-xs text-text-muted/40 group-hover:text-primary transition-colors">
-                      shield
-                    </span>
+                    <Icon name="shield" size={13} className="text-text-muted/40 transition-colors" />
                     <span>{link.label}</span>
                   </Link>
                 ))}

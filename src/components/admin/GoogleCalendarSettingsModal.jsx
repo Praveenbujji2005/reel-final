@@ -216,7 +216,7 @@ export default function GoogleCalendarSettingsModal({
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-white/70 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-white/5 text-white/70 flex items-center justify-center transition-colors cursor-pointer"
           >
             <span className="material-symbols-outlined text-sm">close</span>
           </button>
@@ -269,7 +269,7 @@ export default function GoogleCalendarSettingsModal({
                   href="https://calendar.google.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-lg bg-[#4285F4]/20 hover:bg-[#4285F4]/30 text-[#4285F4] text-xs font-semibold whitespace-nowrap transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-[#4285F4]/20 text-[#4285F4] text-xs font-semibold whitespace-nowrap transition-colors"
                 >
                   Open Calendar
                 </a>
@@ -279,7 +279,7 @@ export default function GoogleCalendarSettingsModal({
                 <button
                   type="button"
                   onClick={handleConnect}
-                  className="text-xs text-text-muted hover:text-white transition-colors cursor-pointer"
+                  className="text-xs text-text-muted transition-colors cursor-pointer"
                 >
                   Switch / Re-authorize Account
                 </button>
@@ -288,7 +288,7 @@ export default function GoogleCalendarSettingsModal({
                   type="button"
                   onClick={handleDisconnect}
                   disabled={disconnecting}
-                  className="px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-red-500/15 text-red-400 text-xs font-bold transition-colors cursor-pointer"
                 >
                   {disconnecting ? 'Disconnecting...' : 'Disconnect'}
                 </button>
@@ -304,7 +304,7 @@ export default function GoogleCalendarSettingsModal({
                 type="button"
                 onClick={handleConnect}
                 disabled={loading}
-                className="w-full py-3.5 px-5 rounded-xl bg-[#4285F4] hover:bg-[#3367d6] text-white font-bold text-sm flex items-center justify-center gap-3 transition-all cursor-pointer shadow-lg active:scale-95 disabled:opacity-50"
+                className="w-full py-3.5 px-5 rounded-xl bg-[#4285F4] text-white font-bold text-sm flex items-center justify-center gap-3 transition-all cursor-pointer shadow-lg active:scale-95 disabled:opacity-50"
               >
                 {loading ? (
                   <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -321,7 +321,7 @@ export default function GoogleCalendarSettingsModal({
           <button
             type="button"
             onClick={() => setShowConfig(!showConfig)}
-            className="w-full flex items-center justify-between text-xs text-text-muted hover:text-white transition-colors py-2 cursor-pointer"
+            className="w-full flex items-center justify-between text-xs text-text-muted transition-colors py-2 cursor-pointer"
           >
             <span className="font-semibold">OAuth Credentials &amp; Setup Guide</span>
             <span className="material-symbols-outlined text-sm">
@@ -345,7 +345,7 @@ export default function GoogleCalendarSettingsModal({
                   <button
                     type="button"
                     onClick={copyRedirectUri}
-                    className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold whitespace-nowrap transition-colors"
+                    className="px-3 py-2 rounded-lg bg-white/10 text-white font-semibold whitespace-nowrap transition-colors"
                   >
                     {copyFeedback ? 'Copied!' : 'Copy'}
                   </button>
@@ -391,7 +391,7 @@ export default function GoogleCalendarSettingsModal({
                 <button
                   type="submit"
                   disabled={loading || !configForm.clientId || !configForm.clientSecret}
-                  className="w-full py-2.5 px-4 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+                  className="w-full py-2.5 px-4 rounded-lg bg-white/10 text-white font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
                 >
                   Save Credentials
                 </button>

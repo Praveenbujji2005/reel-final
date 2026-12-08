@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import confetti from 'canvas-confetti';
+import Image from 'next/image';
 
 export default function BookingModal({ isOpen, bookingDetails, onClose }) {
   const modalRef = useRef(null);
@@ -10,15 +10,16 @@ export default function BookingModal({ isOpen, bookingDetails, onClose }) {
   useEffect(() => {
     if (!isOpen) return;
 
-    try {
-      confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ['#F28C3C', '#ffd700', '#ffffff', '#ffb599'],
-      });
-    } catch {
-    }
+    import('canvas-confetti')
+      .then(({ default: confetti }) => {
+        confetti({
+          particleCount: 80,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ['#F28C3C', '#ffd700', '#ffffff', '#ffb599'],
+        });
+      })
+      .catch(() => {});
 
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -97,9 +98,12 @@ export default function BookingModal({ isOpen, bookingDetails, onClose }) {
         className="relative w-full max-w-md rounded-3xl bg-[#151215] border border-white/10 p-6 sm:p-8 text-center shadow-[0_30px_100px_rgba(242,140,60,0.3)] animate-fadeIn"
       >
         <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-6 shadow-[0_0_30px_rgba(242,140,60,0.35)] p-3">
-          <img
-            src="/brand/icon-gold.png"
+          <Image
+            src="/brand/icon-gold-sm.webp"
             alt="reelXpress"
+            width={40}
+            height={40}
+            loading="lazy"
             className="w-full h-full object-contain drop-shadow-[0_0_8px_rgba(242,140,60,0.6)]"
           />
         </div>
@@ -151,7 +155,7 @@ export default function BookingModal({ isOpen, bookingDetails, onClose }) {
           ref={doneButtonRef}
           type="button"
           onClick={onClose}
-          className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-base shadow-[0_4px_20px_rgba(242,140,60,0.4)] hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+          className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-base shadow-[0_4px_20px_rgba(242,140,60,0.4)] active:scale-95 transition-all cursor-pointer"
         >
           Done
         </button>

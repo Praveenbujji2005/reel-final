@@ -152,7 +152,7 @@ export default function AdminFaqsPage() {
 
         <button
           onClick={handleCreateNew}
-          className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-lg hover:opacity-95 active:scale-95 transition-all flex items-center gap-2 cursor-pointer self-start sm:self-auto"
+          className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-lg active:scale-95 transition-all flex items-center gap-2 cursor-pointer self-start sm:self-auto"
         >
           <span className="material-symbols-outlined text-sm">add</span>
           <span>Add New FAQ</span>
@@ -194,7 +194,7 @@ export default function AdminFaqsPage() {
             <div
               key={faq.id ?? `admin-faq-${idx}`}
               className={`rounded-2xl p-5 bg-[#151215] border transition-all ${
-                faq.enabled ? 'border-white/10 hover:border-white/20' : 'border-white/5 opacity-60'
+                faq.enabled ? 'border-white/10' : 'border-white/5 opacity-60'
               }`}
             >
               <div className="flex items-start justify-between gap-4">
@@ -219,26 +219,26 @@ export default function AdminFaqsPage() {
                   <button
                     disabled={idx === 0}
                     onClick={() => handleMove(idx, -1)}
-                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-white disabled:opacity-20 cursor-pointer"
+                    className="p-1.5 rounded-lg bg-white/5 text-white disabled:opacity-20 cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-sm">arrow_upward</span>
                   </button>
                   <button
                     disabled={idx === faqs.length - 1}
                     onClick={() => handleMove(idx, 1)}
-                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-white disabled:opacity-20 cursor-pointer"
+                    className="p-1.5 rounded-lg bg-white/5 text-white disabled:opacity-20 cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-sm">arrow_downward</span>
                   </button>
                   <button
                     onClick={() => setEditingFaq(faq)}
-                    className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer ml-1"
+                    className="p-2 rounded-lg bg-white/10 text-white cursor-pointer ml-1"
                   >
                     <span className="material-symbols-outlined text-sm">edit</span>
                   </button>
                   <button
                     onClick={() => setFaqToDelete(faq)}
-                    className="p-2 rounded-lg bg-red-500/15 hover:bg-red-500/30 text-red-400 cursor-pointer"
+                    className="p-2 rounded-lg bg-red-500/15 text-red-400 cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-sm">delete</span>
                   </button>
@@ -262,7 +262,7 @@ export default function AdminFaqsPage() {
           >
             <button
               onClick={() => setEditingFaq(null)}
-              className="absolute top-5 right-5 p-2 rounded-full text-white/60 hover:text-white cursor-pointer"
+              className="absolute top-5 right-5 p-2 rounded-full text-white/60 cursor-pointer"
             >
               <span className="material-symbols-outlined">close</span>
             </button>
@@ -349,7 +349,7 @@ export default function AdminFaqsPage() {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-lg hover:opacity-95 active:scale-95 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-lg active:scale-95 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isSaving && (
                     <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
@@ -388,7 +388,7 @@ export default function AdminFaqsPage() {
               <button
                 type="button"
                 onClick={handleDelete}
-                className="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-lg cursor-pointer"
+                className="flex-1 py-3 rounded-xl bg-red-600 text-white text-xs font-bold shadow-lg cursor-pointer"
               >
                 Delete FAQ
               </button>

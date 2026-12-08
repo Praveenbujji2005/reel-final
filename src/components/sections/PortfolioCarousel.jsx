@@ -2,8 +2,11 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import Image from 'next/image';
+import Icon from '@/components/ui/Icon';
 import { REEL_PORTFOLIO } from '@/lib/data';
-import { getHeroSlides, getCachedHeroSlides, subscribeToHeroSlides } from '@/lib/cmsServices';
+import { fetchPublicCms, getCachedPublicCms } from '@/lib/publicCmsClient';
+import { normalizeHeroSlides, getMediaCdnUrl } from '@/lib/mediaCdn';
 
 function formatTime(seconds) {
   if (!seconds || isNaN(seconds) || seconds < 0) return '0:00';
@@ -12,11 +15,18 @@ function formatTime(seconds) {
   return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 }
 
+const INITIAL_REELS = normalizeHeroSlides(REEL_PORTFOLIO);
+
 export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
-  const [reels, setReels] = useState(REEL_PORTFOLIO);
-  const [activeReelIndex, setActiveReelIndex] = useState(3);
+  const [reels, setReels] = useState(INITIAL_REELS);
+  const [activeReelIndex, setActiveReelIndex] = useState(() => Math.floor(INITIAL_REELS.length / 2));
   const [windowWidth, setWindowWidth] = useState(1200);
   const [isMounted, setIsMounted] = useState(false);
+  const [isInViewport, setIsInViewport] = useState(false);
+  const [shouldLoadSlides, setShouldLoadSlides] = useState(false);
+
+  const containerRef = useRef(null);
+  const activeVideoRef = useRef(null);
 
   useEffect(() => {
     setIsMounted(true);
@@ -30,7 +40,7 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
   const fullscreenVideoRef = useRef(null);
 
   const [unmutedIndex, setUnmutedIndex] = useState(null);
-  const cardVideoRefs = useRef({});
+  const [failedPosters, setFailedPosters] = useState({});
 
   const [toast, setToast] = useState({ visible: false, message: '', icon: '' });
   const toastTimer = useRef(null);
@@ -43,8 +53,6 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
     }, 2800);
   }, []);
 
-  const [failedImages, setFailedImages] = useState({});
-
   const dragStartX = useRef(0);
   const dragStartY = useRef(0);
   const hasDragged = useRef(false);
@@ -52,37 +60,63 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
   const totalCards = reels.length;
 
   useEffect(() => {
-    const applySlides = (slides) => {
-      if (slides && slides.length > 0) {
-        const activeSlides = slides.filter((s) => s.enabled !== false);
-        if (activeSlides.length > 0) {
-          setReels(activeSlides);
-          setActiveReelIndex((prev) => (prev >= activeSlides.length ? Math.floor(activeSlides.length / 2) : prev));
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsInViewport(true);
+      setShouldLoadSlides(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const visible = Boolean(entry?.isIntersecting);
+        setIsInViewport(visible);
+        if (visible) {
+          setShouldLoadSlides(true);
         }
+      },
+      { threshold: 0.05, rootMargin: '200px 0px' }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!shouldLoadSlides) return;
+
+    let isSubscribed = true;
+
+    const applySlides = (slides) => {
+      if (!isSubscribed || !Array.isArray(slides) || slides.length === 0) return;
+      const normalized = normalizeHeroSlides(slides);
+      if (normalized.length > 0) {
+        setReels(normalized);
+        setActiveReelIndex((prev) =>
+          prev >= normalized.length ? Math.floor(normalized.length / 2) : prev
+        );
       }
     };
 
-    const cached = getCachedHeroSlides();
-    applySlides(cached);
+    const cached = getCachedPublicCms('hero');
+    if (cached && cached.length > 0) {
+      applySlides(cached);
+    }
 
-    getHeroSlides()
-      .then(applySlides)
-      .catch(() => {});
-
-    const unsubscribeSnapshot = subscribeToHeroSlides(applySlides);
+    fetchPublicCms('hero').then(applySlides).catch(() => {});
 
     const handleCmsUpdate = (e) => {
       if (!e.detail?.type || e.detail.type === 'hero') {
-        getHeroSlides({ forceRefresh: true }).then(applySlides);
+        fetchPublicCms('hero', { forceRefresh: true }).then(applySlides);
       }
     };
     window.addEventListener('cms-cache-invalidated', handleCmsUpdate);
 
     return () => {
-      if (typeof unsubscribeSnapshot === 'function') unsubscribeSnapshot();
+      isSubscribed = false;
       window.removeEventListener('cms-cache-invalidated', handleCmsUpdate);
     };
-  }, []);
+  }, [shouldLoadSlides]);
 
   useEffect(() => {
     function handleResize() {
@@ -94,18 +128,27 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
   }, []);
 
   useEffect(() => {
-    Object.entries(cardVideoRefs.current).forEach(([idxStr, videoEl]) => {
-      const idx = Number(idxStr);
-      if (!videoEl) return;
-      if (unmutedIndex !== null && idx === unmutedIndex) {
-        videoEl.muted = false;
-        videoEl.volume = 1.0;
-        videoEl.play().catch(() => {});
-      } else {
+    const videoEl = activeVideoRef.current;
+    if (!videoEl) return;
+
+    if (!isInViewport || fullscreenIndex !== null) {
+      if (!videoEl.paused) videoEl.pause();
+      videoEl.muted = true;
+      return;
+    }
+
+    const shouldUnmute = unmutedIndex === activeReelIndex;
+    videoEl.muted = !shouldUnmute;
+    if (shouldUnmute) {
+      videoEl.volume = 1.0;
+    }
+    videoEl.play().catch(() => {
+      if (videoEl) {
         videoEl.muted = true;
+        videoEl.play().catch(() => {});
       }
     });
-  }, [unmutedIndex]);
+  }, [activeReelIndex, isInViewport, unmutedIndex, fullscreenIndex]);
 
   const getCardStyle = useCallback(
     (index) => {
@@ -370,7 +413,12 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
   };
 
   return (
-    <div id="fanned-carousel-container" suppressHydrationWarning className="my-6 md:my-10 relative w-full overflow-hidden sm:overflow-visible">
+    <div
+      id="fanned-carousel-container"
+      ref={containerRef}
+      suppressHydrationWarning
+      className="my-6 md:my-10 relative w-full overflow-hidden sm:overflow-visible"
+    >
       <div
         id="fanned-carousel-track"
         suppressHydrationWarning
@@ -380,14 +428,14 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
         {reels.map((reel, index) => {
           const isCenter = index === activeReelIndex;
           const cardStyle = getCardStyle(index);
-
           const reelIdKey = String(reel.id !== undefined && reel.id !== null ? reel.id : index);
-          const hasFailed = Boolean(failedImages[reelIdKey]);
-
-          const posterSrc =
-            reel.poster ||
-            reel.posterUrl ||
-            `/thumbnails/hero-video-${(index % 7) + 1}.jpg`;
+          const fallbackPoster = getMediaCdnUrl(`/thumbnails/hero-video-${(index % 7) + 1}.webp`);
+          const rawPoster = reel.mediaType === 'image' ? (reel.imageUrl || reel.poster || fallbackPoster) : (reel.poster || fallbackPoster);
+          const posterSrc = failedPosters[reelIdKey] ? fallbackPoster : rawPoster;
+          const videoMp4 = reel.videoUrl || reel.videoSrc || '';
+          const videoWebm = reel.videoWebmUrl || '';
+          const isVideoReel = Boolean(videoMp4) && reel.mediaType !== 'image';
+          const shouldRenderActiveVideo = isVideoReel && isCenter && isInViewport && fullscreenIndex === null;
 
           return (
             <div
@@ -409,29 +457,24 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
                 }
               }}
             >
-              {hasFailed && (
-                <div className="absolute inset-0 bg-[#161217] flex flex-col items-center justify-center p-6 text-center z-10 border border-white/10">
-                  <div className="w-10 h-10 rounded-full bg-primary-container/20 border border-primary-container/40 flex items-center justify-center text-primary-container mb-2">
-                    <span className="material-symbols-outlined text-lg">videocam</span>
-                  </div>
-                  <p className="text-xs font-bold text-white mb-1">{reel.title || 'ReelXpress Visual'}</p>
-                  <p className="text-[11px] text-text-muted">Tap to watch video</p>
-                </div>
-              )}
+              <Image
+                src={posterSrc}
+                alt={reel.title || 'ReelXpress Visual'}
+                fill
+                sizes="(max-width: 640px) 248px, 275px"
+                loading="lazy"
+                className="object-cover transition-transform duration-500 z-10 pointer-events-none"
+                onError={() => {
+                  if (!failedPosters[reelIdKey]) {
+                    setFailedPosters((prev) => ({ ...prev, [reelIdKey]: true }));
+                  }
+                }}
+              />
 
-              {reel.mediaType === 'image' || (!reel.videoUrl && !reel.videoSrc) ? (
-                <img
-                  src={reel.imageUrl || reel.poster || posterSrc}
-                  alt={reel.title || 'ReelXpress Visual'}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 z-10 pointer-events-none"
-                />
-              ) : (
+              {shouldRenderActiveVideo && (
                 <video
-                  ref={(el) => {
-                    if (el) cardVideoRefs.current[index] = el;
-                  }}
-                  src={reel.videoUrl || reel.videoSrc}
+                  key={`active-vid-${reelIdKey}-${videoMp4}`}
+                  ref={activeVideoRef}
                   poster={posterSrc}
                   autoPlay
                   muted={unmutedIndex !== index}
@@ -440,11 +483,14 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
                   webkit-playsinline="true"
                   x5-playsinline="true"
                   preload="metadata"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 z-10 pointer-events-none"
-                />
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 z-20 pointer-events-none"
+                >
+                  {videoWebm && <source src={videoWebm} type="video/webm" />}
+                  <source src={videoMp4} type="video/mp4" />
+                </video>
               )}
 
-              {(reel.videoUrl || reel.videoSrc) && reel.mediaType !== 'image' && (
+              {isVideoReel && (
                 <div
                   className="absolute top-3 right-3 z-30 pointer-events-auto"
                   onClick={(e) => {
@@ -461,13 +507,15 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
                     className={`flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full backdrop-blur-md border transition-all cursor-pointer shadow-lg active:scale-95 ${
                       unmutedIndex === index
                         ? 'bg-[#ff6d29] border-[#ff6d29] text-white shadow-[0_0_15px_rgba(255,109,41,0.6)]'
-                        : 'bg-black/60 border-white/20 text-white/90 hover:bg-black/80'
+                        : 'bg-black/60 border-white/20 text-white/90'
                     }`}
                     title={unmutedIndex === index ? 'Mute audio' : 'Play sound'}
                   >
-                    <span className="material-symbols-outlined text-sm sm:text-base">
-                      {unmutedIndex === index ? 'volume_up' : 'volume_off'}
-                    </span>
+                    <Icon
+                      name={unmutedIndex === index ? 'volume_up' : 'volume_off'}
+                      size={15}
+                      className="text-current"
+                    />
                     <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">
                       {unmutedIndex === index ? 'Sound ON' : 'Tap for sound'}
                     </span>
@@ -482,13 +530,14 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
                     e.stopPropagation();
                     openFullscreen(index, e);
                   }}
-                  className="absolute bottom-3 right-3 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/60 hover:bg-[#ff6d29] backdrop-blur-md border border-white/25 text-white flex items-center justify-center transition-all shadow-xl active:scale-95 cursor-pointer pointer-events-auto group/fs"
+                  className="absolute bottom-3 right-3 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/60 backdrop-blur-md border border-white/25 text-white flex items-center justify-center transition-all shadow-xl active:scale-95 cursor-pointer pointer-events-auto"
                   aria-label="Watch fullscreen"
                   title="Watch fullscreen"
                 >
-                  <span className="material-symbols-outlined text-base sm:text-lg group-hover/fs:scale-110 transition-transform">
-                    open_in_full
-                  </span>
+                  <Icon
+                    name="open_in_full"
+                    size={16}
+                  />
                 </button>
               )}
             </div>
@@ -500,9 +549,9 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
         <button
           onClick={() => selectCard(activeReelIndex - 1)}
           aria-label="Previous Reel Card"
-          className="w-11 h-11 sm:w-12 sm:h-12 min-w-[44px] min-h-[44px] rounded-full bg-[#181216] border border-white/15 text-white flex items-center justify-center hover:bg-primary-container hover:border-primary-container hover:scale-105 active:scale-95 transition-all shadow-lg cursor-pointer touch-manipulation"
+          className="w-11 h-11 sm:w-12 sm:h-12 min-w-[44px] min-h-[44px] rounded-full bg-[#181216] border border-white/15 text-white flex items-center justify-center active:scale-95 transition-all shadow-lg cursor-pointer touch-manipulation"
         >
-          <span className="material-symbols-outlined text-lg sm:text-xl">arrow_back</span>
+          <Icon name="arrow_back" size={18} />
         </button>
 
         <div id="carousel-dots" className="flex items-center gap-1.5 sm:gap-2 py-2">
@@ -517,7 +566,7 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
                 className={`block rounded-full transition-all duration-200 ${
                   dotIdx === activeReelIndex
                     ? 'w-6 h-2 bg-primary-container shadow-[0_0_8px_rgba(255,109,41,0.7)]'
-                    : 'w-2 h-2 bg-white/30 group-hover:bg-white/60'
+                    : 'w-2 h-2 bg-white/30'
                 }`}
               />
             </button>
@@ -527,9 +576,9 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
         <button
           onClick={() => selectCard(activeReelIndex + 1)}
           aria-label="Next Reel Card"
-          className="w-11 h-11 sm:w-12 sm:h-12 min-w-[44px] min-h-[44px] rounded-full bg-[#181216] border border-white/15 text-white flex items-center justify-center hover:bg-primary-container hover:border-primary-container hover:scale-105 active:scale-95 transition-all shadow-lg cursor-pointer touch-manipulation"
+          className="w-11 h-11 sm:w-12 sm:h-12 min-w-[44px] min-h-[44px] rounded-full bg-[#181216] border border-white/15 text-white flex items-center justify-center active:scale-95 transition-all shadow-lg cursor-pointer touch-manipulation"
         >
-          <span className="material-symbols-outlined text-lg sm:text-xl">arrow_forward</span>
+          <Icon name="arrow_forward" size={18} />
         </button>
       </div>
 
@@ -545,12 +594,14 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
             <button
               type="button"
               onClick={closeFullscreen}
-              className="flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white font-bold text-xs sm:text-sm backdrop-blur-md border border-white/20 transition-all cursor-pointer shadow-xl group"
+              className="flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-white/15 active:scale-95 text-white font-bold text-xs sm:text-sm backdrop-blur-md border border-white/20 transition-all cursor-pointer shadow-xl group"
               aria-label="Back to carousel"
             >
-              <span className="material-symbols-outlined text-base sm:text-lg group-hover:-translate-x-0.5 transition-transform">
-                arrow_back
-              </span>
+              <Icon
+                name="arrow_back"
+                size={16}
+                className="transition-transform"
+              />
               <span>Back</span>
             </button>
 
@@ -561,9 +612,7 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
             >
               <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/85 border border-white/25 backdrop-blur-xl shadow-2xl text-white text-xs font-semibold">
                 {toast.icon && (
-                  <span className="material-symbols-outlined text-sm text-[#ff6d29]">
-                    {toast.icon}
-                  </span>
+                  <Icon name={toast.icon} size={14} className="text-[#ff6d29]" />
                 )}
                 <span>{toast.message}</span>
               </div>
@@ -572,11 +621,11 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
             <button
               type="button"
               onClick={closeFullscreen}
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer border border-white/15"
+              className="w-10 h-10 rounded-full bg-white/10 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer border border-white/15"
               aria-label="Close Fullscreen (Esc)"
               title="Back / Close"
             >
-              <span className="material-symbols-outlined text-xl">close</span>
+              <Icon name="close" size={20} />
             </button>
           </div>
 
@@ -586,21 +635,22 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
               onClick={handleVideoTap}
             >
               {reels[fullscreenIndex].mediaType === 'image' || (!reels[fullscreenIndex].videoUrl && !reels[fullscreenIndex].videoSrc) ? (
-                <img
-                  src={reels[fullscreenIndex].imageUrl || reels[fullscreenIndex].poster || `/thumbnails/hero-video-${(fullscreenIndex % 7) + 1}.jpg`}
+                <Image
+                  src={reels[fullscreenIndex].imageUrl || reels[fullscreenIndex].poster || getMediaCdnUrl(`/thumbnails/hero-video-${(fullscreenIndex % 7) + 1}.webp`)}
                   alt={reels[fullscreenIndex].title || 'Reel visual'}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="440px"
+                  className="object-cover"
                 />
               ) : (
                 <video
                   ref={fullscreenVideoRef}
-                  src={reels[fullscreenIndex].videoUrl || reels[fullscreenIndex].videoSrc}
-                  poster={reels[fullscreenIndex].poster || `/thumbnails/hero-video-${(fullscreenIndex % 7) + 1}.jpg`}
+                  poster={reels[fullscreenIndex].poster || getMediaCdnUrl(`/thumbnails/hero-video-${(fullscreenIndex % 7) + 1}.webp`)}
                   playsInline
                   loop
                   webkit-playsinline="true"
                   x5-playsinline="true"
-                  preload="auto"
+                  preload="metadata"
                   muted={isFullscreenMuted}
                   onTimeUpdate={() => {
                     if (fullscreenVideoRef.current) {
@@ -619,12 +669,20 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
                     }
                   }}
                   className="w-full h-full object-cover"
-                />
+                >
+                  {reels[fullscreenIndex].videoWebmUrl && (
+                    <source src={reels[fullscreenIndex].videoWebmUrl} type="video/webm" />
+                  )}
+                  <source
+                    src={reels[fullscreenIndex].videoUrl || reels[fullscreenIndex].videoSrc}
+                    type="video/mp4"
+                  />
+                </video>
               )}
 
               {!isFullscreenPlaying && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-[2px] z-20 pointer-events-none">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#ff6d29] text-white flex items-center justify-center shadow-[0_0_30px_rgba(255,109,41,0.8)] transform scale-100 group-hover:scale-110 transition-transform">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#ff6d29] text-white flex items-center justify-center shadow-[0_0_30px_rgba(255,109,41,0.8)] transform scale-100 transition-transform">
                     <svg className="w-7 h-7 sm:w-8 sm:h-8 fill-white translate-x-0.5" viewBox="0 0 24 24">
                       <path d="M8 5v14l11-7z" />
                     </svg>
@@ -637,9 +695,9 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
           <div className="w-full max-w-xl z-50 flex flex-col gap-2 p-3 sm:p-3.5 rounded-2xl bg-[#141015]/95 border border-white/15 backdrop-blur-xl shadow-2xl">
             <div
               onClick={(e) => handleFullscreenSeek(e)}
-              className="relative w-full h-5 flex items-center cursor-pointer group/fscrub"
+              className="relative w-full h-5 flex items-center cursor-pointer"
             >
-              <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden group-hover/fscrub:h-2.5 transition-all">
+              <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden">
                 <div
                   className="h-full bg-[#ff6d29] transition-all duration-75"
                   style={{
@@ -660,12 +718,13 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
                 <button
                   type="button"
                   onClick={toggleFullscreenPlay}
-                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-[#ff6d29] text-white flex items-center justify-center transition-all active:scale-90 cursor-pointer"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/15 text-white flex items-center justify-center transition-all active:scale-90 cursor-pointer"
                   aria-label={isFullscreenPlaying ? 'Pause' : 'Play'}
                 >
-                  <span className="material-symbols-outlined text-xl sm:text-2xl">
-                    {isFullscreenPlaying ? 'pause' : 'play_arrow'}
-                  </span>
+                  <Icon
+                    name={isFullscreenPlaying ? 'pause' : 'play_arrow'}
+                    size={22}
+                  />
                 </button>
                 <span className="text-xs font-mono text-white/90">
                   {formatTime(fullscreenCurrentTime)} / {formatTime(fullscreenDuration)}
@@ -675,9 +734,9 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
               <button
                 type="button"
                 onClick={closeFullscreen}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-white/80 transition-colors cursor-pointer"
               >
-                <span className="material-symbols-outlined text-base">arrow_back</span>
+                <Icon name="arrow_back" size={16} />
                 <span>Back to reels</span>
               </button>
             </div>

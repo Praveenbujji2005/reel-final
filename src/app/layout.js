@@ -2,28 +2,38 @@ import { Plus_Jakarta_Sans, Cormorant_Garamond } from 'next/font/google';
 import './globals.css';
 import { SITE_CONFIG } from '@/config/site';
 import SmoothScrollProvider from '@/components/providers/SmoothScrollProvider';
-import FullScreenLoader from '@/components/ui/FullScreenLoader';
 import AmbientOrbs from '@/components/ui/AmbientOrbs';
 import ScrollProgress from '@/components/ui/ScrollProgress';
-import FloatingActionButtons from '@/components/ui/FloatingActionButtons';
-import WhatsAppWidget from '@/components/ui/WhatsAppWidget/WhatsAppWidget';
+import LazyWhatsAppWidget from '@/components/ui/LazyWhatsAppWidget';
 import ErrorBoundary from '@/components/ui/ErrorBoundary';
 import JsonLd from '@/components/seo/JsonLd';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800'],
+  weight: ['400', '500', '600', '700', '800'],
   variable: '--font-plus-jakarta-sans',
   display: 'swap',
+  preload: true,
 });
 
 const cormorantGaramond = Cormorant_Garamond({
   subsets: ['latin'],
   style: ['normal', 'italic'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '600'],
   variable: '--font-cormorant',
   display: 'swap',
+  preload: false,
 });
+
+const mediaCdnOrigin = (() => {
+  const raw = process.env.NEXT_PUBLIC_MEDIA_CDN_URL;
+  if (!raw) return '';
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return '';
+  }
+})();
 
 export const metadata = {
   title: `${SITE_CONFIG.name} | ${SITE_CONFIG.tagline}`,
@@ -80,12 +90,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`dark ${plusJakartaSans.variable}`} suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
-        <link rel="icon" href="/brand/icon-gold.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/brand/icon-gold.png" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
-        />
+        <link rel="icon" href="/brand/icon-gold.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/brand/icon-gold-sm.webp" />
+        {mediaCdnOrigin ? (
+          <link rel="preconnect" href={mediaCdnOrigin} crossOrigin="anonymous" />
+        ) : null}
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -103,8 +112,6 @@ export default function RootLayout({ children }) {
         className={`${plusJakartaSans.variable} ${cormorantGaramond.variable} bg-background text-text-primary antialiased selection:bg-primary-container selection:text-text-primary min-h-screen min-h-[100dvh] relative font-sans`}
         suppressHydrationWarning
       >
-        <FullScreenLoader />
-
         <ErrorBoundary>
           <SmoothScrollProvider>
             <ScrollProgress />
@@ -116,9 +123,7 @@ export default function RootLayout({ children }) {
             </div>
           </SmoothScrollProvider>
 
-          <FloatingActionButtons />
-
-          <WhatsAppWidget />
+          <LazyWhatsAppWidget />
         </ErrorBoundary>
       </body>
     </html>

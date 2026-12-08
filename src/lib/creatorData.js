@@ -146,7 +146,7 @@ export const CREATOR_TESTIMONIALS = [
   {
     initials: "SJ",
     name: "Sujan",
-    avatar: "/creators/dp-1.jpg",
+    avatar: "/creators/dp-1.webp",
     joined: "Joined 2025",
     role: "Student Creator • Bengaluru",
     quote: "Started as a student, now making ₹25K+ every month part-time.",
@@ -156,7 +156,7 @@ export const CREATOR_TESTIMONIALS = [
   {
     initials: "AK",
     name: "Akhil",
-    avatar: "/creators/dp-2.jpg",
+    avatar: "/creators/dp-2.webp",
     joined: "Joined 2025",
     role: "Freelance Videographer • Bengaluru",
     quote:
@@ -167,7 +167,7 @@ export const CREATOR_TESTIMONIALS = [
   {
     initials: "NI",
     name: "Nithin",
-    avatar: "/creators/dp-3.jpg",
+    avatar: "/creators/dp-3.webp",
     joined: "Joined 2025",
     role: "Event Specialist • Bengaluru",
     quote:

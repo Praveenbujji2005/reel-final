@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { getPricingPlans, getCachedPricingPlans, subscribeToPricingPlans } from '@/lib/cmsServices';
+import Image from 'next/image';
+import { fetchPublicCms, getCachedPublicCms } from '@/lib/publicCmsClient';
 import AnimatedPrice from '@/components/ui/AnimatedPrice';
 
 const LUXE_PACKAGE_INCLUSIONS = [
@@ -62,22 +63,20 @@ export default function LuxeSection() {
       }
     };
 
-    const cached = getCachedPricingPlans();
+    const cached = getCachedPublicCms('pricing');
     if (cached) applyPlans(cached);
 
-    getPricingPlans().then(applyPlans).catch(() => {});
-    const unsubscribe = subscribeToPricingPlans(applyPlans);
+    fetchPublicCms('pricing').then(applyPlans).catch(() => {});
 
     const handleCmsUpdate = (e) => {
       if (!e.detail?.type || e.detail.type === 'pricing') {
-        getPricingPlans({ forceRefresh: true }).then(applyPlans);
+        fetchPublicCms('pricing', { forceRefresh: true }).then(applyPlans);
       }
     };
     window.addEventListener('cms-cache-invalidated', handleCmsUpdate);
 
     return () => {
       isMounted = false;
-      if (typeof unsubscribe === 'function') unsubscribe();
       window.removeEventListener('cms-cache-invalidated', handleCmsUpdate);
     };
   }, []);
@@ -120,12 +119,7 @@ export default function LuxeSection() {
           background: linear-gradient(180deg, #E8C058 0%, #C5952C 55%, #A6791B 100%);
           color: #161003;
           box-shadow: 0 6px 26px rgba(208, 160, 48, 0.38), inset 0 1px 0 rgba(255, 240, 190, 0.45);
-          transition: filter 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
-        }
-
-        .luxe-cta-pill:hover {
-          filter: brightness(1.08);
-          box-shadow: 0 10px 34px rgba(218, 170, 56, 0.55), inset 0 1px 0 rgba(255, 245, 205, 0.6);
+          transition: transform 0.15s ease;
         }
 
         .luxe-cta-pill:active {
@@ -219,7 +213,7 @@ export default function LuxeSection() {
                 <div className="luxe-cta-shine" aria-hidden="true" />
                 <span className="relative z-10">{buttonLabel}</span>
                 <svg
-                  className="w-3.5 h-3.5 relative z-10 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  className="w-3.5 h-3.5 relative z-10 transition-transform duration-200"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -236,11 +230,13 @@ export default function LuxeSection() {
 
           <div className="lg:col-span-7 flex flex-col justify-center lg:pl-2 w-full">
             <div className="flex justify-center mb-8 sm:mb-10">
-              <img
-                src="/brand/reelxpress-luxe-logo-transparent.png"
+              <Image
+                src="/brand/reelxpress-luxe-logo-transparent.webp"
                 alt="ReelXpress LUXE"
+                width={480}
+                height={131}
+                loading="lazy"
                 className="h-12 sm:h-14 md:h-[60px] w-auto object-contain drop-shadow-[0_4px_22px_rgba(212,175,55,0.28)] select-none"
-                loading="eager"
               />
             </div>
 

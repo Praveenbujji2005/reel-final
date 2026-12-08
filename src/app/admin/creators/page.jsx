@@ -360,7 +360,7 @@ export default function AdminCreatorsPage() {
           <button
             onClick={manualRefresh}
             disabled={loading}
-            className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-xs flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            className="px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white font-semibold text-xs flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
           >
             <span className={`material-symbols-outlined text-base ${loading ? 'animate-spin' : ''}`}>
               refresh
@@ -370,7 +370,7 @@ export default function AdminCreatorsPage() {
 
           <button
             onClick={exportToCSV}
-            className="px-4 py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high border border-border-specular text-white font-semibold text-xs flex items-center gap-2 transition-all cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-surface-container border border-border-specular text-white font-semibold text-xs flex items-center gap-2 transition-all cursor-pointer"
           >
             <span className="material-symbols-outlined text-base">download</span>
             <span>Export CSV</span>
@@ -453,7 +453,7 @@ export default function AdminCreatorsPage() {
               className={`px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 statusFilter === st
                   ? 'bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white shadow-md'
-                  : 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white'
+                  : 'bg-white/5 text-white/60 '
               }`}
             >
               {st}
@@ -498,7 +498,7 @@ export default function AdminCreatorsPage() {
                 {(paginatedCreators ?? []).map((creator, idx) => (
                   <tr
                     key={creator.id ?? `creator-${idx}`}
-                    className="hover:bg-white/[0.02] transition-colors group"
+                    className="transition-colors group"
                   >
                     <td className="py-4 px-6">
                       <div className="flex items-center gap-3">
@@ -508,7 +508,7 @@ export default function AdminCreatorsPage() {
                         <div className="min-w-0">
                           <button
                             onClick={() => setSelectedCreator(creator)}
-                            className="font-bold text-white hover:text-[#F28C3C] transition-colors truncate block text-left cursor-pointer"
+                            className="font-bold text-white transition-colors truncate block text-left cursor-pointer"
                           >
                             {creator.fullName}
                           </button>
@@ -541,7 +541,7 @@ export default function AdminCreatorsPage() {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Chat with ${creator.fullName} on WhatsApp`}
-                            className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500 hover:text-black flex items-center justify-center transition-colors cursor-pointer"
+                            className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center transition-colors cursor-pointer"
                             title="Chat on WhatsApp"
                           >
                             <span className="material-symbols-outlined text-[12px]">chat</span>
@@ -549,7 +549,7 @@ export default function AdminCreatorsPage() {
                         </div>
                         <a
                           href={`mailto:${creator.email}`}
-                          className="text-xs text-text-muted hover:text-white truncate block max-w-[200px]"
+                          className="text-xs text-text-muted truncate block max-w-[200px]"
                         >
                           {creator.email}
                         </a>
@@ -566,7 +566,7 @@ export default function AdminCreatorsPage() {
                           }
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-[#F28C3C] hover:underline font-semibold"
+                          className="inline-flex items-center gap-1 text-xs text-[#F28C3C] font-semibold"
                         >
                           <span>{creator.instagramLink}</span>
                           <span className="material-symbols-outlined text-[12px]">open_in_new</span>
@@ -599,7 +599,7 @@ export default function AdminCreatorsPage() {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => setSelectedCreator(creator)}
-                          className="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-white transition-colors cursor-pointer"
+                          className="p-2 rounded-xl bg-white/5 text-white transition-colors cursor-pointer"
                           title="View Full Profile"
                         >
                           <span className="material-symbols-outlined text-sm">visibility</span>
@@ -608,14 +608,14 @@ export default function AdminCreatorsPage() {
                           href={getWhatsAppLink(creator)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-400 transition-colors cursor-pointer"
+                          className="p-2 rounded-xl bg-emerald-500/15 text-emerald-400 transition-colors cursor-pointer"
                           title="WhatsApp Creator"
                         >
                           <span className="material-symbols-outlined text-sm">send</span>
                         </a>
                         <button
                           onClick={() => setCreatorToDelete(creator)}
-                          className="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/25 text-red-400 transition-colors cursor-pointer"
+                          className="p-2 rounded-xl bg-red-500/10 text-red-400 transition-colors cursor-pointer"
                           title="Delete Application"
                         >
                           <span className="material-symbols-outlined text-sm">delete</span>
@@ -639,7 +639,7 @@ export default function AdminCreatorsPage() {
                 <button
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-white disabled:opacity-20 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-white/5 text-white disabled:opacity-20 cursor-pointer"
                 >
                   Prev
                 </button>
@@ -649,7 +649,7 @@ export default function AdminCreatorsPage() {
                 <button
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-white disabled:opacity-20 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-white/5 text-white disabled:opacity-20 cursor-pointer"
                 >
                   Next
                 </button>
@@ -674,7 +674,7 @@ export default function AdminCreatorsPage() {
 
             <button
               onClick={() => setSelectedCreator(null)}
-              className="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white cursor-pointer"
+              className="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white/80 cursor-pointer"
             >
               <span className="material-symbols-outlined text-lg">close</span>
             </button>
@@ -702,7 +702,7 @@ export default function AdminCreatorsPage() {
                 href={getWhatsAppLink(selectedCreator)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-shine-sweep py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer"
+                className="btn-shine-sweep py-3 px-4 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer"
               >
                 <span className="material-symbols-outlined text-base">chat</span>
                 <span>Message on WhatsApp</span>
@@ -710,7 +710,7 @@ export default function AdminCreatorsPage() {
 
               <a
                 href={`mailto:${selectedCreator.email}?subject=reelXpress%20Creator%20Application%20Update`}
-                className="py-3 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="py-3 px-4 rounded-xl bg-white/10 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <span className="material-symbols-outlined text-base">mail</span>
                 <span>Send Email</span>
@@ -760,7 +760,7 @@ export default function AdminCreatorsPage() {
                     }
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#F28C3C] hover:underline font-bold flex items-center gap-1 truncate block"
+                    className="text-[#F28C3C] font-bold flex items-center gap-1 truncate block"
                   >
                     <span>{selectedCreator.instagramLink}</span>
                     <span className="material-symbols-outlined text-xs">open_in_new</span>
@@ -793,7 +793,7 @@ export default function AdminCreatorsPage() {
                     className={`px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all cursor-pointer disabled:opacity-40 ${
                       selectedCreator.status === statusOption
                         ? 'bg-[#F28C3C] text-white shadow-md'
-                        : 'bg-white/10 hover:bg-white/20 text-white'
+                        : 'bg-white/10 text-white'
                     }`}
                   >
                     Mark as {statusOption}
@@ -827,14 +827,14 @@ export default function AdminCreatorsPage() {
             <div className="flex gap-3 pt-3">
               <button
                 onClick={() => setCreatorToDelete(null)}
-                className="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs cursor-pointer"
+                className="flex-1 py-3 rounded-xl bg-white/10 text-white font-semibold text-xs cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 disabled={actionLoading}
                 onClick={handleDelete}
-                className="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-lg cursor-pointer disabled:opacity-50"
+                className="flex-1 py-3 rounded-xl bg-red-600 text-white font-bold text-xs shadow-lg cursor-pointer disabled:opacity-50"
               >
                 {actionLoading ? 'Deleting...' : 'Delete Permanently'}
               </button>

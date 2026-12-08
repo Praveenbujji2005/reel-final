@@ -44,7 +44,7 @@ export default function ServicesScreen() {
       </div>
 
       <div className="grid grid-cols-2 gap-2 mb-3">
-        <div className="rounded-xl bg-white border border-[#ebdcd3] p-2.5 shadow-sm hover:border-[#5c1d00] transition-colors flex flex-col justify-between">
+        <div className="rounded-xl bg-white border border-[#ebdcd3] p-2.5 shadow-sm transition-colors flex flex-col justify-between">
           <div className="flex items-center justify-between mb-1.5">
             <div className="w-6 h-6 rounded-lg bg-[#fedbce] text-[#5c1d00] flex items-center justify-center">
               <svg className="w-3.5 h-3.5 fill-none stroke-current stroke-[2.2]" viewBox="0 0 24 24">
@@ -66,7 +66,7 @@ export default function ServicesScreen() {
           </div>
         </div>
 
-        <div className="rounded-xl bg-white border border-[#ebdcd3] p-2.5 shadow-sm hover:border-[#5c1d00] transition-colors flex flex-col justify-between">
+        <div className="rounded-xl bg-white border border-[#ebdcd3] p-2.5 shadow-sm transition-colors flex flex-col justify-between">
           <div className="flex items-center justify-between mb-1.5">
             <div className="w-6 h-6 rounded-lg bg-[#fedbce] text-[#5c1d00] flex items-center justify-center">
               <svg className="w-3.5 h-3.5 fill-none stroke-current stroke-[2.2]" viewBox="0 0 24 24">

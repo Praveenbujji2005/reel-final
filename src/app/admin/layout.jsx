@@ -79,7 +79,7 @@ function AdminLayoutInner({ children }) {
       <aside className="hidden md:flex flex-col w-64 lg:w-72 bg-[#120f12] border-r border-white/10 shrink-0 sticky top-0 h-screen select-none z-40">
         <div className="p-6 border-b border-white/10 flex items-center justify-between">
           <Link href="/admin" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-[#1c171c] border border-[#F28C3C]/40 flex items-center justify-center p-2 shadow-[0_0_15px_rgba(242,140,60,0.25)] group-hover:border-[#F28C3C] transition-all">
+            <div className="w-10 h-10 rounded-xl bg-[#1c171c] border border-[#F28C3C]/40 flex items-center justify-center p-2 shadow-[0_0_15px_rgba(242,140,60,0.25)] transition-all">
               <img
                 src="/brand/icon-gold.png"
                 alt="ReelXpress"
@@ -112,7 +112,7 @@ function AdminLayoutInner({ children }) {
                 className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                   isActive
                     ? 'bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white shadow-[0_0_20px_rgba(242,140,60,0.4)]'
-                    : 'text-white/70 hover:text-white hover:bg-white/[0.06]'
+                    : 'text-white/70 '
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -135,7 +135,7 @@ function AdminLayoutInner({ children }) {
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/60 hover:text-white hover:bg-white/[0.04] transition-all"
+              className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/60 transition-all"
             >
               <div className="flex items-center gap-3">
                 <span className="material-symbols-outlined text-[20px]">
@@ -167,7 +167,7 @@ function AdminLayoutInner({ children }) {
             <button
               onClick={() => logout()}
               title="Sign Out"
-              className="p-2 rounded-lg text-white/60 hover:text-red-400 hover:bg-white/[0.06] transition-colors cursor-pointer"
+              className="p-2 rounded-lg text-white/60 transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[19px]">logout</span>
             </button>
@@ -191,7 +191,7 @@ function AdminLayoutInner({ children }) {
           )}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-2 rounded-lg text-white transition-colors cursor-pointer"
             aria-label="Toggle Navigation Menu"
           >
             <span className="material-symbols-outlined text-2xl">
@@ -217,7 +217,7 @@ function AdminLayoutInner({ children }) {
                   className={`flex items-center justify-between px-4 py-3 rounded-xl text-base font-semibold ${
                     isActive
                       ? 'bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white'
-                      : 'text-white/80 hover:bg-white/10'
+                      : 'text-white/80'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -265,8 +265,15 @@ function AdminLayoutInner({ children }) {
 
 export default function AdminLayout({ children }) {
   return (
-    <AdminAuthProvider>
-      <AdminLayoutInner>{children}</AdminLayoutInner>
-    </AdminAuthProvider>
+    <>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      />
+      <style>{`.material-symbols-outlined[data-weight="fill"]{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;}`}</style>
+      <AdminAuthProvider>
+        <AdminLayoutInner>{children}</AdminLayoutInner>
+      </AdminAuthProvider>
+    </>
   );
 }

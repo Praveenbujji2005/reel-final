@@ -144,7 +144,7 @@ export default function AdminTestimonialsPage() {
 
         <button
           onClick={handleCreateNew}
-          className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-lg hover:opacity-95 active:scale-95 transition-all flex items-center gap-2 cursor-pointer self-start sm:self-auto"
+          className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-lg active:scale-95 transition-all flex items-center gap-2 cursor-pointer self-start sm:self-auto"
         >
           <span className="material-symbols-outlined text-sm">add</span>
           <span>Add Testimonial</span>
@@ -189,7 +189,7 @@ export default function AdminTestimonialsPage() {
             <div
               key={t.id ?? `admin-testi-${idx}`}
               className={`rounded-3xl bg-[#151215] border p-6 flex flex-col justify-between shadow-xl transition-all ${
-                t.enabled ? 'border-white/10 hover:border-white/20' : 'border-white/5 opacity-60'
+                t.enabled ? 'border-white/10' : 'border-white/5 opacity-60'
               }`}
             >
               <div>
@@ -236,13 +236,13 @@ export default function AdminTestimonialsPage() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setEditingTestimonial(t)}
-                    className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                    className="p-2 rounded-xl bg-white/10 text-white cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-sm">edit</span>
                   </button>
                   <button
                     onClick={() => setTestimonialToDelete(t)}
-                    className="p-2 rounded-xl bg-red-500/15 hover:bg-red-500/30 text-red-400 cursor-pointer"
+                    className="p-2 rounded-xl bg-red-500/15 text-red-400 cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-sm">delete</span>
                   </button>
@@ -266,7 +266,7 @@ export default function AdminTestimonialsPage() {
           >
             <button
               onClick={() => setEditingTestimonial(null)}
-              className="absolute top-5 right-5 p-2 rounded-full text-white/60 hover:text-white cursor-pointer"
+              className="absolute top-5 right-5 p-2 rounded-full text-white/60 cursor-pointer"
             >
               <span className="material-symbols-outlined">close</span>
             </button>
@@ -365,7 +365,7 @@ export default function AdminTestimonialsPage() {
                         }
                         className="flex-1 px-3 py-2 rounded-xl bg-[#151215] border border-white/15 text-white text-xs focus:border-[#F28C3C] focus:outline-none"
                       />
-                      <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs cursor-pointer whitespace-nowrap">
+                      <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 text-white font-semibold text-xs cursor-pointer whitespace-nowrap">
                         <span className="material-symbols-outlined text-sm">cloud_upload</span>
                         <span>{isUploading ? 'Uploading...' : 'Upload'}</span>
                         <input
@@ -388,7 +388,7 @@ export default function AdminTestimonialsPage() {
                             avatar: '/brand/icon-gold.png',
                           })
                         }
-                        className="px-2 py-0.5 rounded-lg bg-white/5 hover:bg-white/15 text-amber-400 border border-white/10"
+                        className="px-2 py-0.5 rounded-lg bg-white/5 text-amber-400 border border-white/10"
                       >
                         Gold Icon
                       </button>
@@ -400,7 +400,7 @@ export default function AdminTestimonialsPage() {
                             avatar: '/creators/dp-1.jpg',
                           })
                         }
-                        className="px-2 py-0.5 rounded-lg bg-white/5 hover:bg-white/15 text-white/80 border border-white/10"
+                        className="px-2 py-0.5 rounded-lg bg-white/5 text-white/80 border border-white/10"
                       >
                         Avatar 1
                       </button>
@@ -412,7 +412,7 @@ export default function AdminTestimonialsPage() {
                             avatar: '/creators/dp-2.jpg',
                           })
                         }
-                        className="px-2 py-0.5 rounded-lg bg-white/5 hover:bg-white/15 text-white/80 border border-white/10"
+                        className="px-2 py-0.5 rounded-lg bg-white/5 text-white/80 border border-white/10"
                       >
                         Avatar 2
                       </button>
@@ -450,7 +450,7 @@ export default function AdminTestimonialsPage() {
                 <button
                   type="submit"
                   disabled={isSaving || isUploading}
-                  className="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-lg hover:opacity-95 active:scale-95 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-lg active:scale-95 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isSaving && (
                     <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
@@ -489,7 +489,7 @@ export default function AdminTestimonialsPage() {
               <button
                 type="button"
                 onClick={handleDelete}
-                className="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-lg cursor-pointer"
+                className="flex-1 py-3 rounded-xl bg-red-600 text-white text-xs font-bold shadow-lg cursor-pointer"
               >
                 Delete Testimonial
               </button>

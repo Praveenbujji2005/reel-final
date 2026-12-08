@@ -32,8 +32,8 @@ export default function HowItWorksSection() {
               className={`reveal-on-scroll spotlight-card p-5 sm:p-5.5 rounded-2xl ${
                 stepItem.isHighlight
                   ? 'bg-surface-glass-tinted border border-border-amber shadow-[0_0_20px_rgba(255,109,41,0.15)]'
-                  : 'bg-[#161217] border border-border-specular hover:border-border-amber'
-              } hover:-translate-y-2 transition-all duration-300 group ${stepItem.delayClass}`}
+                  : 'bg-[#161217] border border-border-specular'
+              } transition-all duration-300 group ${stepItem.delayClass}`}
             >
               <div
                 className={`text-label-sm font-label-sm ${
@@ -44,10 +44,10 @@ export default function HowItWorksSection() {
                 {stepItem.isHighlight ? (
                   <span className="w-2.5 h-2.5 rounded-full bg-primary-container rec-indicator shadow-[0_0_8px_#ff6d29]" />
                 ) : (
-                  <span className="w-2 h-2 rounded-full bg-primary-container group-hover:scale-150 transition-transform" />
+                  <span className="w-2 h-2 rounded-full bg-primary-container transition-transform" />
                 )}
               </div>
-              <h4 className="text-title-md font-title-md text-text-primary mb-2 group-hover:text-primary transition-colors">
+              <h4 className="text-title-md font-title-md text-text-primary mb-2 transition-colors">
                 {stepItem.title}
               </h4>
               <p className="text-body-sm font-body-sm text-text-muted leading-relaxed">

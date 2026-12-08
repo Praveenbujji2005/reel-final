@@ -39,7 +39,7 @@ export default function BlogHubPage() {
         <nav aria-label="Breadcrumb" className="mb-8">
           <ol className="flex items-center gap-2 text-xs sm:text-sm text-text-muted">
             <li>
-              <Link href="/" className="hover:text-white transition-colors">
+              <Link href="/" className="transition-colors">
                 Home
               </Link>
             </li>
@@ -66,13 +66,13 @@ export default function BlogHubPage() {
           {BLOG_POSTS.map((post) => (
             <article
               key={post.id}
-              className="rounded-2xl bg-[#130f14]/90 border border-white/10 p-6 sm:p-7 flex flex-col justify-between hover:border-primary/50 hover:-translate-y-1 transition-all duration-300 shadow-lg group"
+              className="rounded-2xl bg-[#130f14]/90 border border-white/10 p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 shadow-lg group"
             >
               <div>
                 <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-bold uppercase tracking-wider mb-4 border border-primary/20">
                   {post.tag}
                 </span>
-                <h2 className="text-xl font-bold text-white mb-3 group-hover:text-primary transition-colors leading-snug">
+                <h2 className="text-xl font-bold text-white mb-3 transition-colors leading-snug">
                   <Link href={`/blog/${post.slug}`}>
                     {post.title}
                   </Link>
@@ -85,10 +85,10 @@ export default function BlogHubPage() {
               <div className="pt-2">
                 <Link
                   href={`/blog/${post.slug}`}
-                  className="btn-glass-creator inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold text-white tracking-wide transition-all group-hover:border-primary"
+                  className="btn-glass-creator inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold text-white tracking-wide transition-all"
                 >
                   <span>Read Article</span>
-                  <Icon name="arrow_forward" size={14} className="text-primary group-hover:translate-x-1 transition-transform" />
+                  <Icon name="arrow_forward" size={14} className="text-primary transition-transform" />
                 </Link>
               </div>
             </article>

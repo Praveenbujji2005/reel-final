@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -17,16 +17,20 @@ const MENU_LINKS = [
 export default function MobileMenu({ isOpen, onClose }) {
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
+  const prevPathnameRef = useRef(pathname);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
-    if (isOpen) {
-      onClose();
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      if (isOpen) {
+        onClose();
+      }
     }
-  }, [pathname]);
+  }, [pathname, isOpen, onClose]);
 
   useEffect(() => {
     function handleKeyDown(e) {
@@ -115,7 +119,7 @@ export default function MobileMenu({ isOpen, onClose }) {
           type="button"
           onClick={onClose}
           aria-label="Close navigation menu"
-          className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-[#0D0D12] text-white flex items-center justify-center hover:bg-black active:scale-90 transition-transform cursor-pointer touch-manipulation shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+          className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-[#0D0D12] text-white flex items-center justify-center active:scale-90 transition-transform cursor-pointer touch-manipulation shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
         >
           <svg
             className="w-5 h-5 fill-none stroke-current"
@@ -148,7 +152,7 @@ export default function MobileMenu({ isOpen, onClose }) {
             <Link
               href={link.href}
               onClick={() => handleLinkClick(link.href)}
-              className="min-h-[48px] flex items-center justify-center text-[26px] sm:text-[30px] font-extrabold uppercase tracking-[0.08em] text-[#0D0D12] hover:opacity-80 active:opacity-70 active:underline decoration-[#0D0D12] decoration-[3px] underline-offset-4 transition-all touch-manipulation"
+              className="min-h-[48px] flex items-center justify-center text-[26px] sm:text-[30px] font-extrabold uppercase tracking-[0.08em] text-[#0D0D12] active:opacity-70 active:underline decoration-[#0D0D12] decoration-[3px] underline-offset-4 transition-all touch-manipulation"
             >
               {link.label}
             </Link>
@@ -166,7 +170,7 @@ export default function MobileMenu({ isOpen, onClose }) {
           <Link
             href="/creators"
             onClick={() => handleLinkClick('/creators')}
-            className="inline-flex items-center justify-center min-h-[52px] px-8 py-4 rounded-full bg-[#0D0D12] text-[#F28C3C] font-extrabold text-sm sm:text-base uppercase tracking-[0.08em] shadow-[0_8px_24px_rgba(0,0,0,0.35)] hover:bg-black active:scale-95 transition-transform mt-3 touch-manipulation"
+            className="inline-flex items-center justify-center min-h-[52px] px-8 py-4 rounded-full bg-[#0D0D12] text-[#F28C3C] font-extrabold text-sm sm:text-base uppercase tracking-[0.08em] shadow-[0_8px_24px_rgba(0,0,0,0.35)] active:scale-95 transition-transform mt-3 touch-manipulation"
           >
             Become a Creator
           </Link>

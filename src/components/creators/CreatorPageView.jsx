@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
+import Icon from '@/components/ui/Icon';
+import { toWebpAsset } from '@/lib/mediaCdn';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import Navbar from '@/components/layout/Navbar';
 import MobileMenu from '@/components/layout/MobileMenu';
@@ -192,18 +195,18 @@ export default function CreatorPageView() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
               <button
                 onClick={scrollToApply}
-                className="btn-shine-sweep btn-ripple w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-primary-container text-white font-bold text-base shadow-[0_12px_36px_rgba(255,109,41,0.55)] hover:shadow-[0_16px_48px_rgba(255,109,41,0.8)] hover:scale-[1.03] active:scale-95 transition-all duration-200 cursor-pointer"
+                className="btn-shine-sweep btn-ripple w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-primary-container text-white font-bold text-base shadow-[0_12px_36px_rgba(255,109,41,0.55)] active:scale-95 transition-all duration-200 cursor-pointer"
               >
                 <span>{CREATOR_HERO.ctaPrimary}</span>
-                <span className="material-symbols-outlined text-lg">arrow_downward</span>
+                <Icon name="arrow_downward" size={18} />
               </button>
 
               <button
                 onClick={scrollToJourney}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-surface-container/80 hover:bg-surface-container border border-border-specular hover:border-border-amber text-white font-semibold text-base transition-all duration-200 cursor-pointer hover:scale-[1.02]"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-surface-container/80 border border-border-specular text-white font-semibold text-base transition-all duration-200 cursor-pointer"
               >
                 <span>{CREATOR_HERO.ctaSecondary}</span>
-                <span className="material-symbols-outlined text-lg">timeline</span>
+                <Icon name="timeline" size={18} />
               </button>
             </div>
 
@@ -211,7 +214,7 @@ export default function CreatorPageView() {
               {CREATOR_HERO.stats.map((stat, i) => (
                 <div
                   key={i}
-                  className={`reveal-on-scroll group relative rounded-2xl p-5 sm:p-6 text-center transition-all duration-300 hover:-translate-y-1 overflow-hidden ${
+                  className={`reveal-on-scroll group relative rounded-2xl p-5 sm:p-6 text-center transition-all duration-300 overflow-hidden ${
                     i === 0 ? 'delay-50' : i === 1 ? 'delay-100' : i === 2 ? 'delay-150' : 'delay-200'
                   }`}
                   style={{
@@ -224,10 +227,6 @@ export default function CreatorPageView() {
                 >
                   <div
                     className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <div
-                    className="absolute inset-0 bg-gradient-to-b from-[#FF7A33]/15 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
                     aria-hidden="true"
                   />
 
@@ -271,23 +270,21 @@ export default function CreatorPageView() {
             {CREATOR_PERKS.map((perk, idx) => (
               <div
                 key={idx}
-                className={`reveal-on-scroll group relative rounded-3xl bg-surface-base/80 border border-border-specular hover:border-border-amber/80 backdrop-blur-xl p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_15px_40px_rgba(255,109,41,0.2)] flex flex-col justify-between ${
+                className={`reveal-on-scroll group relative rounded-3xl bg-surface-base/80 border border-border-specular backdrop-blur-xl p-6 sm:p-7 transition-all duration-300 flex flex-col justify-between ${
                   idx % 4 === 0 ? 'delay-50' : idx % 4 === 1 ? 'delay-100' : idx % 4 === 2 ? 'delay-150' : 'delay-200'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-5">
-                    <div className="w-12 h-12 rounded-2xl bg-primary-container/15 border border-border-amber text-primary flex items-center justify-center group-hover:scale-110 group-hover:bg-primary-container group-hover:text-white transition-all duration-300 shadow-sm">
-                      <span className="material-symbols-outlined text-2xl">
-                        {perk.icon}
-                      </span>
+                    <div className="w-12 h-12 rounded-2xl bg-primary-container/15 border border-border-amber text-primary flex items-center justify-center transition-all duration-300 shadow-sm">
+                      <Icon name={perk.icon} size={24} />
                     </div>
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-text-muted group-hover:text-white transition-colors">
+                    <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-text-muted transition-colors">
                       {perk.tag}
                     </span>
                   </div>
 
-                  <h3 className="text-lg sm:text-xl font-bold text-white mb-2 group-hover:text-primary-light transition-colors">
+                  <h3 className="text-lg sm:text-xl font-bold text-white mb-2 transition-colors">
                     {perk.title}
                   </h3>
                   <p className="text-sm text-text-muted leading-relaxed">
@@ -320,14 +317,12 @@ export default function CreatorPageView() {
               {CREATOR_ELIGIBILITY.map((item, idx) => (
                 <div
                   key={idx}
-                  className={`reveal-on-scroll rounded-2xl bg-surface-container/50 border border-border-specular p-6 hover:border-border-amber transition-all flex items-start gap-4 ${
+                  className={`reveal-on-scroll rounded-2xl bg-surface-container/50 border border-border-specular p-6 transition-all flex items-start gap-4 ${
                     idx % 3 === 0 ? 'delay-50' : idx % 3 === 1 ? 'delay-100' : 'delay-150'
                   }`}
                 >
                   <div className="w-11 h-11 rounded-xl bg-primary-container/20 border border-border-amber text-primary flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-xl">
-                      {item.icon}
-                    </span>
+                    <Icon name={item.icon} size={20} />
                   </div>
                   <div>
                     <h3 className="text-base sm:text-lg font-bold text-white mb-1">
@@ -356,10 +351,10 @@ export default function CreatorPageView() {
 
               <button
                 onClick={scrollToApply}
-                className="btn-shine-sweep btn-ripple inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white text-surface-deep hover:bg-primary-light font-extrabold text-sm sm:text-base tracking-tight shrink-0 shadow-[0_10px_30px_rgba(0,0,0,0.5)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                className="btn-shine-sweep btn-ripple inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white text-surface-deep font-extrabold text-sm sm:text-base tracking-tight shrink-0 shadow-[0_10px_30px_rgba(0,0,0,0.5)] active:scale-95 transition-all cursor-pointer"
               >
                 <span>Apply Now to Become a ReelXpresser</span>
-                <span className="material-symbols-outlined text-lg">arrow_forward</span>
+                <Icon name="arrow_forward" size={18} />
               </button>
             </div>
 
@@ -384,7 +379,7 @@ export default function CreatorPageView() {
             {CREATOR_JOURNEY.map((step, idx) => (
               <div
                 key={idx}
-                className={`reveal-on-scroll relative rounded-3xl bg-surface-base/90 border border-border-specular hover:border-border-amber p-6 transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between ${
+                className={`reveal-on-scroll relative rounded-3xl bg-surface-base/90 border border-border-specular p-6 transition-all duration-300 flex flex-col justify-between ${
                   idx === 0 ? 'delay-50' : idx === 1 ? 'delay-100' : idx === 2 ? 'delay-150' : idx === 3 ? 'delay-200' : 'delay-300'
                 }`}
               >
@@ -399,9 +394,7 @@ export default function CreatorPageView() {
                   </div>
 
                   <div className="w-12 h-12 rounded-2xl bg-surface-container text-white flex items-center justify-center mb-5">
-                    <span className="material-symbols-outlined text-2xl text-primary">
-                      {step.icon}
-                    </span>
+                    <Icon name={step.icon} size={24} className="text-primary" />
                   </div>
 
                   <h3 className="text-xl font-extrabold text-white mb-2">
@@ -441,16 +434,20 @@ export default function CreatorPageView() {
             {CREATOR_TESTIMONIALS.map((item, idx) => (
               <div
                 key={idx}
-                className={`reveal-on-scroll rounded-3xl bg-surface-deep/80 border border-border-specular hover:border-border-amber backdrop-blur-xl p-7 sm:p-8 transition-all duration-300 flex flex-col justify-between ${
+                className={`reveal-on-scroll rounded-3xl bg-surface-deep/80 border border-border-specular backdrop-blur-xl p-7 sm:p-8 transition-all duration-300 flex flex-col justify-between ${
                   idx === 0 ? 'delay-50' : idx === 1 ? 'delay-100' : 'delay-150'
                 }`}
               >
                 <div>
                   <div className="flex items-center gap-3.5 mb-6">
                     <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-[#FF7A33]/70 shadow-[0_0_16px_rgba(255,109,41,0.35)] shrink-0 bg-[#161118]">
-                      <img
-                        src={item.avatar || `/creators/dp-${idx + 1}.jpg`}
+                      <Image
+                        src={toWebpAsset(item.avatar, `/creators/dp-${idx + 1}.webp`)}
                         alt={item.name}
+                        width={48}
+                        height={48}
+                        sizes="48px"
+                        loading="lazy"
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -459,9 +456,7 @@ export default function CreatorPageView() {
                         <span className="text-base sm:text-lg font-bold text-white">
                           {item.name}
                         </span>
-                        <span className="material-symbols-outlined text-sm text-[#FF7A33]">
-                          verified
-                        </span>
+                        <Icon name="verified" size={15} className="text-[#FF7A33]" />
                       </div>
                       <div className="text-xs text-white/60">
                         {item.joined}
@@ -641,7 +636,7 @@ export default function CreatorPageView() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="btn-shine-sweep btn-ripple w-full py-4 px-8 rounded-full bg-primary-container text-white font-extrabold text-base tracking-wide shadow-[0_12px_40px_rgba(255,109,41,0.6)] hover:shadow-[0_16px_50px_rgba(255,109,41,0.85)] hover:scale-[1.02] active:scale-95 transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
+                className="btn-shine-sweep btn-ripple w-full py-4 px-8 rounded-full bg-primary-container text-white font-extrabold text-base tracking-wide shadow-[0_12px_40px_rgba(255,109,41,0.6)] active:scale-95 transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
               >
                 {isSubmitting ? (
                   <>
@@ -651,18 +646,18 @@ export default function CreatorPageView() {
                 ) : (
                   <>
                     <span>Apply Now</span>
-                    <span className="material-symbols-outlined text-lg">arrow_forward</span>
+                    <Icon name="arrow_forward" size={18} />
                   </>
                 )}
               </button>
 
               <p className="text-center text-xs text-text-muted pt-2">
                 By applying, you agree to our{' '}
-                <Link href="/terms" className="text-primary hover:underline font-semibold">
+                <Link href="/terms" className="text-primary font-semibold">
                   Terms of Service
                 </Link>
                 {' '}and{' '}
-                <Link href="/privacy" className="text-primary hover:underline font-semibold">
+                <Link href="/privacy" className="text-primary font-semibold">
                   Privacy Policy
                 </Link>.
               </p>
@@ -692,7 +687,7 @@ export default function CreatorPageView() {
               return (
                 <div
                   key={idx}
-                  className="rounded-2xl bg-surface-base/80 border border-border-specular overflow-hidden transition-colors hover:border-border-amber"
+                  className="rounded-2xl bg-surface-base/80 border border-border-specular overflow-hidden transition-colors"
                 >
                   <button
                     type="button"
@@ -703,13 +698,13 @@ export default function CreatorPageView() {
                     <span className="text-base sm:text-lg font-bold text-white pr-4">
                       {faq.question}
                     </span>
-                    <span
-                      className={`material-symbols-outlined text-primary text-xl shrink-0 transition-transform duration-300 ${
+                    <Icon
+                      name="keyboard_arrow_down"
+                      size={20}
+                      className={`text-primary shrink-0 transition-transform duration-300 ${
                         isOpen ? 'rotate-180' : ''
                       }`}
-                    >
-                      keyboard_arrow_down
-                    </span>
+                    />
                   </button>
 
                   {isOpen && (

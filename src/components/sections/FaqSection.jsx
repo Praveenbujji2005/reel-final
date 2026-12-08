@@ -4,9 +4,10 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import FAQItem from './FAQItem';
 import { FAQ_DATA } from '@/lib/data';
-import { getFaqs, getCachedFaqs, subscribeToFaqs } from '@/lib/cmsServices';
+import { fetchPublicCms, getCachedPublicCms } from '@/lib/publicCmsClient';
+import Icon from '@/components/ui/Icon';
 
-export default function FaqSection() {
+export default function FaqSection({ tightBottom = false }) {
   const [faqs, setFaqs] = useState(FAQ_DATA);
   const [openIndex, setOpenIndex] = useState(null);
   const [showAll, setShowAll] = useState(false);
@@ -25,25 +26,22 @@ export default function FaqSection() {
       if (isMounted) setIsLoading(false);
     };
 
-    const cached = getCachedFaqs();
+    const cached = getCachedPublicCms('faqs');
     if (cached && cached.length > 0) {
       applyFaqs(cached);
     }
 
-    getFaqs().then(applyFaqs).catch(() => {});
-
-    const unsubscribeSnapshot = subscribeToFaqs(applyFaqs);
+    fetchPublicCms('faqs').then(applyFaqs).catch(() => {});
 
     const handleCmsUpdate = (e) => {
       if (!e.detail?.type || e.detail.type === 'faqs') {
-        getFaqs({ forceRefresh: true }).then(applyFaqs);
+        fetchPublicCms('faqs', { forceRefresh: true }).then(applyFaqs);
       }
     };
     window.addEventListener('cms-cache-invalidated', handleCmsUpdate);
 
     return () => {
       isMounted = false;
-      if (typeof unsubscribeSnapshot === 'function') unsubscribeSnapshot();
       window.removeEventListener('cms-cache-invalidated', handleCmsUpdate);
     };
   }, []);
@@ -77,12 +75,12 @@ export default function FaqSection() {
 
   return (
     <section
-      className="py-10 md:py-space-2xl px-4 sm:px-6 md:px-margin max-w-[1440px] mx-auto relative select-none scroll-mt-16 md:scroll-mt-28"
+      className={`${tightBottom ? 'pt-6 pb-6 md:pt-8 md:pb-8' : 'py-10 md:py-space-2xl'} px-4 sm:px-6 md:px-margin max-w-[1440px] mx-auto relative select-none scroll-mt-16 md:scroll-mt-28`}
       id="faq"
       aria-label="Frequently Asked Questions"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-14 xl:gap-20 items-start">
-        <div className="reveal-on-scroll lg:col-span-5 lg:sticky lg:top-28 lg:self-start space-y-4 sm:space-y-6">
+        <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start space-y-4 sm:space-y-6">
           <span className="text-primary text-xs sm:text-sm font-bold uppercase tracking-[0.2em] block">
             FAQs
           </span>
@@ -106,7 +104,7 @@ export default function FaqSection() {
               <span>Book your event now</span>
               <span className="w-6 h-6 rounded-full bg-white/20 text-white flex items-center justify-center transition-colors shrink-0">
                 <svg
-                  className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform"
+                  className="w-3.5 h-3.5 transition-transform"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -127,7 +125,7 @@ export default function FaqSection() {
           </div>
         </div>
 
-        <div className="reveal-on-scroll lg:col-span-7 flex flex-col gap-3">
+        <div className="lg:col-span-7 flex flex-col gap-3">
           {isLoading ? (
             <>
               {[1, 2, 3, 4, 5].map((n) => (
@@ -157,12 +155,14 @@ export default function FaqSection() {
                   <button
                     type="button"
                     onClick={() => setShowAll((prev) => !prev)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface-glass border border-border-specular hover:border-border-amber text-primary hover:text-primary-container font-semibold text-sm transition-all duration-200 shadow-sm cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface-glass border border-border-specular text-primary font-semibold text-sm transition-all duration-200 shadow-sm cursor-pointer"
                   >
                     <span>{showAll ? 'Show fewer questions' : `View all ${faqs.length} Questions`}</span>
-                    <span className="material-symbols-outlined text-base transition-transform duration-200">
-                      {showAll ? 'expand_less' : 'expand_more'}
-                    </span>
+                    <Icon
+                      name={showAll ? 'expand_less' : 'expand_more'}
+                      size={16}
+                      className="transition-transform duration-200"
+                    />
                   </button>
                 </div>
               )}

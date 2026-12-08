@@ -7,6 +7,7 @@ import Footer from '@/components/layout/Footer';
 import FaqSection from '@/components/sections/FaqSection';
 import BrandWatermark from '@/components/sections/BrandWatermark';
 import ToastNotification from '@/components/ui/ToastNotification';
+import Icon from '@/components/ui/Icon';
 
 export default function TermsConditionsView() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -54,7 +55,7 @@ export default function TermsConditionsView() {
       <main className="relative z-10 flex-1">
         <header className="relative pt-0 md:pt-20 pb-12 px-6 md:px-margin max-w-5xl mx-auto text-center flex flex-col items-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-glass-tinted border border-border-amber text-primary text-label-md font-label-md backdrop-blur-md mb-6 shadow-[0_0_20px_rgba(255,109,41,0.25)]">
-            <span className="material-symbols-outlined text-lg">gavel</span>
+            <Icon name="gavel" size={18} />
             <span className="font-semibold tracking-wide">Legal Documentation</span>
           </div>
 
@@ -73,13 +74,13 @@ export default function TermsConditionsView() {
           </div>
         </header>
 
-        <section className="px-4 sm:px-6 md:px-margin max-w-5xl mx-auto pb-20">
+        <section className="px-4 sm:px-6 md:px-margin max-w-5xl mx-auto pb-8 sm:pb-10">
           <div className="rounded-3xl bg-surface-glass border border-border-specular backdrop-blur-2xl p-6 sm:p-10 md:p-14 shadow-[0_20px_70px_rgba(0,0,0,0.65)] space-y-10">
             
             <article className="space-y-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary shrink-0 shadow-[0_0_15px_rgba(255,109,41,0.3)]">
-                  <span className="material-symbols-outlined text-xl">description</span>
+                  <Icon name="description" size={20} />
                 </div>
                 <h2 className="text-headline-sm font-headline-sm font-bold text-text-primary">
                   Introduction
@@ -203,35 +204,35 @@ export default function TermsConditionsView() {
                 <p>You represent and warrant that You shall not:</p>
                 <ul className="space-y-2 text-text-primary text-body-sm">
                   <li className="flex items-start gap-2.5">
-                    <span className="material-symbols-outlined text-primary-container text-base shrink-0 mt-0.5">block</span>
+                    <Icon name="block" size={16} className="text-primary-container shrink-0 mt-0.5" />
                     <span>Use the Platform beyond its intended purpose</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="material-symbols-outlined text-primary-container text-base shrink-0 mt-0.5">block</span>
+                    <Icon name="block" size={16} className="text-primary-container shrink-0 mt-0.5" />
                     <span>Gain or attempt unauthorized access</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="material-symbols-outlined text-primary-container text-base shrink-0 mt-0.5">block</span>
+                    <Icon name="block" size={16} className="text-primary-container shrink-0 mt-0.5" />
                     <span>Scrape, reverse engineer, decompile, or mirror the Platform</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="material-symbols-outlined text-primary-container text-base shrink-0 mt-0.5">block</span>
+                    <Icon name="block" size={16} className="text-primary-container shrink-0 mt-0.5" />
                     <span>Circumvent payments or transact outside the Platform</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="material-symbols-outlined text-primary-container text-base shrink-0 mt-0.5">block</span>
+                    <Icon name="block" size={16} className="text-primary-container shrink-0 mt-0.5" />
                     <span>Use any Content for resale, licensing, or commercial exploitation</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="material-symbols-outlined text-primary-container text-base shrink-0 mt-0.5">block</span>
+                    <Icon name="block" size={16} className="text-primary-container shrink-0 mt-0.5" />
                     <span>Remove DRM, copyright, trademark, or proprietary notices</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="material-symbols-outlined text-primary-container text-base shrink-0 mt-0.5">block</span>
+                    <Icon name="block" size={16} className="text-primary-container shrink-0 mt-0.5" />
                     <span>Misuse personal or sensitive information</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="material-symbols-outlined text-primary-container text-base shrink-0 mt-0.5">block</span>
+                    <Icon name="block" size={16} className="text-primary-container shrink-0 mt-0.5" />
                     <span>Upload unlawful, misleading, infringing, or fraudulent material</span>
                   </li>
                 </ul>
@@ -474,7 +475,7 @@ export default function TermsConditionsView() {
                     </div>
                     <a
                       href="mailto:support@reelxpress.com"
-                      className="text-body-sm text-text-primary hover:text-primary transition-colors block font-semibold break-all"
+                      className="text-body-sm text-text-primary transition-colors block font-semibold break-all"
                     >
                       support@reelxpress.com
                     </a>
@@ -482,9 +483,9 @@ export default function TermsConditionsView() {
                   <button
                     type="button"
                     onClick={() => copyToClipboard('support@reelxpress.com', 'Support email')}
-                    className="inline-flex items-center gap-1 text-[11px] text-text-muted hover:text-primary transition-colors cursor-pointer pt-2"
+                    className="inline-flex items-center gap-1 text-[11px] text-text-muted transition-colors cursor-pointer pt-2"
                   >
-                    <span className="material-symbols-outlined text-xs">content_copy</span>
+                    <Icon name="content_copy" size={12} />
                     <span>Copy Email</span>
                   </button>
                 </div>
@@ -496,7 +497,7 @@ export default function TermsConditionsView() {
                     </div>
                     <a
                       href="tel:+919988338180"
-                      className="text-body-sm text-text-primary hover:text-primary transition-colors block font-semibold"
+                      className="text-body-sm text-text-primary transition-colors block font-semibold"
                     >
                       +91 9988338180
                     </a>
@@ -504,9 +505,9 @@ export default function TermsConditionsView() {
                   <button
                     type="button"
                     onClick={() => copyToClipboard('+91 9988338180', 'Contact phone')}
-                    className="inline-flex items-center gap-1 text-[11px] text-text-muted hover:text-primary transition-colors cursor-pointer pt-2"
+                    className="inline-flex items-center gap-1 text-[11px] text-text-muted transition-colors cursor-pointer pt-2"
                   >
-                    <span className="material-symbols-outlined text-xs">content_copy</span>
+                    <Icon name="content_copy" size={12} />
                     <span>Copy Phone</span>
                   </button>
                 </div>
@@ -516,7 +517,7 @@ export default function TermsConditionsView() {
           </div>
         </section>
 
-        <FaqSection />
+        <FaqSection tightBottom />
       </main>
 
       <Footer />

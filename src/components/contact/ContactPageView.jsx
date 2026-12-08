@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Icon from '@/components/ui/Icon';
 import { trackEnquiryConversion } from '@/lib/metaPixel';
 import Navbar from '@/components/layout/Navbar';
 import MobileMenu from '@/components/layout/MobileMenu';
@@ -219,7 +220,7 @@ export default function ContactPageView() {
         />
 
         <nav className="mb-6 flex items-center gap-2 text-xs text-text-muted font-medium select-none" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-primary transition-colors">Home</Link>
+          <Link href="/" className="transition-colors">Home</Link>
           <span className="text-white/30">/</span>
           <span className="text-white">Contact Us</span>
         </nav>
@@ -245,7 +246,7 @@ export default function ContactPageView() {
               <ul className="space-y-6">
                 <li className="flex items-start gap-4">
                   <div className="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-primary-container">
-                    <span className="material-symbols-outlined text-xl">location_on</span>
+                    <Icon name="location_on" size={20} />
                   </div>
                   <div>
                     <div className="text-xs font-bold text-text-muted uppercase tracking-wider">Production HQ</div>
@@ -257,13 +258,13 @@ export default function ContactPageView() {
 
                 <li className="flex items-start gap-4">
                   <div className="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-primary-container">
-                    <span className="material-symbols-outlined text-xl">phone_iphone</span>
+                    <Icon name="phone_iphone" size={20} />
                   </div>
                   <div>
                     <div className="text-xs font-bold text-text-muted uppercase tracking-wider">Call / WhatsApp</div>
                     <a
                       href="tel:+919988338180"
-                      className="text-sm sm:text-base font-bold text-white hover:text-primary transition-colors block mt-0.5"
+                      className="text-sm sm:text-base font-bold text-white transition-colors block mt-0.5"
                     >
                       +91 9988338180
                     </a>
@@ -272,13 +273,13 @@ export default function ContactPageView() {
 
                 <li className="flex items-start gap-4">
                   <div className="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-primary-container">
-                    <span className="material-symbols-outlined text-xl">mail</span>
+                    <Icon name="mail" size={20} />
                   </div>
                   <div>
                     <div className="text-xs font-bold text-text-muted uppercase tracking-wider">Email Support</div>
                     <a
                       href="mailto:contact@reelxpress.com"
-                      className="text-sm sm:text-base font-bold text-white hover:text-primary transition-colors block mt-0.5"
+                      className="text-sm sm:text-base font-bold text-white transition-colors block mt-0.5"
                     >
                       contact@reelxpress.com
                     </a>
@@ -287,7 +288,7 @@ export default function ContactPageView() {
 
                 <li className="flex items-start gap-4">
                   <div className="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-primary-container">
-                    <span className="material-symbols-outlined text-xl">schedule</span>
+                    <Icon name="schedule" size={20} />
                   </div>
                   <div>
                     <div className="text-xs font-bold text-text-muted uppercase tracking-wider">Operating Hours</div>
@@ -306,7 +307,7 @@ export default function ContactPageView() {
               {submitSuccess ? (
                 <div className="py-10 text-center space-y-6 fade-in-content">
                   <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#FF5E1E] to-[#FF8800] text-white flex items-center justify-center mx-auto shadow-[0_0_35px_rgba(255,94,30,0.6)]">
-                    <span className="material-symbols-outlined text-4xl">check_circle</span>
+                    <Icon name="check_circle" size={36} />
                   </div>
 
                   <div className="space-y-2">
@@ -331,7 +332,7 @@ export default function ContactPageView() {
                     <button
                       type="button"
                       onClick={resetForm}
-                      className="w-full sm:w-auto px-6 py-3 rounded-full bg-white/10 hover:bg-white/15 text-white font-semibold text-sm transition-all"
+                      className="w-full sm:w-auto px-6 py-3 rounded-full bg-white/10 text-white font-semibold text-sm transition-all"
                     >
                       Send Another Message
                     </button>
@@ -340,7 +341,7 @@ export default function ContactPageView() {
                       className="w-full sm:w-auto btn-glow-orange px-8 py-3 rounded-full font-bold text-sm tracking-wide uppercase text-white inline-flex items-center justify-center gap-2"
                     >
                       <span>Back to Home</span>
-                      <span className="material-symbols-outlined text-sm">home</span>
+                      <Icon name="home" size={14} />
                     </Link>
                   </div>
                 </div>
@@ -355,7 +356,7 @@ export default function ContactPageView() {
 
                   {serverError && (
                     <div className="p-4 rounded-2xl bg-red-950/40 border border-red-500/50 text-red-200 text-xs sm:text-sm flex items-start gap-3">
-                      <span className="material-symbols-outlined text-red-400 text-lg shrink-0 mt-0.5">error</span>
+                      <Icon name="error" size={18} className="text-red-400 shrink-0 mt-0.5" />
                       <div>
                         <strong className="block font-semibold">Submission failed</strong>
                         <span>{serverError}</span>
@@ -599,9 +600,7 @@ export default function ContactPageView() {
                       ) : (
                         <>
                           <span>SUBMIT MESSAGE</span>
-                          <span className="material-symbols-outlined text-xl transition-transform duration-200 group-hover:translate-x-1">
-                            send
-                          </span>
+                          <Icon name="send" size={20} className="transition-transform duration-200" />
                         </>
                       )}
                     </button>
@@ -609,8 +608,8 @@ export default function ContactPageView() {
 
                   <p className="text-center text-[11px] text-text-muted/70">
                     By submitting, you agree to our{' '}
-                    <Link href="/privacy" className="underline hover:text-white">Privacy Policy</Link> and{' '}
-                    <Link href="/terms" className="underline hover:text-white">Terms of Service</Link>.
+                    <Link href="/privacy" className="underline">Privacy Policy</Link> and{' '}
+                    <Link href="/terms" className="underline">Terms of Service</Link>.
                   </p>
                 </form>
               )}

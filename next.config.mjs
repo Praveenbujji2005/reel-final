@@ -1,7 +1,18 @@
+import withBundleAnalyzer from '@next/bundle-analyzer';
+
 const nextConfig = {
   reactStrictMode: true,
+  compress: true,
   devIndicators: false,
   poweredByHeader: false,
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 31536000,
+    remotePatterns: [
+      { protocol: 'https', hostname: 'firebasestorage.googleapis.com' },
+      { protocol: 'https', hostname: 'res.cloudinary.com' },
+    ],
+  },
   allowedDevOrigins: ['192.168.31.151', '192.168.*', 'localhost:3000', 'localhost:3001'],
   experimental: {
     agentUpgrade: 'security',
@@ -18,8 +29,8 @@ const nextConfig = {
       style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
       font-src 'self' https://fonts.gstatic.com data:;
       img-src 'self' data: blob: https: res.cloudinary.com https://firebasestorage.googleapis.com;
-      media-src 'self' blob: data: https://firebasestorage.googleapis.com https://res.cloudinary.com;
-      connect-src 'self' https://*.firebaseio.com https://*.googleapis.com https://*.firebaseapp.com https://firebasestorage.googleapis.com https://api.liner.com https://api.cloudinary.com https://www.facebook.com https://connect.facebook.net;
+      media-src 'self' blob: data: https: https://firebasestorage.googleapis.com https://res.cloudinary.com;
+      connect-src 'self' https://*.firebaseio.com https://*.googleapis.com https://*.firebaseapp.com https://firebasestorage.googleapis.com https://api.liner.com https://api.cloudinary.com https://www.facebook.com https://connect.facebook.net https:;
       frame-src 'self' https://accounts.google.com https://www.google.com;
       frame-ancestors 'self';
       object-src 'none';
@@ -31,7 +42,16 @@ const nextConfig = {
 
     return [
       {
-        source: '/(brand|thumbnails|assets|fonts)/:all*',
+        source: '/(brand|thumbnails|videos|creators|assets|fonts)/:all*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/(favicon.ico|icon.png|apple-touch-icon.png|og-image.png)',
         headers: [
           {
             key: 'Cache-Control',
@@ -84,4 +104,9 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+const bundleAnalyzer = withBundleAnalyzer({
+  enabled: process.env.ANALYZE === 'true',
+  openAnalyzer: false,
+});
+
+export default bundleAnalyzer(nextConfig);

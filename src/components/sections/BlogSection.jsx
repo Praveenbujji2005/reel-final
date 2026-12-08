@@ -20,10 +20,10 @@ export default function BlogSection() {
 
         <Link
           href="/blog"
-          className="inline-flex items-center gap-1.5 text-primary hover:text-primary-container font-semibold transition-colors group cursor-pointer text-title-md"
+          className="inline-flex items-center gap-1.5 text-primary font-semibold transition-colors group cursor-pointer text-title-md"
         >
           <span>Curated Reels &amp; Production Insights</span>
-          <Icon name="arrow_forward" size={18} className="transition-transform group-hover:translate-x-1" />
+          <Icon name="arrow_forward" size={18} className="transition-transform" />
         </Link>
       </div>
 
@@ -31,13 +31,13 @@ export default function BlogSection() {
         {BLOG_POSTS.map((post) => (
           <article
             key={post.id}
-            className="reveal-on-scroll spotlight-card rounded-2xl bg-[#110e13] border border-white/10 p-5 md:p-7 flex flex-col justify-between hover:border-border-amber transition-all duration-300 hover:-translate-y-2 group"
+            className="reveal-on-scroll spotlight-card rounded-2xl bg-[#110e13] border border-white/10 p-5 md:p-7 flex flex-col justify-between transition-all duration-300 group"
           >
             <div>
               <span className="inline-block px-3 py-1 rounded-full bg-surface-container text-primary text-label-sm font-bold uppercase tracking-wider mb-4 border border-border-specular/40">
                 {post.tag}
               </span>
-              <h3 className="text-title-lg font-title-lg text-text-primary font-bold mb-3 group-hover:text-primary transition-colors leading-snug">
+              <h3 className="text-title-lg font-title-lg text-text-primary font-bold mb-3 transition-colors leading-snug">
                 <Link href={`/blog/${post.slug}`}>
                   {post.title}
                 </Link>
@@ -49,7 +49,7 @@ export default function BlogSection() {
 
             <Link
               href={`/blog/${post.slug}`}
-              className="inline-flex items-center gap-1.5 text-[#F28C3C] font-semibold text-title-md hover:underline cursor-pointer group-hover:translate-x-1 transition-transform"
+              className="inline-flex items-center gap-1.5 text-[#F28C3C] font-semibold text-title-md cursor-pointer transition-transform"
             >
               <span>Read article</span>
               <Icon name="arrow_forward" size={16} />

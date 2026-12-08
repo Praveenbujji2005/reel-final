@@ -20,7 +20,7 @@ export default function BrandTicker() {
         <div className="animate-marquee-right flex items-center shrink-0">
           {CLIENT_BRANDS.map((brand, idx) => (
             <div key={idx} className="flex items-center shrink-0 mx-6 sm:mx-10 md:mx-14">
-              <span className="text-xl sm:text-2xl md:text-3xl font-black tracking-[0.25em] text-white/35 hover:text-white transition-colors duration-200 cursor-default">
+              <span className="text-xl sm:text-2xl md:text-3xl font-black tracking-[0.25em] text-white/35 transition-colors duration-200 cursor-default">
                 {brand}
               </span>
               <span className="ml-12 sm:ml-20 md:ml-28 w-1.5 h-1.5 rounded-full bg-primary-container/40" />
@@ -31,7 +31,7 @@ export default function BrandTicker() {
         <div className="animate-marquee-right flex items-center shrink-0" aria-hidden="true">
           {CLIENT_BRANDS.map((brand, idx) => (
             <div key={`dup-${idx}`} className="flex items-center shrink-0 mx-6 sm:mx-10 md:mx-14">
-              <span className="text-xl sm:text-2xl md:text-3xl font-black tracking-[0.25em] text-white/35 hover:text-white transition-colors duration-200 cursor-default">
+              <span className="text-xl sm:text-2xl md:text-3xl font-black tracking-[0.25em] text-white/35 transition-colors duration-200 cursor-default">
                 {brand}
               </span>
               <span className="ml-12 sm:ml-20 md:ml-28 w-1.5 h-1.5 rounded-full bg-primary-container/40" />

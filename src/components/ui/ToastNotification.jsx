@@ -1,5 +1,7 @@
 'use client';
 
+import Icon from '@/components/ui/Icon';
+
 export default function ToastNotification({ toast }) {
   const isVisible = Boolean(toast?.visible);
 
@@ -13,9 +15,7 @@ export default function ToastNotification({ toast }) {
       aria-live="polite"
     >
       <div className="w-8 h-8 rounded-xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary">
-        <span className="material-symbols-outlined text-lg">
-          {toast?.icon || 'check_circle'}
-        </span>
+        <Icon name={toast?.icon || 'check_circle'} size={18} />
       </div>
       <div className="text-left">
         <div className="text-sm font-bold text-white">{toast?.title || 'Notice'}</div>

@@ -59,7 +59,7 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-3 group mb-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#1c171c] border border-[#F28C3C]/50 flex items-center justify-center p-2.5 shadow-[0_0_25px_rgba(242,140,60,0.35)] group-hover:scale-105 transition-transform">
+            <div className="w-12 h-12 rounded-2xl bg-[#1c171c] border border-[#F28C3C]/50 flex items-center justify-center p-2.5 shadow-[0_0_25px_rgba(242,140,60,0.35)] transition-transform">
               <img src="/brand/icon-gold.png" alt="ReelXpress" className="w-full h-full object-contain" />
             </div>
           </Link>
@@ -92,7 +92,7 @@ export default function AdminLoginPage() {
               <button
                 type="button"
                 onClick={clearFailedAttempts}
-                className="self-start px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold transition-colors cursor-pointer"
+                className="self-start px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold transition-colors cursor-pointer"
               >
                 Reset Lockout &amp; Try Again
               </button>
@@ -127,7 +127,7 @@ export default function AdminLoginPage() {
                 </label>
                 <Link
                   href="/admin/forgot-password"
-                  className="text-xs text-[#F28C3C] hover:underline font-semibold"
+                  className="text-xs text-[#F28C3C] font-semibold"
                 >
                   Forgot Password?
                 </Link>
@@ -151,7 +151,7 @@ export default function AdminLoginPage() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Hide Password' : 'Show Password'}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-colors cursor-pointer"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/50 transition-colors cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-lg">
                     {showPassword ? 'visibility_off' : 'visibility'}
@@ -163,7 +163,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={isLocked || isSubmitting}
-              className="btn-shine-sweep btn-ripple w-full py-4 mt-2 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm uppercase tracking-wider shadow-[0_0_25px_rgba(242,140,60,0.5)] hover:shadow-[0_0_40px_rgba(242,140,60,0.85)] hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="btn-shine-sweep btn-ripple w-full py-4 mt-2 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm uppercase tracking-wider shadow-[0_0_25px_rgba(242,140,60,0.5)] active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>
@@ -181,7 +181,7 @@ export default function AdminLoginPage() {
         <div className="text-center mt-6">
           <Link
             href="/"
-            className="text-xs text-text-muted hover:text-white transition-colors inline-flex items-center gap-1.5"
+            className="text-xs text-text-muted transition-colors inline-flex items-center gap-1.5"
           >
             <span>← Return to Public Website</span>
           </Link>

@@ -79,7 +79,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-4 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-lg hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full py-4 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>
@@ -95,7 +95,7 @@ export default function ForgotPasswordPage() {
           <div className="mt-6 pt-5 border-t border-white/10 text-center">
             <Link
               href="/admin/login"
-              className="text-xs font-semibold text-[#F28C3C] hover:underline"
+              className="text-xs font-semibold text-[#F28C3C]"
             >
               ← Back to Sign In
             </Link>

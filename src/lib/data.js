@@ -1,4 +1,6 @@
 
+import { getMediaCdnUrl } from './mediaCdn';
+
 export const SITE_METADATA = {
   title: "reelXpress | India's 1st Quick Content Service",
   description:
@@ -61,9 +63,10 @@ export const INSTAGRAM_PAGE_URL = "https://www.instagram.com/reelxpress___";
 export const REEL_PORTFOLIO = [
   {
     id: 0,
-    videoUrl: "https://firebasestorage.googleapis.com/v0/b/reelxpress-a862c.firebasestorage.app/o/hero-01.MP4?alt=media&token=1c2e4127-b79b-45e1-89ec-621fe9c55847",
-    videoSrc: "https://firebasestorage.googleapis.com/v0/b/reelxpress-a862c.firebasestorage.app/o/hero-01.MP4?alt=media&token=1c2e4127-b79b-45e1-89ec-621fe9c55847",
-    poster: "/thumbnails/hero-video-1.jpg",
+    videoUrl: getMediaCdnUrl("/videos/hero-01.mp4"),
+    videoWebmUrl: getMediaCdnUrl("/videos/hero-01.webm"),
+    videoSrc: getMediaCdnUrl("/videos/hero-01.mp4"),
+    poster: getMediaCdnUrl("/thumbnails/hero-video-1.webp"),
     category: "Weddings & Luxe",
     title: "Bridal & Wedding Shoot",
     subtitle: "Captured & Edited in Minutes",
@@ -77,9 +80,10 @@ export const REEL_PORTFOLIO = [
   },
   {
     id: 1,
-    videoUrl: "https://firebasestorage.googleapis.com/v0/b/reelxpress-a862c.firebasestorage.app/o/hero-02.MP4?alt=media&token=aadbd1e6-3858-4924-804f-28e8f23ff915",
-    videoSrc: "https://firebasestorage.googleapis.com/v0/b/reelxpress-a862c.firebasestorage.app/o/hero-02.MP4?alt=media&token=aadbd1e6-3858-4924-804f-28e8f23ff915",
-    poster: "/thumbnails/hero-video-2.jpg",
+    videoUrl: getMediaCdnUrl("/videos/hero-02.mp4"),
+    videoWebmUrl: getMediaCdnUrl("/videos/hero-02.webm"),
+    videoSrc: getMediaCdnUrl("/videos/hero-02.mp4"),
+    poster: getMediaCdnUrl("/thumbnails/hero-video-2.webp"),
     category: "Fashion & Events",
     title: "Model Shoot on iPhone",
     subtitle: "Captured & Edited in Minutes",
@@ -93,9 +97,10 @@ export const REEL_PORTFOLIO = [
   },
   {
     id: 2,
-    videoUrl: "https://firebasestorage.googleapis.com/v0/b/reelxpress-a862c.firebasestorage.app/o/hero-03.MP4?alt=media&token=65b2ef89-e6b2-4393-a7ba-02ea1d0979e4",
-    videoSrc: "https://firebasestorage.googleapis.com/v0/b/reelxpress-a862c.firebasestorage.app/o/hero-03.MP4?alt=media&token=65b2ef89-e6b2-4393-a7ba-02ea1d0979e4",
-    poster: "/thumbnails/hero-video-3.jpg",
+    videoUrl: getMediaCdnUrl("/videos/hero-03.mp4"),
+    videoWebmUrl: getMediaCdnUrl("/videos/hero-03.webm"),
+    videoSrc: getMediaCdnUrl("/videos/hero-03.mp4"),
+    poster: getMediaCdnUrl("/thumbnails/hero-video-3.webp"),
     category: "Luxe Celebrity",
     title: "Red Carpet Event Reel",
     subtitle: "Captured & Edited in Minutes",
@@ -109,9 +114,10 @@ export const REEL_PORTFOLIO = [
   },
   {
     id: 3,
-    videoUrl: "https://firebasestorage.googleapis.com/v0/b/reelxpress-a862c.firebasestorage.app/o/hero-04.MP4?alt=media&token=57243f0f-8cc2-4b2c-89cd-97cfd27321b6",
-    videoSrc: "https://firebasestorage.googleapis.com/v0/b/reelxpress-a862c.firebasestorage.app/o/hero-04.MP4?alt=media&token=57243f0f-8cc2-4b2c-89cd-97cfd27321b6",
-    poster: "/thumbnails/hero-video-4.jpg",
+    videoUrl: getMediaCdnUrl("/videos/hero-04.mp4"),
+    videoWebmUrl: getMediaCdnUrl("/videos/hero-04.webm"),
+    videoSrc: getMediaCdnUrl("/videos/hero-04.mp4"),
+    poster: getMediaCdnUrl("/thumbnails/hero-video-4.webp"),
     category: "Event Coverage",
     title: "Awards Night Coverage",
     subtitle: "Captured & Edited in Minutes",
@@ -125,9 +131,10 @@ export const REEL_PORTFOLIO = [
   },
   {
     id: 4,
-    videoUrl: "https://firebasestorage.googleapis.com/v0/b/reelxpress-a862c.firebasestorage.app/o/hero-05.MP4?alt=media&token=747fa875-8e56-4b07-8211-744d74777c34",
-    videoSrc: "https://firebasestorage.googleapis.com/v0/b/reelxpress-a862c.firebasestorage.app/o/hero-05.MP4?alt=media&token=747fa875-8e56-4b07-8211-744d74777c34",
-    poster: "/thumbnails/hero-video-5.jpg",
+    videoUrl: getMediaCdnUrl("/videos/hero-05.mp4"),
+    videoWebmUrl: getMediaCdnUrl("/videos/hero-05.webm"),
+    videoSrc: getMediaCdnUrl("/videos/hero-05.mp4"),
+    poster: getMediaCdnUrl("/thumbnails/hero-video-5.webp"),
     category: "Vehicle Shoots",
     title: "Automotive Track Shoot",
     subtitle: "Captured & Edited in Minutes",
@@ -137,38 +144,6 @@ export const REEL_PORTFOLIO = [
     aspectRatio: "9/16",
     instagramUrl: "https://www.instagram.com/reelxpress___",
     order: 5,
-    enabled: true,
-  },
-  {
-    id: 5,
-    videoUrl: "https://firebasestorage.googleapis.com/v0/b/reelxpress-a862c.firebasestorage.app/o/hero-01.MP4?alt=media&token=1c2e4127-b79b-45e1-89ec-621fe9c55847",
-    videoSrc: "https://firebasestorage.googleapis.com/v0/b/reelxpress-a862c.firebasestorage.app/o/hero-01.MP4?alt=media&token=1c2e4127-b79b-45e1-89ec-621fe9c55847",
-    poster: "/thumbnails/hero-video-6.jpg",
-    category: "Party & Nightlife",
-    title: "Club Event Aftermovie",
-    subtitle: "Captured & Edited in Minutes",
-    creator: "Rahul V.",
-    views: "510K",
-    likes: "44.2K",
-    aspectRatio: "9/16",
-    instagramUrl: "https://www.instagram.com/reelxpress___",
-    order: 6,
-    enabled: true,
-  },
-  {
-    id: 6,
-    videoUrl: "https://firebasestorage.googleapis.com/v0/b/reelxpress-a862c.firebasestorage.app/o/hero-02.MP4?alt=media&token=aadbd1e6-3858-4924-804f-28e8f23ff915",
-    videoSrc: "https://firebasestorage.googleapis.com/v0/b/reelxpress-a862c.firebasestorage.app/o/hero-02.MP4?alt=media&token=aadbd1e6-3858-4924-804f-28e8f23ff915",
-    poster: "/thumbnails/hero-video-7.jpg",
-    category: "Corporate & Launch",
-    title: "Tech Summit Keynote Reel",
-    subtitle: "Captured & Edited in Minutes",
-    creator: "Ananya R.",
-    views: "380K",
-    likes: "29.4K",
-    aspectRatio: "9/16",
-    instagramUrl: "https://www.instagram.com/reelxpress___",
-    order: 7,
     enabled: true,
   },
 ];
@@ -277,7 +252,7 @@ export const MARQUEE_TESTIMONIALS = [
     id: 1,
     name: "Krishna D.",
     role: "Groom's Brother",
-    avatar: "/creators/dp-1.jpg",
+    avatar: "/creators/dp-1.webp",
     quote:
       "Booked them just a day before the wedding. They showed up with iPhones and edited the video before the baraat ended. Unreal.",
     rating: 5,
@@ -286,7 +261,7 @@ export const MARQUEE_TESTIMONIALS = [
     id: 2,
     name: "Padma M.",
     role: "Brand Manager, Skincare Brand",
-    avatar: "/creators/dp-2.jpg",
+    avatar: "/creators/dp-2.webp",
     quote:
       "We used reelXpress for our store launch - got high-quality reels before the event wrapped up. Perfect for social!",
     rating: 5,
@@ -295,7 +270,7 @@ export const MARQUEE_TESTIMONIALS = [
     id: 3,
     name: "Radhika P.",
     role: "Small Business Owner",
-    avatar: "/creators/dp-3.jpg",
+    avatar: "/creators/dp-3.webp",
     quote:
       "As a new business, getting professional-looking content quickly helped us gain traction online. reelXpress is now our go-to team.",
     rating: 5,
@@ -304,7 +279,7 @@ export const MARQUEE_TESTIMONIALS = [
     id: 4,
     name: "Harish G.",
     role: "Event Planner",
-    avatar: "/creators/dp-4.jpg",
+    avatar: "/creators/dp-4.webp",
     quote:
       "reelXpress has changed the way we capture events for our clients. No delays, no chasing, just pure magic delivered instantly.",
     rating: 5,
@@ -313,7 +288,7 @@ export const MARQUEE_TESTIMONIALS = [
     id: 5,
     name: "Arjun S.",
     role: "Influencer",
-    avatar: "/creators/dp-5.jpg",
+    avatar: "/creators/dp-5.webp",
     quote:
       "I didn't have to do anything except show up. They shot, added trending music, and gave me perfect reels within the hour.",
     rating: 5,
@@ -322,7 +297,7 @@ export const MARQUEE_TESTIMONIALS = [
     id: 6,
     name: "Sravanthi R.",
     role: "Bride",
-    avatar: "/creators/dp-1.jpg",
+    avatar: "/creators/dp-1.webp",
     quote:
       "I was literally watching our wedding reel before the reception dinner even started. These guys are insanely fast and so good!",
     rating: 5,
@@ -345,7 +320,7 @@ export const TESTIMONIALS_DATA = [
   {
     name: "Dheeraj",
     role: "Lifestyle Influencer",
-    avatar: "/creators/dp-1.jpg",
+    avatar: "/creators/dp-1.webp",
     quote:
       "The turnaround is not a gimmick. I booked, they shot, and I had the file before I finished my coffee.",
     delayClass: "delay-80",
@@ -353,7 +328,7 @@ export const TESTIMONIALS_DATA = [
   {
     name: "Sarah Chen",
     role: "CMO, TechFlow",
-    avatar: "/creators/dp-2.jpg",
+    avatar: "/creators/dp-2.webp",
     quote:
       "reelXpress is the Uber of content creation. Consistent quality, industrial aesthetic, and speed.",
     delayClass: "delay-160",
@@ -361,7 +336,7 @@ export const TESTIMONIALS_DATA = [
   {
     name: "Marcus J.",
     role: "Event Organizer",
-    avatar: "/creators/dp-3.jpg",
+    avatar: "/creators/dp-3.webp",
     quote:
       "Used the Event Pack for our launch party. The reelXpress creators were professional and invisible. The output was incredible.",
     delayClass: "delay-240",
@@ -369,7 +344,7 @@ export const TESTIMONIALS_DATA = [
   {
     name: "Keerthana Jain",
     role: "Content Creator",
-    avatar: "/creators/dp-4.jpg",
+    avatar: "/creators/dp-4.webp",
     quote:
       "reelXpress delivered exactly what I needed—professional reels, hassle-free booking, and great service. Totally worth it!",
     delayClass: "delay-320",
@@ -377,7 +352,7 @@ export const TESTIMONIALS_DATA = [
   {
     name: "Adi Keshava Reddy",
     role: "Event Enthusiast",
-    avatar: "/creators/dp-5.jpg",
+    avatar: "/creators/dp-5.webp",
     quote:
       "Capturing moments has never been easier! reelXpress connects you with skilled reel makers for any occasion.",
     delayClass: "delay-400",

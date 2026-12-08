@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import TestimonialCard from './TestimonialCard';
 import { ROW_1_TESTIMONIALS, ROW_2_TESTIMONIALS } from '@/lib/data';
-import { getTestimonials, getCachedTestimonials, subscribeToTestimonials } from '@/lib/cmsServices';
+import { fetchPublicCms, getCachedPublicCms } from '@/lib/publicCmsClient';
+import Icon from '@/components/ui/Icon';
 
 
 function TestimonialCardSkeleton() {
@@ -33,14 +34,16 @@ function TestimonialCardSkeleton() {
 export default function TestimonialsSection() {
   const [row1, setRow1] = useState(ROW_1_TESTIMONIALS);
   const [row2, setRow2] = useState(ROW_2_TESTIMONIALS);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
 
   const [mobileIndex, setMobileIndex] = useState(0);
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
 
   useEffect(() => {
+    setHasMounted(true);
     const applyTestimonials = (data) => {
       if (data && data.length > 0) {
         const active = data.filter((t) => t.enabled !== false);
@@ -53,26 +56,23 @@ export default function TestimonialsSection() {
       setIsLoading(false);
     };
 
-    const cached = getCachedTestimonials();
+    const cached = getCachedPublicCms('testimonials');
     if (cached && cached.length > 0) {
       applyTestimonials(cached);
     }
 
-    getTestimonials()
+    fetchPublicCms('testimonials')
       .then(applyTestimonials)
       .finally(() => setIsLoading(false));
 
-    const unsubscribeSnapshot = subscribeToTestimonials(applyTestimonials);
-
     const handleCmsUpdate = (e) => {
       if (!e.detail?.type || e.detail.type === 'testimonials') {
-        getTestimonials({ forceRefresh: true }).then(applyTestimonials);
+        fetchPublicCms('testimonials', { forceRefresh: true }).then(applyTestimonials);
       }
     };
     window.addEventListener('cms-cache-invalidated', handleCmsUpdate);
 
     return () => {
-      if (typeof unsubscribeSnapshot === 'function') unsubscribeSnapshot();
       window.removeEventListener('cms-cache-invalidated', handleCmsUpdate);
     };
   }, []);
@@ -170,7 +170,7 @@ export default function TestimonialsSection() {
                   quote={currentMobileReview.quote || currentMobileReview.review}
                   review={currentMobileReview.review || currentMobileReview.quote}
                   rating={currentMobileReview.rating}
-                  avatar={currentMobileReview.avatar || currentMobileReview.image || `/creators/dp-${(mobileIndex % 5) + 1}.jpg`}
+                  avatar={currentMobileReview.avatar || currentMobileReview.image || `/creators/dp-${(mobileIndex % 5) + 1}.webp`}
                 />
               </div>
             </div>
@@ -179,9 +179,9 @@ export default function TestimonialsSection() {
               <button
                 onClick={prevMobile}
                 aria-label="Previous testimonial"
-                className="w-10 h-10 rounded-full bg-[#110e13] border border-white/15 text-white flex items-center justify-center hover:bg-primary-container hover:border-primary-container active:scale-95 transition-all shadow-md cursor-pointer touch-manipulation"
+                className="w-10 h-10 rounded-full bg-[#110e13] border border-white/15 text-white flex items-center justify-center active:scale-95 transition-all shadow-md cursor-pointer touch-manipulation"
               >
-                <span className="material-symbols-outlined text-lg">arrow_back</span>
+                <Icon name="arrow_back" size={18} />
               </button>
 
               <div className="flex items-center gap-1.5 py-1">
@@ -196,7 +196,7 @@ export default function TestimonialsSection() {
                       className={`block rounded-full transition-all duration-200 ${
                         dotIdx === mobileIndex
                           ? 'w-5 h-2 bg-primary-container shadow-[0_0_8px_rgba(255,109,41,0.7)]'
-                          : 'w-2 h-2 bg-white/25 hover:bg-white/50'
+                          : 'w-2 h-2 bg-white/25'
                       }`}
                     />
                   </button>
@@ -206,9 +206,9 @@ export default function TestimonialsSection() {
               <button
                 onClick={nextMobile}
                 aria-label="Next testimonial"
-                className="w-10 h-10 rounded-full bg-[#110e13] border border-white/15 text-white flex items-center justify-center hover:bg-primary-container hover:border-primary-container active:scale-95 transition-all shadow-md cursor-pointer touch-manipulation"
+                className="w-10 h-10 rounded-full bg-[#110e13] border border-white/15 text-white flex items-center justify-center active:scale-95 transition-all shadow-md cursor-pointer touch-manipulation"
               >
-                <span className="material-symbols-outlined text-lg">arrow_forward</span>
+                <Icon name="arrow_forward" size={18} />
               </button>
             </div>
           </div>
@@ -237,28 +237,30 @@ export default function TestimonialsSection() {
                       quote={item.quote || item.review}
                       review={item.review || item.quote}
                       rating={item.rating}
-                      avatar={item.avatar || item.image || `/creators/dp-${(idx % 5) + 1}.jpg`}
+                      avatar={item.avatar || item.image || `/creators/dp-${(idx % 5) + 1}.webp`}
                     />
                   ))}
                 </div>
 
-                <div
-                  className="animate-marquee-left flex items-stretch shrink-0 gap-4 sm:gap-6 pr-4 sm:pr-6"
-                  style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
-                  aria-hidden="true"
-                >
-                  {topRowList.map((item, idx) => (
-                    <TestimonialCard
-                      key={`row1-dup-${item.id}-${idx}`}
-                      name={item.name}
-                      role={item.role}
-                      quote={item.quote || item.review}
-                      review={item.review || item.quote}
-                      rating={item.rating}
-                      avatar={item.avatar || item.image || `/creators/dp-${(idx % 5) + 1}.jpg`}
-                    />
-                  ))}
-                </div>
+                {hasMounted && (
+                  <div
+                    className="animate-marquee-left flex items-stretch shrink-0 gap-4 sm:gap-6 pr-4 sm:pr-6"
+                    style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
+                    aria-hidden="true"
+                  >
+                    {topRowList.map((item, idx) => (
+                      <TestimonialCard
+                        key={`row1-dup-${item.id}-${idx}`}
+                        name={item.name}
+                        role={item.role}
+                        quote={item.quote || item.review}
+                        review={item.review || item.quote}
+                        rating={item.rating}
+                        avatar={item.avatar || item.image || `/creators/dp-${(idx % 5) + 1}.webp`}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="testimonials-marquee-row flex overflow-hidden w-full testimonials-mask-fade">
@@ -274,28 +276,30 @@ export default function TestimonialsSection() {
                       quote={item.quote || item.review}
                       review={item.review || item.quote}
                       rating={item.rating}
-                      avatar={item.avatar || item.image || `/creators/dp-${((idx + 2) % 5) + 1}.jpg`}
+                      avatar={item.avatar || item.image || `/creators/dp-${((idx + 2) % 5) + 1}.webp`}
                     />
                   ))}
                 </div>
 
-                <div
-                  className="animate-marquee-right-slow flex items-stretch shrink-0 gap-4 sm:gap-6 pr-4 sm:pr-6"
-                  style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
-                  aria-hidden="true"
-                >
-                  {bottomRowList.map((item, idx) => (
-                    <TestimonialCard
-                      key={`row2-dup-${item.id}-${idx}`}
-                      name={item.name}
-                      role={item.role}
-                      quote={item.quote || item.review}
-                      review={item.review || item.quote}
-                      rating={item.rating}
-                      avatar={item.avatar || item.image || `/creators/dp-${((idx + 2) % 5) + 1}.jpg`}
-                    />
-                  ))}
-                </div>
+                {hasMounted && (
+                  <div
+                    className="animate-marquee-right-slow flex items-stretch shrink-0 gap-4 sm:gap-6 pr-4 sm:pr-6"
+                    style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
+                    aria-hidden="true"
+                  >
+                    {bottomRowList.map((item, idx) => (
+                      <TestimonialCard
+                        key={`row2-dup-${item.id}-${idx}`}
+                        name={item.name}
+                        role={item.role}
+                        quote={item.quote || item.review}
+                        review={item.review || item.quote}
+                        rating={item.rating}
+                        avatar={item.avatar || item.image || `/creators/dp-${((idx + 2) % 5) + 1}.webp`}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>

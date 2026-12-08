@@ -707,8 +707,8 @@ export default function AdminInquiriesPage() {
             }}
             className={`px-4 py-2.5 rounded-xl border font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all active:scale-95 shadow-md ${
               calendarStatus?.connected
-                ? 'bg-[#4285F4]/15 hover:bg-[#4285F4]/25 border-[#4285F4]/40 text-[#8ab4f8]'
-                : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/15 text-white/80 hover:text-white'
+                ? 'bg-[#4285F4]/15 border-[#4285F4]/40 text-[#8ab4f8]'
+                : 'bg-white/[0.06] border-white/15 text-white/80'
             }`}
             title="Google Calendar Integration Settings"
           >
@@ -727,7 +727,7 @@ export default function AdminInquiriesPage() {
 
           <button
             onClick={exportToCSV}
-            className="px-4 py-2.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all active:scale-95 shadow-md"
+            className="px-4 py-2.5 rounded-xl bg-emerald-600/90 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all active:scale-95 shadow-md"
             title="Download inquiries as a CSV spreadsheet"
           >
             <span className="material-symbols-outlined text-sm">download</span>
@@ -737,7 +737,7 @@ export default function AdminInquiriesPage() {
           <button
             onClick={syncToCloud}
             disabled={syncing}
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all active:scale-95 disabled:opacity-60 shadow-[0_0_15px_rgba(242,140,60,0.3)]"
+            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all active:scale-95 disabled:opacity-60 shadow-[0_0_15px_rgba(242,140,60,0.3)]"
             title="Upload pending server enquiries to Cloud Firestore"
           >
             <span className={`material-symbols-outlined text-sm ${syncing ? 'animate-spin' : ''}`}>cloud_upload</span>
@@ -746,7 +746,7 @@ export default function AdminInquiriesPage() {
 
           <button
             onClick={manualRefresh}
-            className="px-4 py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-white font-medium text-sm flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+            className="px-4 py-2.5 rounded-xl bg-white/[0.08] border border-white/15 text-white font-medium text-sm flex items-center gap-2 cursor-pointer transition-all active:scale-95"
           >
             <span className="material-symbols-outlined text-sm">refresh</span>
             <span>Refresh</span>
@@ -773,7 +773,7 @@ export default function AdminInquiriesPage() {
             href={`https://console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/firestore`}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs tracking-wider uppercase whitespace-nowrap flex items-center gap-1.5 transition-all shrink-0"
+            className="px-4 py-2 rounded-xl bg-amber-500 text-black font-bold text-xs tracking-wider uppercase whitespace-nowrap flex items-center gap-1.5 transition-all shrink-0"
           >
             <span>Open Firebase Console</span>
             <span className="material-symbols-outlined text-sm">open_in_new</span>
@@ -803,7 +803,7 @@ export default function AdminInquiriesPage() {
               className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap text-center ${
                 statusFilter === st.toLowerCase()
                   ? 'bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white shadow-sm'
-                  : 'text-white/60 hover:text-white'
+                  : 'text-white/60'
               }`}
             >
               {st === 'all' ? 'All' : st}
@@ -880,7 +880,7 @@ export default function AdminInquiriesPage() {
                   return (
                     <tr
                       key={inq.id ?? `inq-${idx}`}
-                      className="hover:bg-white/[0.02] transition-colors group cursor-pointer"
+                      className="transition-colors group cursor-pointer"
                       onClick={() => setSelectedInquiry(inq)}
                     >
                       <td className="py-4 px-5">
@@ -912,11 +912,11 @@ export default function AdminInquiriesPage() {
                       <td className="py-4 px-4" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center gap-1.5 text-xs text-white/90">
                           <span className="material-symbols-outlined text-[15px] text-[#F28C3C]">mail</span>
-                          <a href={mailLink} className="hover:underline">{inq.email}</a>
+                          <a href={mailLink} className="">{inq.email}</a>
                         </div>
                         <div className="flex items-center gap-1.5 text-xs text-white/90 mt-1">
                           <span className="material-symbols-outlined text-[15px] text-emerald-400">call</span>
-                          <a href={`tel:${inq.phone}`} className="hover:underline">{inq.phone}</a>
+                          <a href={`tel:${inq.phone}`} className="">{inq.phone}</a>
                         </div>
                       </td>
 
@@ -1000,7 +1000,7 @@ export default function AdminInquiriesPage() {
                             target="_blank"
                             rel="noopener noreferrer"
                             title="Chat on WhatsApp"
-                            className="p-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-400 transition-colors"
+                            className="p-2 rounded-lg bg-emerald-500/15 text-emerald-400 transition-colors"
                           >
                             <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                               <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.81 13.47 3.81 11.91C3.81 7.37 7.5 3.67 12.05 3.67M9.53 7.34C9.36 7.34 9.09 7.4 8.87 7.65C8.64 7.89 8 8.49 8 9.72C8 10.95 8.89 12.14 9.01 12.3C9.14 12.46 10.77 14.96 13.25 16.03C13.84 16.29 14.3 16.44 14.66 16.55C15.25 16.74 15.79 16.71 16.22 16.65C16.7 16.58 17.69 16.05 17.89 15.48C18.1 14.9 18.1 14.41 18.04 14.31C17.97 14.2 17.8 14.14 17.55 14.02C17.3 13.89 16.07 13.29 15.84 13.21C15.62 13.12 15.45 13.08 15.29 13.33C15.12 13.57 14.64 14.14 14.5 14.31C14.35 14.47 14.21 14.49 13.96 14.37C13.71 14.24 12.89 13.98 11.93 13.12C11.18 12.45 10.67 11.63 10.53 11.38C10.38 11.13 10.51 11 10.64 10.87C10.75 10.76 10.89 10.58 11.01 10.43C11.14 10.29 11.18 10.18 11.26 10.02C11.35 9.85 11.3 9.71 11.24 9.58C11.18 9.46 10.7 8.28 10.5 7.79C10.3 7.31 10.1 7.38 9.95 7.37C9.81 7.36 9.67 7.34 9.53 7.34Z" />
@@ -1013,7 +1013,7 @@ export default function AdminInquiriesPage() {
                               target="_blank"
                               rel="noopener noreferrer"
                               title="View in Google Calendar (Synced)"
-                              className="p-2 rounded-lg bg-[#4285F4]/15 hover:bg-[#4285F4]/30 text-[#4285F4] transition-colors relative group cursor-pointer inline-flex items-center justify-center"
+                              className="p-2 rounded-lg bg-[#4285F4]/15 text-[#4285F4] transition-colors relative group cursor-pointer inline-flex items-center justify-center"
                             >
                               <GoogleCalendarIcon className="w-4 h-4" />
                               <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#120f12]" title="Synced to Google Calendar" />
@@ -1032,8 +1032,8 @@ export default function AdminInquiriesPage() {
                               }
                               className={`p-2 rounded-lg transition-colors cursor-pointer relative inline-flex items-center justify-center ${
                                 inq.googleCalendarSyncStatus === 'failed'
-                                  ? 'bg-red-500/15 hover:bg-red-500/30 text-red-400'
-                                  : 'bg-[#4285F4]/15 hover:bg-[#4285F4]/30 text-[#4285F4]'
+                                  ? 'bg-red-500/15 text-red-400'
+                                  : 'bg-[#4285F4]/15 text-[#4285F4]'
                               } disabled:opacity-50 disabled:cursor-not-allowed`}
                             >
                               {syncingInquiryId === inq.id ? (
@@ -1054,7 +1054,7 @@ export default function AdminInquiriesPage() {
                             className={`p-2 rounded-lg transition-all cursor-pointer relative inline-flex items-center justify-center ${
                               copiedInquiryId === inq.id
                                 ? 'bg-emerald-500/25 border border-emerald-500/50 text-emerald-300'
-                                : 'bg-white/10 hover:bg-white/20 text-white/80 hover:text-white border border-white/5'
+                                : 'bg-white/10 text-white/80 border border-white/5'
                             }`}
                           >
                             <span className="material-symbols-outlined text-sm">
@@ -1065,7 +1065,7 @@ export default function AdminInquiriesPage() {
                           <a
                             href={mailLink}
                             title="Email Customer"
-                            className="p-2 rounded-lg bg-blue-500/15 hover:bg-blue-500/30 text-blue-400 transition-colors"
+                            className="p-2 rounded-lg bg-blue-500/15 text-blue-400 transition-colors"
                           >
                             <span className="material-symbols-outlined text-sm">mail</span>
                           </a>
@@ -1073,7 +1073,7 @@ export default function AdminInquiriesPage() {
                           <button
                             onClick={() => setInquiryToDelete(inq)}
                             title="Delete Enquiry"
-                            className="p-2 rounded-lg bg-red-500/15 hover:bg-red-500/30 text-red-400 transition-colors cursor-pointer"
+                            className="p-2 rounded-lg bg-red-500/15 text-red-400 transition-colors cursor-pointer"
                           >
                             <span className="material-symbols-outlined text-sm">delete</span>
                           </button>
@@ -1099,7 +1099,7 @@ export default function AdminInquiriesPage() {
               <button
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-all cursor-pointer flex items-center gap-1"
+                className="px-3 py-1.5 rounded-lg bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-all cursor-pointer flex items-center gap-1"
               >
                 <span className="material-symbols-outlined text-xs">chevron_left</span>
                 <span>Previous</span>
@@ -1112,7 +1112,7 @@ export default function AdminInquiriesPage() {
               <button
                 disabled={currentPage >= totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-all cursor-pointer flex items-center gap-1"
+                className="px-3 py-1.5 rounded-lg bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-all cursor-pointer flex items-center gap-1"
               >
                 <span>Next</span>
                 <span className="material-symbols-outlined text-xs">chevron_right</span>
@@ -1135,7 +1135,7 @@ export default function AdminInquiriesPage() {
           >
             <button
               onClick={() => setSelectedInquiry(null)}
-              className="absolute top-5 right-5 p-2 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="absolute top-5 right-5 p-2 rounded-full text-white/60 transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined">close</span>
             </button>
@@ -1162,7 +1162,7 @@ export default function AdminInquiriesPage() {
                   </span>
                   <a
                     href={`tel:${selectedInquiry.phone}`}
-                    className="text-white font-semibold hover:text-[#F28C3C]"
+                    className="text-white font-semibold"
                   >
                     {selectedInquiry.phone}
                   </a>
@@ -1174,7 +1174,7 @@ export default function AdminInquiriesPage() {
                   </span>
                   <a
                     href={`mailto:${selectedInquiry.email}`}
-                    className="text-white font-semibold hover:text-[#F28C3C] break-all"
+                    className="text-white font-semibold break-all"
                   >
                     {selectedInquiry.email}
                   </a>
@@ -1263,7 +1263,7 @@ export default function AdminInquiriesPage() {
                       href={selectedInquiry.googleCalendarEventUrl || 'https://calendar.google.com'}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-[#4285F4] hover:bg-[#3367d6] text-white text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-[#4285F4] text-white text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1"
                     >
                       <span>View Event</span>
                       <span className="material-symbols-outlined text-xs">open_in_new</span>
@@ -1273,7 +1273,7 @@ export default function AdminInquiriesPage() {
                       type="button"
                       onClick={() => handleAddToCalendar(selectedInquiry)}
                       disabled={syncingInquiryId === selectedInquiry.id}
-                      className="px-3 py-1.5 rounded-lg bg-[#4285F4] hover:bg-[#3367d6] text-white text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                      className="px-3 py-1.5 rounded-lg bg-[#4285F4] text-white text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
                     >
                       {syncingInquiryId === selectedInquiry.id ? (
                         <>
@@ -1323,7 +1323,7 @@ export default function AdminInquiriesPage() {
                         className={`py-2 px-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer text-center ${
                           isSelected
                             ? 'bg-[#F28C3C] text-white shadow-md'
-                            : 'bg-white/10 text-white/70 hover:bg-white/20'
+                            : 'bg-white/10 text-white/70'
                         }`}
                       >
                         {st}
@@ -1341,7 +1341,7 @@ export default function AdminInquiriesPage() {
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 min-w-[140px] py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs tracking-wide flex items-center justify-center gap-2 shadow-lg"
+                className="flex-1 min-w-[140px] py-3 px-4 rounded-xl bg-[#25D366] text-white font-bold text-xs tracking-wide flex items-center justify-center gap-2 shadow-lg"
               >
                 <span>Chat on WhatsApp</span>
               </a>
@@ -1350,7 +1350,7 @@ export default function AdminInquiriesPage() {
                 href={`mailto:${selectedInquiry.email}?subject=${encodeURIComponent(
                   `reelXpress - ${selectedInquiry.selectedService || selectedInquiry.serviceType}`
                 )}`}
-                className="flex-1 min-w-[120px] py-3 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs tracking-wide flex items-center justify-center gap-2"
+                className="flex-1 min-w-[120px] py-3 px-4 rounded-xl bg-white/15 text-white font-bold text-xs tracking-wide flex items-center justify-center gap-2"
               >
                 <span>Send Email</span>
               </a>
@@ -1358,7 +1358,7 @@ export default function AdminInquiriesPage() {
               <button
                 type="button"
                 onClick={() => handleCopyEnquiry(selectedInquiry)}
-                className="flex-1 min-w-[130px] py-3 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold text-xs tracking-wide flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                className="flex-1 min-w-[130px] py-3 px-4 rounded-xl bg-white/10 border border-white/15 text-white font-bold text-xs tracking-wide flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
               >
                 <span className="material-symbols-outlined text-sm">
                   {copiedInquiryId === selectedInquiry.id ? 'check' : 'content_copy'}
@@ -1371,7 +1371,7 @@ export default function AdminInquiriesPage() {
                   href={selectedInquiry.googleCalendarEventUrl || 'https://calendar.google.com'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 min-w-[150px] py-3 px-4 rounded-xl bg-[#4285F4]/20 hover:bg-[#4285F4]/30 border border-[#4285F4]/40 text-[#8ab4f8] font-bold text-xs tracking-wide flex items-center justify-center gap-2"
+                  className="flex-1 min-w-[150px] py-3 px-4 rounded-xl bg-[#4285F4]/20 border border-[#4285F4]/40 text-[#8ab4f8] font-bold text-xs tracking-wide flex items-center justify-center gap-2"
                 >
                   <GoogleCalendarIcon className="w-4 h-4 text-[#4285F4]" />
                   <span>View in Calendar</span>
@@ -1381,7 +1381,7 @@ export default function AdminInquiriesPage() {
                   type="button"
                   onClick={() => handleAddToCalendar(selectedInquiry)}
                   disabled={syncingInquiryId === selectedInquiry.id}
-                  className="flex-1 min-w-[150px] py-3 px-4 rounded-xl bg-[#4285F4] hover:bg-[#3367d6] text-white font-bold text-xs tracking-wide flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50"
+                  className="flex-1 min-w-[150px] py-3 px-4 rounded-xl bg-[#4285F4] text-white font-bold text-xs tracking-wide flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50"
                 >
                   {syncingInquiryId === selectedInquiry.id ? (
                     <>
@@ -1426,7 +1426,7 @@ export default function AdminInquiriesPage() {
                 type="button"
                 disabled={actionLoading}
                 onClick={() => setInquiryToDelete(null)}
-                className="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs cursor-pointer"
+                className="flex-1 py-3 rounded-xl bg-white/10 text-white font-semibold text-xs cursor-pointer"
               >
                 Cancel
               </button>
@@ -1434,7 +1434,7 @@ export default function AdminInquiriesPage() {
                 type="button"
                 disabled={actionLoading}
                 onClick={handleDeleteConfirm}
-                className="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs cursor-pointer shadow-lg"
+                className="flex-1 py-3 rounded-xl bg-red-600 text-white font-bold text-xs cursor-pointer shadow-lg"
               >
                 {actionLoading ? 'Deleting...' : 'Confirm Delete'}
               </button>
@@ -1487,7 +1487,7 @@ export default function AdminInquiriesPage() {
               <button
                 type="button"
                 onClick={() => setValidationModal({ isOpen: false, title: '', message: '' })}
-                className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider cursor-pointer transition-all active:scale-95 shadow-md"
+                className="px-5 py-2.5 rounded-xl bg-amber-500 text-black font-bold text-xs uppercase tracking-wider cursor-pointer transition-all active:scale-95 shadow-md"
               >
                 Understood
               </button>

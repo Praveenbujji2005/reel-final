@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { WHATSAPP_CONFIG, openWhatsApp, getWhatsAppUrl } from '@/config/whatsapp';
 
@@ -129,9 +130,12 @@ export default function WhatsAppWidget() {
             <div className="flex items-center gap-3">
               <div className="relative shrink-0">
                 <div className="w-10 h-10 rounded-full bg-[#151215] border-2 border-white/30 flex items-center justify-center p-1.5 shadow-inner">
-                  <img
-                    src="/brand/icon-gold.png"
+                  <Image
+                    src="/brand/icon-gold-sm.webp"
                     alt="ReelXpress Brand Icon"
+                    width={28}
+                    height={28}
+                    loading="lazy"
                     className="w-full h-full object-contain drop-shadow-[0_0_4px_rgba(255,109,41,0.5)]"
                   />
                 </div>
@@ -162,7 +166,7 @@ export default function WhatsAppWidget() {
               type="button"
               onClick={handleClose}
               aria-label="Close WhatsApp chat"
-              className="w-8 h-8 rounded-full text-white/80 hover:text-white hover:bg-white/15 flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="w-8 h-8 rounded-full text-white/80 flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <svg
                 className="w-5 h-5 fill-none stroke-current stroke-2"
@@ -228,7 +232,7 @@ export default function WhatsAppWidget() {
               <button
                 type="submit"
                 aria-label="Send message to WhatsApp"
-                className="w-10 h-10 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#25D366]"
+                className="w-10 h-10 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-md active:scale-95 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#25D366]"
               >
                 <svg
                   className="w-4 h-4 fill-current translate-x-0.5"
@@ -252,16 +256,16 @@ export default function WhatsAppWidget() {
         aria-label={!isMobile && isOpen ? 'Close WhatsApp chat' : 'Chat with ReelXpress on WhatsApp'}
         aria-expanded={!isMobile && isOpen}
         aria-haspopup={!isMobile ? 'dialog' : undefined}
-        className="fixed bottom-[88px] sm:bottom-6 right-4 sm:right-6 z-[99995] w-14 h-14 min-w-[56px] min-h-[56px] rounded-full bg-gradient-to-tr from-[#20ba5a] to-[#25D366] text-white flex items-center justify-center shadow-[0_8px_24px_rgba(37,211,102,0.45)] hover:shadow-[0_12px_32px_rgba(37,211,102,0.65)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#25D366] group"
+        className="fixed bottom-[88px] sm:bottom-6 right-4 sm:right-6 z-[99995] w-14 h-14 min-w-[56px] min-h-[56px] rounded-full bg-gradient-to-tr from-[#20ba5a] to-[#25D366] text-white flex items-center justify-center shadow-[0_8px_24px_rgba(37,211,102,0.45)] active:scale-95 transition-all duration-200 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#25D366] group"
       >
         <span
-          className="absolute inset-0 rounded-full bg-[#25D366] opacity-30 group-hover:opacity-50 blur-md pointer-events-none transition-opacity -z-10"
+          className="absolute inset-0 rounded-full bg-[#25D366] opacity-30 blur-md pointer-events-none transition-opacity -z-10"
           aria-hidden="true"
         />
 
         {!isMobile && isOpen ? (
           <svg
-            className="w-6 h-6 fill-none stroke-current stroke-2 transition-transform duration-200 rotate-0 group-hover:rotate-90"
+            className="w-6 h-6 fill-none stroke-current stroke-2 transition-transform duration-200 rotate-0"
             viewBox="0 0 24 24"
             aria-hidden="true"
           >
@@ -269,7 +273,7 @@ export default function WhatsAppWidget() {
           </svg>
         ) : (
           <svg
-            className="w-7 h-7 fill-current drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)] transition-transform duration-200 group-hover:scale-110"
+            className="w-7 h-7 fill-current drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)] transition-transform duration-200"
             viewBox="0 0 24 24"
             aria-hidden="true"
           >

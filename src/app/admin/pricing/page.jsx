@@ -152,7 +152,7 @@ export default function AdminPricingPage() {
 
         <button
           onClick={handleCreateNew}
-          className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-lg hover:opacity-95 active:scale-95 transition-all flex items-center gap-2 cursor-pointer self-start sm:self-auto"
+          className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-lg active:scale-95 transition-all flex items-center gap-2 cursor-pointer self-start sm:self-auto"
         >
           <span className="material-symbols-outlined text-sm">add</span>
           <span>Add Pricing Plan</span>
@@ -173,7 +173,7 @@ export default function AdminPricingPage() {
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === tab.id
                 ? 'bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white shadow-md'
-                : 'text-text-muted hover:text-white'
+                : 'text-text-muted'
             }`}
           >
             {tab.label}
@@ -281,14 +281,14 @@ export default function AdminPricingPage() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setEditingPlan(plan)}
-                    className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                    className="p-2 rounded-xl bg-white/10 text-white cursor-pointer"
                     title="Edit Plan"
                   >
                     <span className="material-symbols-outlined text-sm">edit</span>
                   </button>
                   <button
                     onClick={() => setPlanToDelete(plan)}
-                    className="p-2 rounded-xl bg-red-500/15 hover:bg-red-500/30 text-red-400 cursor-pointer"
+                    className="p-2 rounded-xl bg-red-500/15 text-red-400 cursor-pointer"
                     title="Delete Plan"
                   >
                     <span className="material-symbols-outlined text-sm">delete</span>
@@ -313,7 +313,7 @@ export default function AdminPricingPage() {
           >
             <button
               onClick={() => setEditingPlan(null)}
-              className="absolute top-5 right-5 p-2 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="absolute top-5 right-5 p-2 rounded-full text-white/60 transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined">close</span>
             </button>
@@ -411,7 +411,7 @@ export default function AdminPricingPage() {
                       <button
                         type="button"
                         onClick={() => handleRemoveFeature(i)}
-                        className="text-red-400 hover:text-red-300 p-1 cursor-pointer"
+                        className="text-red-400 p-1 cursor-pointer"
                       >
                         <span className="material-symbols-outlined text-sm">close</span>
                       </button>
@@ -436,7 +436,7 @@ export default function AdminPricingPage() {
                   <button
                     type="button"
                     onClick={handleAddFeature}
-                    className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold text-white cursor-pointer"
                   >
                     + Add
                   </button>
@@ -475,14 +475,14 @@ export default function AdminPricingPage() {
                 <button
                   type="button"
                   onClick={() => setEditingPlan(null)}
-                  className="flex-1 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm cursor-pointer"
+                  className="flex-1 py-3.5 rounded-xl bg-white/10 text-white font-semibold text-sm cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-lg hover:opacity-95 active:scale-95 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-lg active:scale-95 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isSaving && (
                     <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
@@ -521,7 +521,7 @@ export default function AdminPricingPage() {
               <button
                 type="button"
                 onClick={handleDelete}
-                className="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-lg cursor-pointer"
+                className="flex-1 py-3 rounded-xl bg-red-600 text-white text-xs font-bold shadow-lg cursor-pointer"
               >
                 Delete Plan
               </button>

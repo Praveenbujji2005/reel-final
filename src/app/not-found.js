@@ -1,10 +1,11 @@
 import Link from 'next/link';
+import Icon from '@/components/ui/Icon';
 
 export default function NotFound() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center bg-background text-text-primary">
       <div className="w-20 h-20 rounded-3xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary-container mb-6 shadow-[0_0_40px_rgba(255,109,41,0.5)]">
-        <span className="material-symbols-outlined text-4xl">videocam_off</span>
+        <Icon name="videocam_off" size={36} />
       </div>
       <h1 className="text-display-xl-mobile md:text-display-xl font-display-xl font-extrabold text-white mb-3">
         404
@@ -17,10 +18,10 @@ export default function NotFound() {
       </p>
       <Link
         href="/"
-        className="btn-shine-sweep btn-ripple inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-primary-container text-white font-bold text-label-md font-label-md shadow-[0_0_25px_rgba(255,109,41,0.6)] hover:scale-105 active:scale-95 transition-all"
+        className="btn-shine-sweep btn-ripple inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-primary-container text-white font-bold text-label-md font-label-md shadow-[0_0_25px_rgba(255,109,41,0.6)] active:scale-95 transition-all"
       >
         <span>Return to Stage</span>
-        <span className="material-symbols-outlined text-sm">arrow_forward</span>
+        <Icon name="arrow_forward" size={14} />
       </Link>
     </div>
   );

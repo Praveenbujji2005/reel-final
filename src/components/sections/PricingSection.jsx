@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { getPricingPlans, getCachedPricingPlans, subscribeToPricingPlans } from '@/lib/cmsServices';
+import { fetchPublicCms, getCachedPublicCms } from '@/lib/publicCmsClient';
 import AnimatedPrice from '@/components/ui/AnimatedPrice';
 
 const TABS = [
@@ -267,8 +267,8 @@ function PricingCard({ pkg, onBooking, previousPrice = null }) {
       className={`relative rounded-[24px] bg-[#130f14]/95 backdrop-blur-md p-5 sm:p-6 flex flex-col justify-between transition-all duration-300 min-h-0 h-full ${
         pkg.isPopular
           ? 'border-2 border-[#FF6B1A] shadow-[0_14px_50px_rgba(255,94,20,0.34),0_0_1px_rgba(255,148,77,0.5)]'
-          : 'border border-transparent hover:border-[#FF7A33]/55 shadow-[0_12px_38px_rgba(0,0,0,0.65)]'
-      } hover:-translate-y-1`}
+          : 'border border-transparent shadow-[0_12px_38px_rgba(0,0,0,0.65)]'
+      }`}
     >
       {pkg.badge && (
         <div className="absolute -top-3.5 right-6 sm:right-7 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#FF6214] to-[#DC3B00] border border-[#FFA370]/60 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-[0_4px_18px_rgba(255,89,10,0.7)] z-20">
@@ -330,13 +330,13 @@ function PricingCard({ pkg, onBooking, previousPrice = null }) {
         onClick={(e) => onBooking(e, pkg.shootType)}
         className={`group w-full mt-7 py-3.5 px-6 rounded-full font-extrabold text-xs sm:text-sm tracking-wide flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none transition-all active:scale-95 ${
           pkg.isPopular
-            ? 'btn-shine-sweep bg-gradient-to-r from-[#FF4F00] via-[#FF661A] to-[#FF8533] text-white border border-[#FFA875]/45 shadow-[0_6px_26px_rgba(255,89,10,0.55)] hover:shadow-[0_10px_34px_rgba(255,89,10,0.75)] hover:-translate-y-0.5'
-            : 'bg-[#100d12] border-[1.5px] border-[#FF7326]/85 text-white shadow-[0_0_20px_rgba(255,94,30,0.22)] hover:border-[#FF9452] hover:bg-[#FF6214]/15 hover:shadow-[0_0_28px_rgba(255,98,20,0.38)] hover:-translate-y-0.5'
+            ? 'btn-shine-sweep bg-gradient-to-r from-[#FF4F00] via-[#FF661A] to-[#FF8533] text-white border border-[#FFA875]/45 shadow-[0_6px_26px_rgba(255,89,10,0.55)] '
+            : 'bg-[#100d12] border-[1.5px] border-[#FF7326]/85 text-white shadow-[0_0_20px_rgba(255,94,30,0.22)] '
         }`}
       >
         <span>{pkg.ctaText}</span>
         <svg
-          className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          className="w-4 h-4 shrink-0 transition-transform duration-200"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -366,6 +366,14 @@ function ScrollRevealPricingCard({ pkg, onBooking, index = 0, previousPrice = nu
       return;
     }
 
+    if (cardRef.current) {
+      const rect = cardRef.current.getBoundingClientRect();
+      if (rect.top < (window.innerHeight || 800) + 120 && rect.bottom > -120) {
+        setIsVisible(true);
+        return;
+      }
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -373,7 +381,7 @@ function ScrollRevealPricingCard({ pkg, onBooking, index = 0, previousPrice = nu
           observer.disconnect();
         }
       },
-      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0, rootMargin: '120px 0px 120px 0px' }
     );
 
     if (cardRef.current) observer.observe(cardRef.current);
@@ -468,8 +476,9 @@ function PricingGridOrSlider({
             gap-4 md:gap-6 lg:gap-5 pb-6 md:pb-0 pt-2 md:pt-0
             mx-auto w-full md:max-w-6xl
             ${total === 1 ? 'justify-center px-4 sm:px-6 md:px-0' : ''}
-            no-scrollbar scroll-smooth touch-pan-x
+            no-scrollbar scroll-smooth overscroll-y-auto [touch-action:pan-x_pan-y] md:[touch-action:auto]
           `}
+          style={{ touchAction: 'pan-x pan-y' }}
         >
           {total > 1 && (
             <div
@@ -509,7 +518,7 @@ function PricingGridOrSlider({
             disabled={activeSlide === 0}
             aria-label="Previous package"
             className={`w-9 h-9 rounded-full bg-[#161218] border text-white flex items-center justify-center transition-all active:scale-95 shadow-md ${
-              activeSlide === 0 ? 'border-transparent opacity-35 cursor-not-allowed' : 'border-[#FF7A33]/40 hover:border-[#FF8C42] cursor-pointer'
+              activeSlide === 0 ? 'border-transparent opacity-35 cursor-not-allowed' : 'border-[#FF7A33]/40 cursor-pointer'
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -529,7 +538,7 @@ function PricingGridOrSlider({
                   className={`block rounded-full transition-all duration-200 ${
                     dotIdx === activeSlide
                       ? 'w-6 h-2 bg-gradient-to-r from-[#FF7A33] to-[#FF5100] shadow-[0_0_10px_rgba(255,98,20,0.85)]'
-                      : 'w-2 h-2 bg-white/25 hover:bg-white/45'
+                      : 'w-2 h-2 bg-white/25'
                   }`}
                 />
               </button>
@@ -541,7 +550,7 @@ function PricingGridOrSlider({
             disabled={activeSlide === total - 1}
             aria-label="Next package"
             className={`w-9 h-9 rounded-full bg-[#161218] border text-white flex items-center justify-center transition-all active:scale-95 shadow-md ${
-              activeSlide === total - 1 ? 'border-transparent opacity-35 cursor-not-allowed' : 'border-[#FF7A33]/40 hover:border-[#FF8C42] cursor-pointer'
+              activeSlide === total - 1 ? 'border-transparent opacity-35 cursor-not-allowed' : 'border-[#FF7A33]/40 cursor-pointer'
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -613,26 +622,23 @@ export default function PricingSection() {
       setIsLoading(false);
     };
 
-    const cached = getCachedPricingPlans();
+    const cached = getCachedPublicCms('pricing');
     if (cached && cached.length > 0) {
       applyPlans(cached);
     }
 
-    getPricingPlans()
+    fetchPublicCms('pricing')
       .then(applyPlans)
       .finally(() => setIsLoading(false));
 
-    const unsubscribeSnapshot = subscribeToPricingPlans(applyPlans);
-
     const handleCmsUpdate = (e) => {
       if (!e.detail?.type || e.detail.type === 'pricing') {
-        getPricingPlans({ forceRefresh: true }).then(applyPlans);
+        fetchPublicCms('pricing', { forceRefresh: true }).then(applyPlans);
       }
     };
     window.addEventListener('cms-cache-invalidated', handleCmsUpdate);
 
     return () => {
-      if (typeof unsubscribeSnapshot === 'function') unsubscribeSnapshot();
       window.removeEventListener('cms-cache-invalidated', handleCmsUpdate);
     };
   }, []);
@@ -727,7 +733,7 @@ export default function PricingSection() {
                 className={`px-1.5 min-[390px]:px-2 sm:px-6 md:px-7 py-2 sm:py-2.5 md:py-3 rounded-full text-[10px] min-[390px]:text-[10.5px] sm:text-sm md:text-[15px] font-semibold transition-all duration-200 text-center whitespace-nowrap cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A33] ${
                   isActive
                     ? 'bg-gradient-to-r from-[#FF590A] via-[#EE4700] to-[#D13A00] text-white border border-[#FF9E66]/45 shadow-[0_0_26px_rgba(255,89,10,0.68)]'
-                    : 'text-[#aba3aa] hover:text-[#FFB085] bg-transparent border border-transparent'
+                    : 'text-[#aba3aa] bg-transparent border border-transparent'
                 }`}
               >
                 {tab.label}

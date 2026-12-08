@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import confetti from 'canvas-confetti';
+import Icon from '@/components/ui/Icon';
 import { OCCASIONS_LIST, SHOOT_TYPE_CATEGORIES } from '@/lib/data';
 import ReelXpressWordmark from '@/components/ui/ReelXpressWordmark';
 import { trackEnquiryConversion } from '@/lib/metaPixel';
@@ -88,6 +88,7 @@ export default function QuickContactModal({ isOpen, onClose }) {
       setIsSuccess(true);
       trackEnquiryConversion({ source: 'quick_contact_modal', service: payload.selectedService });
       try {
+        const { default: confetti } = await import('canvas-confetti');
         confetti({
           particleCount: 70,
           spread: 60,
@@ -141,9 +142,9 @@ export default function QuickContactModal({ isOpen, onClose }) {
           type="button"
           onClick={handleResetAndClose}
           aria-label="Close form"
-          className="absolute top-3 right-3 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white/80 hover:text-white flex items-center justify-center transition-all cursor-pointer z-10 touch-manipulation active:scale-90"
+          className="absolute top-3 right-3 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/10 border border-white/15 text-white/80 flex items-center justify-center transition-all cursor-pointer z-10 touch-manipulation active:scale-90"
         >
-          <span className="material-symbols-outlined text-lg">close</span>
+          <Icon name="close" size={18} />
         </button>
 
         {!isSuccess ? (
@@ -164,7 +165,7 @@ export default function QuickContactModal({ isOpen, onClose }) {
 
             {errorMessage && (
               <div className="mb-3 p-3 rounded-xl bg-red-950/70 border border-red-500/50 text-red-200 text-xs flex items-start gap-2 animate-fadeIn">
-                <span className="material-symbols-outlined text-sm text-red-400 shrink-0 mt-0.5">error</span>
+                <Icon name="error" size={15} className="text-red-400 shrink-0 mt-0.5" />
                 <span className="leading-tight">{errorMessage}</span>
               </div>
             )}
@@ -305,7 +306,7 @@ export default function QuickContactModal({ isOpen, onClose }) {
                 ) : (
                   <>
                     <span>Confirm Shoot Slot</span>
-                    <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                    <Icon name="arrow_forward" size={15} />
                   </>
                 )}
               </button>
@@ -314,7 +315,7 @@ export default function QuickContactModal({ isOpen, onClose }) {
         ) : (
           <div className="text-center py-6 px-2 animate-scaleUp">
             <div className="w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-400 text-emerald-400 flex items-center justify-center mx-auto mb-4">
-              <span className="material-symbols-outlined text-3xl">check</span>
+              <Icon name="check" size={30} />
             </div>
             <h4 className="text-2xl font-black text-white tracking-tight mb-2">
               Slot Inquiry Confirmed!
@@ -326,7 +327,7 @@ export default function QuickContactModal({ isOpen, onClose }) {
             <button
               type="button"
               onClick={handleResetAndClose}
-              className="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition-all cursor-pointer touch-manipulation"
+              className="w-full py-3 rounded-xl bg-white/10 text-white font-bold text-sm transition-all cursor-pointer touch-manipulation"
             >
               Done &amp; Close
             </button>

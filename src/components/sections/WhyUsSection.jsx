@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { WHY_REELXPRESS_DATA } from '@/lib/data';
+import Icon from '@/components/ui/Icon';
 import ReelXpressWordmark from '@/components/ui/ReelXpressWordmark';
 
 export default function WhyUsSection() {
@@ -36,19 +37,19 @@ export default function WhyUsSection() {
         {WHY_REELXPRESS_DATA.map((item) => (
           <div
             key={item.title}
-            className={`reveal-on-scroll spotlight-card p-6 sm:p-7 rounded-2xl sm:rounded-3xl bg-[#141015]/90 border border-white/10 hover:border-[#ff6d29]/50 transition-all duration-300 group hover:-translate-y-1.5 hover:shadow-[0_20px_45px_rgba(0,0,0,0.7),0_0_25px_rgba(255,109,41,0.12)] flex flex-col justify-between ${item.delayClass}`}
+            className={`reveal-on-scroll spotlight-card p-6 sm:p-7 rounded-2xl sm:rounded-3xl bg-[#141015]/90 border border-white/10 transition-all duration-300 group flex flex-col justify-between ${item.delayClass}`}
           >
             <div>
               <div className="flex items-center justify-between mb-5">
-                <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-[#ff6d29] group-hover:scale-110 group-hover:bg-[#ff6d29]/15 group-hover:border-[#ff6d29]/40 group-hover:shadow-[0_0_20px_rgba(255,109,41,0.4)] transition-all duration-300">
-                  <span className="material-symbols-outlined text-2xl">{item.icon}</span>
+                <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-[#ff6d29] transition-all duration-300">
+                  <Icon name={item.icon} size={24} />
                 </div>
                 <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[#ff6d29] text-[10px] sm:text-[11px] font-bold tracking-wider uppercase">
                   {item.badge}
                 </span>
               </div>
 
-              <h3 className="text-lg sm:text-xl font-bold text-white mb-2.5 group-hover:text-[#ff6d29] transition-colors">
+              <h3 className="text-lg sm:text-xl font-bold text-white mb-2.5 transition-colors">
                 {item.title}
               </h3>
               <p className="text-sm text-text-muted leading-relaxed font-normal">

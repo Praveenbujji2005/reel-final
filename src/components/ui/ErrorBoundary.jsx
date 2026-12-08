@@ -44,7 +44,7 @@ export default class ErrorBoundary extends React.Component {
           </p>
           <button
             onClick={this.handleReload}
-            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#ff5722] to-[#ff6d29] text-white font-bold text-sm shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer"
+            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#ff5722] to-[#ff6d29] text-white font-bold text-sm shadow-md active:scale-95 transition-all cursor-pointer"
           >
             Reload Page
           </button>

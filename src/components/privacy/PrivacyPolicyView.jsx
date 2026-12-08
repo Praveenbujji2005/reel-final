@@ -7,6 +7,7 @@ import Footer from '@/components/layout/Footer';
 import FaqSection from '@/components/sections/FaqSection';
 import BrandWatermark from '@/components/sections/BrandWatermark';
 import ToastNotification from '@/components/ui/ToastNotification';
+import Icon from '@/components/ui/Icon';
 
 export default function PrivacyPolicyView() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -67,13 +68,13 @@ export default function PrivacyPolicyView() {
           </div>
         </header>
 
-        <section className="px-4 sm:px-6 md:px-margin max-w-5xl mx-auto pb-20">
+        <section className="px-4 sm:px-6 md:px-margin max-w-5xl mx-auto pb-8 sm:pb-10">
           <div className="rounded-3xl bg-surface-glass border border-border-specular backdrop-blur-2xl p-6 sm:p-10 md:p-14 shadow-[0_20px_70px_rgba(0,0,0,0.65)] space-y-12">
             
             <article className="space-y-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary shrink-0 shadow-[0_0_15px_rgba(255,109,41,0.3)]">
-                  <span className="material-symbols-outlined text-xl">info</span>
+                  <Icon name="info" size={20} />
                 </div>
                 <h2 className="text-headline-sm font-headline-sm font-bold text-text-primary">
                   A. Introduction and Scope
@@ -90,7 +91,7 @@ export default function PrivacyPolicyView() {
             <article className="space-y-4 pt-8 border-t border-border-specular/40">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary shrink-0 shadow-[0_0_15px_rgba(255,109,41,0.3)]">
-                  <span className="material-symbols-outlined text-xl">gavel</span>
+                  <Icon name="gavel" size={20} />
                 </div>
                 <h2 className="text-headline-sm font-headline-sm font-bold text-text-primary">
                   B. Applicable Data Protection Laws
@@ -102,15 +103,15 @@ export default function PrivacyPolicyView() {
                 </p>
                 <ul className="space-y-2 text-body-md text-text-primary">
                   <li className="flex items-start gap-2.5">
-                    <span className="material-symbols-outlined text-primary-container text-base shrink-0 mt-0.5">check_circle</span>
+                    <Icon name="check_circle" size={16} className="text-primary-container shrink-0 mt-0.5" />
                     <span>The Information Technology Act, 2000</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="material-symbols-outlined text-primary-container text-base shrink-0 mt-0.5">check_circle</span>
+                    <Icon name="check_circle" size={16} className="text-primary-container shrink-0 mt-0.5" />
                     <span>The Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="material-symbols-outlined text-primary-container text-base shrink-0 mt-0.5">check_circle</span>
+                    <Icon name="check_circle" size={16} className="text-primary-container shrink-0 mt-0.5" />
                     <span>Other applicable laws, rules, regulations, and guidelines in force in India</span>
                   </li>
                 </ul>
@@ -123,7 +124,7 @@ export default function PrivacyPolicyView() {
             <article className="space-y-6 pt-8 border-t border-border-specular/40">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary shrink-0 shadow-[0_0_15px_rgba(255,109,41,0.3)]">
-                  <span className="material-symbols-outlined text-xl">database</span>
+                  <Icon name="database" size={20} />
                 </div>
                 <h2 className="text-headline-sm font-headline-sm font-bold text-text-primary">
                   C. Categories of Information Collected
@@ -133,7 +134,7 @@ export default function PrivacyPolicyView() {
               <div className="pl-0 sm:pl-13 grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-5 rounded-2xl bg-surface-deep/80 border border-border-specular space-y-2">
                   <div className="flex items-center gap-2 text-primary font-bold text-title-md">
-                    <span className="material-symbols-outlined text-lg">badge</span>
+                    <Icon name="badge" size={18} />
                     <span>1. Identification &amp; Account Data</span>
                   </div>
                   <p className="text-body-sm text-text-muted leading-relaxed">
@@ -143,7 +144,7 @@ export default function PrivacyPolicyView() {
 
                 <div className="p-5 rounded-2xl bg-surface-deep/80 border border-border-specular space-y-2">
                   <div className="flex items-center gap-2 text-primary font-bold text-title-md">
-                    <span className="material-symbols-outlined text-lg">payments</span>
+                    <Icon name="payments" size={18} />
                     <span>2. Transaction-Related Information</span>
                   </div>
                   <p className="text-body-sm text-text-muted leading-relaxed">
@@ -153,7 +154,7 @@ export default function PrivacyPolicyView() {
 
                 <div className="p-5 rounded-2xl bg-surface-deep/80 border border-border-specular space-y-2">
                   <div className="flex items-center gap-2 text-primary font-bold text-title-md">
-                    <span className="material-symbols-outlined text-lg">touch_app</span>
+                    <Icon name="touch_app" size={18} />
                     <span>3. Platform Interaction &amp; Activity</span>
                   </div>
                   <p className="text-body-sm text-text-muted leading-relaxed">
@@ -163,7 +164,7 @@ export default function PrivacyPolicyView() {
 
                 <div className="p-5 rounded-2xl bg-surface-deep/80 border border-border-specular space-y-2">
                   <div className="flex items-center gap-2 text-primary font-bold text-title-md">
-                    <span className="material-symbols-outlined text-lg">devices</span>
+                    <Icon name="devices" size={18} />
                     <span>4. Technical, Device &amp; Location</span>
                   </div>
                   <p className="text-body-sm text-text-muted leading-relaxed">
@@ -176,7 +177,7 @@ export default function PrivacyPolicyView() {
             <article className="space-y-4 pt-8 border-t border-border-specular/40">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary shrink-0 shadow-[0_0_15px_rgba(255,109,41,0.3)]">
-                  <span className="material-symbols-outlined text-xl">settings</span>
+                  <Icon name="settings" size={20} />
                 </div>
                 <h2 className="text-headline-sm font-headline-sm font-bold text-text-primary">
                   D. Purposes for Processing Information
@@ -188,35 +189,35 @@ export default function PrivacyPolicyView() {
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-body-sm text-text-primary">
                   <div className="flex items-center gap-2 p-2.5 rounded-xl bg-surface-container/60 border border-border-specular/60">
-                    <span className="material-symbols-outlined text-primary text-base">task_alt</span>
+                    <Icon name="task_alt" size={16} className="text-primary" />
                     <span>Delivering and managing requested services</span>
                   </div>
                   <div className="flex items-center gap-2 p-2.5 rounded-xl bg-surface-container/60 border border-border-specular/60">
-                    <span className="material-symbols-outlined text-primary text-base">manage_accounts</span>
+                    <Icon name="manage_accounts" size={16} className="text-primary" />
                     <span>Creating and maintaining user accounts</span>
                   </div>
                   <div className="flex items-center gap-2 p-2.5 rounded-xl bg-surface-container/60 border border-border-specular/60">
-                    <span className="material-symbols-outlined text-primary text-base">event_available</span>
+                    <Icon name="event_available" size={16} className="text-primary" />
                     <span>Facilitating bookings, communications, &amp; fulfilment</span>
                   </div>
                   <div className="flex items-center gap-2 p-2.5 rounded-xl bg-surface-container/60 border border-border-specular/60">
-                    <span className="material-symbols-outlined text-primary text-base">support_agent</span>
+                    <Icon name="support_agent" size={16} className="text-primary" />
                     <span>Customer support and responding to queries</span>
                   </div>
                   <div className="flex items-center gap-2 p-2.5 rounded-xl bg-surface-container/60 border border-border-specular/60">
-                    <span className="material-symbols-outlined text-primary text-base">forward_to_inbox</span>
+                    <Icon name="forward_to_inbox" size={16} className="text-primary" />
                     <span>Service communications &amp; permitted updates</span>
                   </div>
                   <div className="flex items-center gap-2 p-2.5 rounded-xl bg-surface-container/60 border border-border-specular/60">
-                    <span className="material-symbols-outlined text-primary text-base">verified_user</span>
+                    <Icon name="verified_user" size={16} className="text-primary" />
                     <span>Platform security and fraud prevention</span>
                   </div>
                   <div className="flex items-center gap-2 p-2.5 rounded-xl bg-surface-container/60 border border-border-specular/60">
-                    <span className="material-symbols-outlined text-primary text-base">analytics</span>
+                    <Icon name="analytics" size={16} className="text-primary" />
                     <span>Analysing operations and improving platform</span>
                   </div>
                   <div className="flex items-center gap-2 p-2.5 rounded-xl bg-surface-container/60 border border-border-specular/60">
-                    <span className="material-symbols-outlined text-primary text-base">share</span>
+                    <Icon name="share" size={16} className="text-primary" />
                     <span>Managing social media &amp; digital presence</span>
                   </div>
                 </div>
@@ -226,7 +227,7 @@ export default function PrivacyPolicyView() {
             <article className="space-y-4 pt-8 border-t border-border-specular/40">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary shrink-0 shadow-[0_0_15px_rgba(255,109,41,0.3)]">
-                  <span className="material-symbols-outlined text-xl">source</span>
+                  <Icon name="source" size={20} />
                 </div>
                 <h2 className="text-headline-sm font-headline-sm font-bold text-text-primary">
                   E. Methods and Sources of Collection
@@ -247,7 +248,7 @@ export default function PrivacyPolicyView() {
             <article className="space-y-4 pt-8 border-t border-border-specular/40">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary shrink-0 shadow-[0_0_15px_rgba(255,109,41,0.3)]">
-                  <span className="material-symbols-outlined text-xl">cloud_sync</span>
+                  <Icon name="cloud_sync" size={20} />
                 </div>
                 <h2 className="text-headline-sm font-headline-sm font-bold text-text-primary">
                   F. Storage, Processing, and Cross-Border Transfers
@@ -266,7 +267,7 @@ export default function PrivacyPolicyView() {
             <article className="space-y-4 pt-8 border-t border-border-specular/40">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary shrink-0 shadow-[0_0_15px_rgba(255,109,41,0.3)]">
-                  <span className="material-symbols-outlined text-xl">share</span>
+                  <Icon name="share" size={20} />
                 </div>
                 <h2 className="text-headline-sm font-headline-sm font-bold text-text-primary">
                   G. Disclosure and Sharing of Information
@@ -288,7 +289,7 @@ export default function PrivacyPolicyView() {
             <article className="space-y-4 pt-8 border-t border-border-specular/40">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary shrink-0 shadow-[0_0_15px_rgba(255,109,41,0.3)]">
-                  <span className="material-symbols-outlined text-xl">cookie</span>
+                  <Icon name="cookie" size={20} />
                 </div>
                 <h2 className="text-headline-sm font-headline-sm font-bold text-text-primary">
                   H. Use of Cookies and Tracking Tools
@@ -302,7 +303,7 @@ export default function PrivacyPolicyView() {
             <article className="space-y-4 pt-8 border-t border-border-specular/40">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary shrink-0 shadow-[0_0_15px_rgba(255,109,41,0.3)]">
-                  <span className="material-symbols-outlined text-xl">person_check</span>
+                  <Icon name="person_check" size={20} />
                 </div>
                 <h2 className="text-headline-sm font-headline-sm font-bold text-text-primary">
                   I. User Rights and Choices
@@ -324,7 +325,7 @@ export default function PrivacyPolicyView() {
             <article className="space-y-4 pt-8 border-t border-border-specular/40">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary shrink-0 shadow-[0_0_15px_rgba(255,109,41,0.3)]">
-                  <span className="material-symbols-outlined text-xl">security</span>
+                  <Icon name="security" size={20} />
                 </div>
                 <h2 className="text-headline-sm font-headline-sm font-bold text-text-primary">
                   J. Data Security and System Limitations
@@ -343,7 +344,7 @@ export default function PrivacyPolicyView() {
             <article className="space-y-4 pt-8 border-t border-border-specular/40">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary shrink-0 shadow-[0_0_15px_rgba(255,109,41,0.3)]">
-                  <span className="material-symbols-outlined text-xl">currency_exchange</span>
+                  <Icon name="currency_exchange" size={20} />
                 </div>
                 <h2 className="text-headline-sm font-headline-sm font-bold text-text-primary">
                   K. Refund Information
@@ -357,7 +358,7 @@ export default function PrivacyPolicyView() {
             <article className="space-y-4 pt-8 border-t border-border-specular/40">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary shrink-0 shadow-[0_0_15px_rgba(255,109,41,0.3)]">
-                  <span className="material-symbols-outlined text-xl">update</span>
+                  <Icon name="update" size={20} />
                 </div>
                 <h2 className="text-headline-sm font-headline-sm font-bold text-text-primary">
                   L. Policy Updates
@@ -371,7 +372,7 @@ export default function PrivacyPolicyView() {
             <article className="space-y-4 pt-8 border-t border-border-specular/40">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary shrink-0 shadow-[0_0_15px_rgba(255,109,41,0.3)]">
-                  <span className="material-symbols-outlined text-xl">contact_mail</span>
+                  <Icon name="contact_mail" size={20} />
                 </div>
                 <h2 className="text-headline-sm font-headline-sm font-bold text-text-primary">
                   M. Contact Details
@@ -400,7 +401,7 @@ export default function PrivacyPolicyView() {
                       </div>
                       <a
                         href="mailto:support@reelxpress.com"
-                        className="text-body-sm text-text-primary hover:text-primary transition-colors block font-semibold break-all"
+                        className="text-body-sm text-text-primary transition-colors block font-semibold break-all"
                       >
                         support@reelxpress.com
                       </a>
@@ -408,9 +409,9 @@ export default function PrivacyPolicyView() {
                     <button
                       type="button"
                       onClick={() => copyToClipboard('support@reelxpress.com', 'Email address')}
-                      className="inline-flex items-center gap-1 text-[11px] text-text-muted hover:text-primary transition-colors cursor-pointer pt-2"
+                      className="inline-flex items-center gap-1 text-[11px] text-text-muted transition-colors cursor-pointer pt-2"
                     >
-                      <span className="material-symbols-outlined text-xs">content_copy</span>
+                      <Icon name="content_copy" size={12} />
                       <span>Copy Email</span>
                     </button>
                   </div>
@@ -422,7 +423,7 @@ export default function PrivacyPolicyView() {
                       </div>
                       <a
                         href="tel:+919988338180"
-                        className="text-body-sm text-text-primary hover:text-primary transition-colors block font-semibold"
+                        className="text-body-sm text-text-primary transition-colors block font-semibold"
                       >
                         +91 9988338180
                       </a>
@@ -430,9 +431,9 @@ export default function PrivacyPolicyView() {
                     <button
                       type="button"
                       onClick={() => copyToClipboard('+91 9988338180', 'Phone number')}
-                      className="inline-flex items-center gap-1 text-[11px] text-text-muted hover:text-primary transition-colors cursor-pointer pt-2"
+                      className="inline-flex items-center gap-1 text-[11px] text-text-muted transition-colors cursor-pointer pt-2"
                     >
-                      <span className="material-symbols-outlined text-xs">content_copy</span>
+                      <Icon name="content_copy" size={12} />
                       <span>Copy Phone</span>
                     </button>
                   </div>
@@ -443,7 +444,7 @@ export default function PrivacyPolicyView() {
             <article className="space-y-4 pt-8 border-t border-border-specular/40">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-primary-container/20 border border-border-amber flex items-center justify-center text-primary shrink-0 shadow-[0_0_15px_rgba(255,109,41,0.3)]">
-                  <span className="material-symbols-outlined text-xl">account_balance</span>
+                  <Icon name="account_balance" size={20} />
                 </div>
                 <h2 className="text-headline-sm font-headline-sm font-bold text-text-primary">
                   N. Governing Law
@@ -457,7 +458,7 @@ export default function PrivacyPolicyView() {
           </div>
         </section>
 
-        <FaqSection />
+        <FaqSection tightBottom />
       </main>
 
       <Footer />

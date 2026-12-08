@@ -328,7 +328,7 @@ export default function AdminHeroPage() {
           className={`px-4 py-2.5 rounded-xl font-bold text-sm tracking-wide shadow-lg flex items-center gap-2 transition-all self-start sm:self-auto ${
             slides.length >= MAX_HERO_REELS
               ? 'bg-white/10 text-white/40 cursor-not-allowed border border-white/10'
-              : 'bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white hover:opacity-95 active:scale-95 cursor-pointer'
+              : 'bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white active:scale-95 cursor-pointer'
           }`}
           title={slides.length >= MAX_HERO_REELS ? `Maximum ${MAX_HERO_REELS} reels reached` : 'Add New Reel Slide'}
         >
@@ -372,7 +372,7 @@ export default function AdminHeroPage() {
               key={`admin-slide-${slide.id ?? idx}-${idx}`}
               className={`rounded-3xl bg-[#151215] border overflow-hidden shadow-xl flex flex-col transition-all ${
                 slide.enabled
-                  ? 'border-white/10 hover:border-[#F28C3C]/50'
+                  ? 'border-white/10'
                   : 'border-white/5 opacity-60'
               }`}
             >
@@ -380,7 +380,7 @@ export default function AdminHeroPage() {
                 <img
                   src={slide.poster}
                   alt={slide.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="w-full h-full object-cover transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/60 pointer-events-none" />
 
@@ -401,7 +401,7 @@ export default function AdminHeroPage() {
                 </div>
 
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="w-12 h-12 rounded-full bg-black/60 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shadow-xl group-hover:scale-110 transition-transform">
+                  <div className="w-12 h-12 rounded-full bg-black/60 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shadow-xl transition-transform">
                     <svg className="w-6 h-6 fill-[#F28C3C] translate-x-0.5" viewBox="0 0 24 24">
                       <path d="M8 5v14l11-7z" />
                     </svg>
@@ -423,7 +423,7 @@ export default function AdminHeroPage() {
                   <button
                     disabled={idx === 0}
                     onClick={() => handleMove(idx, -1)}
-                    className="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 text-white disabled:opacity-30 flex items-center justify-center cursor-pointer"
+                    className="w-7 h-7 rounded-lg bg-white/5 text-white disabled:opacity-30 flex items-center justify-center cursor-pointer"
                     title="Move Left/Up"
                   >
                     <span className="material-symbols-outlined text-sm">arrow_upward</span>
@@ -431,7 +431,7 @@ export default function AdminHeroPage() {
                   <button
                     disabled={idx === slides.length - 1}
                     onClick={() => handleMove(idx, 1)}
-                    className="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 text-white disabled:opacity-30 flex items-center justify-center cursor-pointer"
+                    className="w-7 h-7 rounded-lg bg-white/5 text-white disabled:opacity-30 flex items-center justify-center cursor-pointer"
                     title="Move Right/Down"
                   >
                     <span className="material-symbols-outlined text-sm">arrow_downward</span>
@@ -453,7 +453,7 @@ export default function AdminHeroPage() {
 
                   <button
                     onClick={() => handleStartEdit(slide)}
-                    className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                    className="p-1.5 rounded-lg bg-white/10 text-white cursor-pointer"
                     title="Edit Slide"
                   >
                     <span className="material-symbols-outlined text-sm">edit</span>
@@ -461,7 +461,7 @@ export default function AdminHeroPage() {
 
                   <button
                     onClick={() => setSlideToDelete(slide)}
-                    className="p-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/30 text-red-400 cursor-pointer"
+                    className="p-1.5 rounded-lg bg-red-500/15 text-red-400 cursor-pointer"
                     title="Delete Slide"
                   >
                     <span className="material-symbols-outlined text-sm">delete</span>
@@ -486,7 +486,7 @@ export default function AdminHeroPage() {
           >
             <button
               onClick={() => setEditingSlide(null)}
-              className="absolute top-5 right-5 p-2 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="absolute top-5 right-5 p-2 rounded-full text-white/60 transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined">close</span>
             </button>
@@ -601,7 +601,7 @@ export default function AdminHeroPage() {
                         <label className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-white font-semibold text-xs cursor-pointer transition-all ${
                           isVideoUploading
                             ? 'bg-white/5 opacity-50 cursor-not-allowed'
-                            : 'bg-white/10 hover:bg-white/20 active:scale-95'
+                            : 'bg-white/10 active:scale-95'
                         }`}>
                           <span className="material-symbols-outlined text-sm">
                             {editingSlide.videoUrl || editingSlide.videoSrc ? 'published_with_changes' : 'video_file'}
@@ -624,7 +624,7 @@ export default function AdminHeroPage() {
                           <button
                             type="button"
                             onClick={handleRemoveVideo}
-                            className="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 font-semibold text-xs transition-colors cursor-pointer"
+                            className="px-3 py-2 rounded-xl bg-red-500/10 text-red-400 font-semibold text-xs transition-colors cursor-pointer"
                           >
                             Remove Video
                           </button>
@@ -671,7 +671,7 @@ export default function AdminHeroPage() {
                           <button
                             type="button"
                             onClick={() => setVideoUploadStatus(null)}
-                            className="text-white/60 hover:text-white text-xs underline shrink-0 cursor-pointer"
+                            className="text-white/60 text-xs underline shrink-0 cursor-pointer"
                           >
                             Dismiss
                           </button>
@@ -715,7 +715,7 @@ export default function AdminHeroPage() {
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs cursor-pointer transition-colors">
+                      <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 text-white font-semibold text-xs cursor-pointer transition-colors">
                         <span className="material-symbols-outlined text-sm">cloud_upload</span>
                         <span>{isUploading ? 'Uploading Image...' : 'Upload & Replace Image'}</span>
                         <input
@@ -763,14 +763,14 @@ export default function AdminHeroPage() {
                 <button
                   type="button"
                   onClick={() => setEditingSlide(null)}
-                  className="flex-1 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm cursor-pointer"
+                  className="flex-1 py-3.5 rounded-xl bg-white/10 text-white font-semibold text-sm cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving || isUploading || isVideoUploading}
-                  className="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-lg hover:opacity-95 active:scale-95 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-sm tracking-wide shadow-lg active:scale-95 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isSaving && (
                     <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin shrink-0" />
@@ -809,7 +809,7 @@ export default function AdminHeroPage() {
               <button
                 type="button"
                 onClick={handleDelete}
-                className="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-lg cursor-pointer"
+                className="flex-1 py-3 rounded-xl bg-red-600 text-white text-xs font-bold shadow-lg cursor-pointer"
               >
                 Delete Slide
               </button>

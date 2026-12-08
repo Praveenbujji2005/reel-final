@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { formatTime } from '@/lib/utils';
+import Icon from '@/components/ui/Icon';
 
 export default function ReelModal({ isOpen, reel, onClose, onShowToast: _onShowToast }) {
   const videoRef = useRef(null);
@@ -145,19 +146,17 @@ export default function ReelModal({ isOpen, reel, onClose, onShowToast: _onShowT
           <button
             onClick={onClose}
             aria-label="Back to carousel"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white font-bold text-xs backdrop-blur-md border border-white/20 transition-all cursor-pointer shadow-md group"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 active:scale-95 text-white font-bold text-xs backdrop-blur-md border border-white/20 transition-all cursor-pointer shadow-md group"
           >
-            <span className="material-symbols-outlined text-base group-hover:-translate-x-0.5 transition-transform">
-              arrow_back
-            </span>
+            <Icon name="arrow_back" size={16} className="transition-transform" />
             <span>Back</span>
           </button>
           <button
             onClick={onClose}
             aria-label="Close Modal (Escape)"
-            className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white flex items-center justify-center hover:bg-primary-container hover:text-white hover:border-primary-container transition-all active:scale-90 cursor-pointer touch-manipulation"
+            className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white flex items-center justify-center transition-all active:scale-90 cursor-pointer touch-manipulation"
           >
-            <span className="material-symbols-outlined text-xl">close</span>
+            <Icon name="close" size={20} />
           </button>
         </div>
 
@@ -194,7 +193,7 @@ export default function ReelModal({ isOpen, reel, onClose, onShowToast: _onShowT
               aria-label="Play Reel"
               className="absolute inset-0 m-auto w-16 h-16 rounded-full hero-glass-btn flex items-center justify-center z-20 cursor-pointer transition-all shadow-2xl active:scale-90 touch-manipulation"
             >
-              <span className="material-symbols-outlined text-3xl reel-glass-play-icon">play_arrow</span>
+              <Icon name="play_arrow" size={28} filled className="reel-glass-play-icon" />
             </button>
           )}
 
@@ -209,7 +208,7 @@ export default function ReelModal({ isOpen, reel, onClose, onShowToast: _onShowT
 
           {hasError && (
             <div className="absolute inset-0 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-30">
-              <span className="material-symbols-outlined text-4xl text-red-500 mb-2">error_outline</span>
+              <Icon name="error_outline" size={36} className="text-red-500 mb-2" />
               <h4 className="text-white font-bold text-base mb-1">Playback Error</h4>
               <p className="text-xs text-text-muted mb-4 max-w-xs">Could not play this video. Tap Retry to reload the source.</p>
               <button
@@ -234,13 +233,13 @@ export default function ReelModal({ isOpen, reel, onClose, onShowToast: _onShowT
             onClick={handleSeek}
             className="relative w-full py-1.5 cursor-pointer group"
           >
-            <div className="relative w-full h-1.5 rounded-full bg-white/20 overflow-visible transition-all group-hover:h-2">
+            <div className="relative w-full h-1.5 rounded-full bg-white/20 overflow-visible">
               <div
                 className="absolute left-0 top-0 h-full bg-primary-container rounded-full"
                 style={{ width: `${progressPercent}%` }}
               />
               <div
-                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_8px_rgba(0,0,0,0.8)] scale-0 group-hover:scale-100 transition-transform"
+                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_8px_rgba(0,0,0,0.8)]"
                 style={{ left: `${progressPercent}%` }}
               />
             </div>
@@ -251,22 +250,18 @@ export default function ReelModal({ isOpen, reel, onClose, onShowToast: _onShowT
               <button
                 onClick={togglePlay}
                 aria-label={isPlaying ? 'Pause' : 'Play'}
-                className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center active:scale-90 transition-all cursor-pointer touch-manipulation"
+                className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full bg-white/10 text-white flex items-center justify-center active:scale-90 transition-all cursor-pointer touch-manipulation"
               >
-                <span className="material-symbols-outlined text-xl">
-                  {isPlaying ? 'pause' : 'play_arrow'}
-                </span>
+                <Icon name={isPlaying ? 'pause' : 'play_arrow'} size={20} />
               </button>
 
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={toggleMute}
                   aria-label={isMuted ? 'Unmute' : 'Mute'}
-                  className="w-9 h-9 min-w-[36px] min-h-[36px] text-white/80 hover:text-white flex items-center justify-center transition-colors cursor-pointer touch-manipulation active:scale-90"
+                  className="w-9 h-9 min-w-[36px] min-h-[36px] text-white/80 flex items-center justify-center transition-colors cursor-pointer touch-manipulation active:scale-90"
                 >
-                  <span className="material-symbols-outlined text-lg">
-                    {isMuted || volume === 0 ? 'volume_off' : 'volume_up'}
-                  </span>
+                  <Icon name={isMuted || volume === 0 ? 'volume_off' : 'volume_up'} size={18} />
                 </button>
                 <input
                   type="range"
@@ -291,7 +286,7 @@ export default function ReelModal({ isOpen, reel, onClose, onShowToast: _onShowT
                   onClick={() => setIsSpeedMenuOpen(!isSpeedMenuOpen)}
                   type="button"
                   aria-label="Playback Speed"
-                  className="px-2.5 py-1.5 min-h-[36px] rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold font-mono transition-colors cursor-pointer touch-manipulation active:scale-90 flex items-center justify-center"
+                  className="px-2.5 py-1.5 min-h-[36px] rounded-lg bg-white/10 text-white text-[11px] font-bold font-mono transition-colors cursor-pointer touch-manipulation active:scale-90 flex items-center justify-center"
                 >
                   {playbackSpeed}x
                 </button>
@@ -302,7 +297,7 @@ export default function ReelModal({ isOpen, reel, onClose, onShowToast: _onShowT
                         key={s}
                         type="button"
                         onClick={() => changeSpeed(s)}
-                        className={`speed-opt w-full px-3 py-1.5 text-left text-xs text-white hover:bg-white/10 transition-colors ${
+                        className={`speed-opt w-full px-3 py-1.5 text-left text-xs text-white transition-colors ${
                           playbackSpeed === s ? 'active' : ''
                         }`}
                       >

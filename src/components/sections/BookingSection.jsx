@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Icon from '@/components/ui/Icon';
 import { trackEnquiryConversion } from '@/lib/metaPixel';
 
 const PACKAGE_OPTIONS = [
@@ -235,27 +236,27 @@ export default function BookingSection({ onBookingSuccess }) {
             <div className="space-y-4 pt-6 border-t border-border-specular">
               <a
                 href="tel:+919988338180"
-                className="flex items-center gap-3 text-body-md font-body-md text-on-surface hover:text-primary transition-colors group"
+                className="flex items-center gap-3 text-body-md font-body-md text-on-surface transition-colors group"
               >
-                <div className="w-10 h-10 rounded-xl bg-surface-container border border-border-specular flex items-center justify-center text-primary group-hover:border-primary-container transition-colors">
-                  <span className="material-symbols-outlined">call</span>
+                <div className="w-10 h-10 rounded-xl bg-surface-container border border-border-specular flex items-center justify-center text-primary transition-colors">
+                  <Icon name="call" size={20} />
                 </div>
                 <span>Direct Line: +91 9988338180</span>
               </a>
 
               <a
                 href="mailto:connect@reelxpress.com"
-                className="flex items-center gap-3 text-body-md font-body-md text-on-surface hover:text-primary transition-colors group"
+                className="flex items-center gap-3 text-body-md font-body-md text-on-surface transition-colors group"
               >
-                <div className="w-10 h-10 rounded-xl bg-surface-container border border-border-specular flex items-center justify-center text-primary group-hover:border-primary-container transition-colors">
-                  <span className="material-symbols-outlined">mail</span>
+                <div className="w-10 h-10 rounded-xl bg-surface-container border border-border-specular flex items-center justify-center text-primary transition-colors">
+                  <Icon name="mail" size={20} />
                 </div>
                 <span>Email: connect@reelxpress.com</span>
               </a>
 
               <div className="flex items-center gap-3 text-body-md font-body-md text-on-surface">
                 <div className="w-10 h-10 rounded-xl bg-surface-container border border-border-specular flex items-center justify-center text-primary">
-                  <span className="material-symbols-outlined">pin_drop</span>
+                  <Icon name="pin_drop" size={20} />
                 </div>
                 <span>Bengaluru, Karnataka</span>
               </div>
@@ -276,7 +277,7 @@ export default function BookingSection({ onBookingSuccess }) {
             {submitSuccess ? (
               <div className="py-8 text-center space-y-5 animate-fadeIn">
                 <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#FF5E1E] to-[#FF8800] text-white flex items-center justify-center mx-auto shadow-[0_0_30px_rgba(255,94,30,0.6)]">
-                  <span className="material-symbols-outlined text-3xl">check_circle</span>
+                  <Icon name="check_circle" size={30} />
                 </div>
                 <div>
                   <h4 className="text-xl font-bold text-white">Message Sent Successfully!</h4>
@@ -303,7 +304,7 @@ export default function BookingSection({ onBookingSuccess }) {
               <>
                 {submitError && (
                   <div className="mb-5 p-4 rounded-xl bg-red-950/70 border border-red-500/50 text-red-200 text-xs sm:text-sm flex items-start gap-2.5 animate-fadeIn shadow-lg">
-                    <span className="material-symbols-outlined text-red-400 text-lg shrink-0 mt-0.5">error</span>
+                    <Icon name="error" size={18} className="text-red-400 shrink-0 mt-0.5" />
                     <div className="flex-1">
                       <div className="font-bold text-red-300">Submission Notice</div>
                       <div className="text-xs text-red-200/90 mt-0.5 leading-relaxed">{submitError}</div>
@@ -560,9 +561,7 @@ export default function BookingSection({ onBookingSuccess }) {
                         ) : (
                           <>
                             <span>SUBMIT MESSAGE</span>
-                            <span className="material-symbols-outlined text-xl transition-transform duration-200 group-hover:translate-x-1">
-                              send
-                            </span>
+                            <Icon name="send" size={20} className="transition-transform duration-200" />
                           </>
                         )}
                       </button>
@@ -570,8 +569,8 @@ export default function BookingSection({ onBookingSuccess }) {
 
                     <p className="text-center text-[11px] text-text-muted/70 pt-1">
                       By submitting, you agree to our{' '}
-                      <Link href="/privacy" className="underline hover:text-white">Privacy Policy</Link> and{' '}
-                      <Link href="/terms" className="underline hover:text-white">Terms of Service</Link>.
+                      <Link href="/privacy" className="underline">Privacy Policy</Link> and{' '}
+                      <Link href="/terms" className="underline">Terms of Service</Link>.
                     </p>
                   </form>
                 )}

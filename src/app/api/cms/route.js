@@ -14,6 +14,7 @@ import {
 import { INITIAL_TESTIMONIALS, INITIAL_PRICING_PLANS } from '@/lib/cmsServices';
 import { REEL_PORTFOLIO, FAQ_DATA } from '@/lib/data';
 import { isRequestAdmin } from '@/lib/auth';
+import { normalizeHeroSlides } from '@/lib/mediaCdn';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -63,6 +64,13 @@ export async function GET(request) {
       );
     }
 
+    const isFresh = searchParams.get('fresh') === '1';
+    const isPublicHero = type === 'hero' || type === 'slides';
+    const cacheHeaders =
+      type === 'activity' || isFresh
+        ? { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
+        : { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' };
+
     const colName = getCollectionName(type);
 
     if (isFirebaseConfigured && db) {
@@ -77,17 +85,15 @@ export async function GET(request) {
 
         const snap = await getDocs(q);
         if (!snap.empty) {
-          const items = snap.docs
+          const rawItems = snap.docs
             .map((d) => ({ id: d.id, ...d.data() }))
             .filter((item) => !item._deleted);
 
+          const items = !isFresh && isPublicHero ? normalizeHeroSlides(rawItems) : rawItems;
+
           return NextResponse.json(
             { success: true, type, count: items.length, data: items, source: 'firestore' },
-            {
-              headers: {
-                'Cache-Control': 'no-cache, no-store, must-revalidate',
-              },
-            }
+            { headers: cacheHeaders }
           );
         }
       } catch (dbErr) {
@@ -95,14 +101,11 @@ export async function GET(request) {
       }
     }
 
-    const fallbackData = getDefaultItems(type);
+    const fallbackRaw = getDefaultItems(type);
+    const fallbackData = !isFresh && isPublicHero ? normalizeHeroSlides(fallbackRaw) : fallbackRaw;
     return NextResponse.json(
       { success: true, type, count: fallbackData.length, data: fallbackData, source: 'defaults' },
-      {
-        headers: {
-          'Cache-Control': 'no-cache, no-store, must-revalidate',
-        },
-      }
+      { headers: cacheHeaders }
     );
   } catch (err) {
     console.error('[API /api/cms GET] Unexpected error:', err);
