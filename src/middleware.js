@@ -149,6 +149,8 @@ export async function middleware(request) {
 
   const isUpload = pathname === '/api/upload';
 
+  const isAdminPush = pathname.startsWith('/api/admin/push');
+
   const isGoogleCalendarAdmin =
     pathname.startsWith('/api/google-calendar') &&
     pathname !== '/api/google-calendar/callback';
@@ -159,6 +161,7 @@ export async function middleware(request) {
     isCmsMutation ||
     isCmsSeed ||
     isUpload ||
+    isAdminPush ||
     isGoogleCalendarAdmin
   ) {
     const auth = await checkAdminAuth(request);

@@ -92,6 +92,7 @@ export default function RootLayout({ children }) {
       <head>
         <link rel="icon" href="/brand/icon-gold.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/brand/icon-gold-sm.webp" />
+        <link rel="manifest" href="/manifest.webmanifest" />
         {mediaCdnOrigin ? (
           <link rel="preconnect" href={mediaCdnOrigin} crossOrigin="anonymous" />
         ) : null}

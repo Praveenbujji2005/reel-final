@@ -19,6 +19,7 @@ import {
 import { isRequestAdmin } from '@/lib/auth';
 import { sanitizeString, validateEmail, validatePhone } from '@/lib/sanitize';
 import { sendLeadToGoogleSheet } from '@/lib/googleSheetsLeads';
+import { sendNewEnquiryPushNotification } from '@/lib/webPushServer';
 
 const rateLimitMap = new Map();
 
@@ -148,8 +149,14 @@ export async function POST(request) {
     });
 
     const responseEnquiry = savedEnquiry || serverRecord;
+    const enquiryPayload = { ...sanitizedPayload, ...responseEnquiry };
 
-    after(() => sendLeadToGoogleSheet({ ...sanitizedPayload, ...responseEnquiry }));
+    after(async () => {
+      await Promise.allSettled([
+        sendLeadToGoogleSheet(enquiryPayload),
+        sendNewEnquiryPushNotification(enquiryPayload),
+      ]);
+    });
 
     return NextResponse.json(
       {

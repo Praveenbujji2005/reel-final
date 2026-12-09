@@ -4,7 +4,10 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AdminAuthProvider, useAdminAuth } from '@/context/AdminAuthContext';
-import { getInquiries } from '@/lib/inquiries';
+import Icon from '@/components/ui/Icon';
+import AdminNotificationManager, {
+  AdminNotificationStatusControl,
+} from '@/components/admin/AdminNotificationManager';
 
 function AdminLayoutInner({ children }) {
   const pathname = usePathname();
@@ -13,16 +16,13 @@ function AdminLayoutInner({ children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [newInquiriesCount, setNewInquiriesCount] = useState(0);
   const [newCreatorsCount, setNewCreatorsCount] = useState(0);
+  const [notifyControls, setNotifyControls] = useState(null);
 
   const isAuthPage =
     pathname === '/admin/login' || pathname === '/admin/forgot-password';
 
   useEffect(() => {
     if (isAuthenticated) {
-      getInquiries({ status: 'new' })
-        .then((items) => setNewInquiriesCount(items.length))
-        .catch(() => {});
-
       fetch('/api/creators?status=new')
         .then((res) => res.json())
         .then((data) => {
@@ -148,6 +148,21 @@ function AdminLayoutInner({ children }) {
           </div>
         </nav>
 
+        <div className="px-4 pb-3 space-y-2.5">
+          {notifyControls && (
+            <AdminNotificationStatusControl
+              permission={notifyControls.permission}
+              enabled={notifyControls.enabled}
+              soundEnabled={notifyControls.soundEnabled}
+              pushStatus={notifyControls.pushStatus}
+              onEnable={notifyControls.handleEnableNotifications}
+              onToggleEnabled={notifyControls.handleToggleEnabled}
+              onToggleSound={notifyControls.handleToggleSound}
+              onTest={notifyControls.handleSendTest}
+            />
+          )}
+        </div>
+
         <div className="p-4 border-t border-white/10 bg-[#0e0b0e]">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -184,6 +199,44 @@ function AdminLayoutInner({ children }) {
         </div>
 
         <div className="flex items-center gap-2">
+          {notifyControls && notifyControls.permission !== 'unsupported' && (
+            <button
+              type="button"
+              onClick={
+                notifyControls.permission === 'granted'
+                  ? notifyControls.handleToggleEnabled
+                  : notifyControls.handleEnableNotifications
+              }
+              aria-label="Toggle Browser Notifications"
+              title={
+                notifyControls.permission === 'granted'
+                  ? notifyControls.enabled
+                    ? 'Browser Alerts ON'
+                    : 'Alerts Paused'
+                  : notifyControls.permission === 'denied'
+                  ? 'Alerts Blocked in Browser'
+                  : 'Enable Browser Alerts'
+              }
+              className={`p-2 rounded-lg border cursor-pointer transition-colors ${
+                notifyControls.permission === 'granted' && notifyControls.enabled
+                  ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400'
+                  : notifyControls.permission === 'denied'
+                  ? 'bg-red-500/10 border-red-500/30 text-red-400'
+                  : 'bg-[#F28C3C]/15 border-[#F28C3C]/40 text-[#F28C3C]'
+              }`}
+            >
+              <Icon
+                name={
+                  notifyControls.permission === 'granted' && notifyControls.enabled
+                    ? 'notifications_active'
+                    : notifyControls.permission === 'denied' || !notifyControls.enabled
+                    ? 'notifications_off'
+                    : 'notifications'
+                }
+                size={18}
+              />
+            </button>
+          )}
           {newInquiriesCount > 0 && (
             <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#F28C3C] text-white">
               {newInquiriesCount} new
@@ -243,7 +296,21 @@ function AdminLayoutInner({ children }) {
             </Link>
           </nav>
 
-          <div className="pt-6 border-t border-white/10 flex items-center justify-between">
+          <div className="pt-4 space-y-3 border-t border-white/10">
+            {notifyControls && (
+              <AdminNotificationStatusControl
+                permission={notifyControls.permission}
+                enabled={notifyControls.enabled}
+                soundEnabled={notifyControls.soundEnabled}
+                pushStatus={notifyControls.pushStatus}
+                onEnable={notifyControls.handleEnableNotifications}
+                onToggleEnabled={notifyControls.handleToggleEnabled}
+                onToggleSound={notifyControls.handleToggleSound}
+                onTest={notifyControls.handleSendTest}
+                compact
+              />
+            )}
+            <div className="flex items-center justify-between">
             <span className="text-xs text-text-muted">{user?.email}</span>
             <button
               onClick={() => logout()}
@@ -252,12 +319,20 @@ function AdminLayoutInner({ children }) {
               <span className="material-symbols-outlined text-sm">logout</span>
               <span>Sign Out</span>
             </button>
+            </div>
           </div>
         </div>
       )}
 
       <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-10 overflow-y-auto">
-        <div className="max-w-7xl mx-auto">{children}</div>
+        <div className="max-w-7xl mx-auto">
+          <AdminNotificationManager
+            isAuthenticated={isAuthenticated && !isAuthPage}
+            onNewInquiriesCountChange={setNewInquiriesCount}
+            onStateChange={setNotifyControls}
+          />
+          {children}
+        </div>
       </main>
     </div>
   );

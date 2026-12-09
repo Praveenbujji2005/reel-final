@@ -559,8 +559,33 @@ export default function AdminInquiriesPage() {
       },
     });
 
+    const handleEnquiriesUpdated = (e) => {
+      if (!isMounted || !Array.isArray(e.detail) || e.detail.length === 0) return;
+      setInquiries((prev) => {
+        const byId = new Map();
+        for (const item of e.detail) {
+          if (item?.id) byId.set(item.id, item);
+        }
+        for (const existing of prev) {
+          if (existing?.id && !byId.has(existing.id)) {
+            byId.set(existing.id, existing);
+          }
+        }
+        const merged = Array.from(byId.values());
+        merged.sort(
+          (a, b) =>
+            new Date(b.createdAt || b.timestampDate || 0).getTime() -
+            new Date(a.createdAt || a.timestampDate || 0).getTime()
+        );
+        return merged;
+      });
+    };
+
+    window.addEventListener('reelxpress:enquiries-updated', handleEnquiriesUpdated);
+
     return () => {
       isMounted = false;
+      window.removeEventListener('reelxpress:enquiries-updated', handleEnquiriesUpdated);
       if (typeof unsubscribe === 'function') unsubscribe();
     };
   }, []);

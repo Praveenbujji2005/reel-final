@@ -1,0 +1,22 @@
+{
+  "name": "reelXpress Admin & Booking",
+  "short_name": "reelXpress",
+  "description": "India's 1st Quick Content Service - Admin & Reel Booking Alerts",
+  "start_url": "/admin/inquiries",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c0a0c",
+  "theme_color": "#FF5E1E",
+  "icons": [
+    {
+      "src": "/brand/icon-orange.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand/icon-gold.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
