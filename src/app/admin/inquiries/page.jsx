@@ -5,6 +5,13 @@ import {
   subscribeToEnquiries,
 } from '@/lib/enquiries';
 import { useAdminAuth } from '@/context/AdminAuthContext';
+import Icon from '@/components/ui/Icon';
+import {
+  copyTextToClipboard,
+  extractLocationForCopy,
+  formatEnquiryForCopy,
+  formatTime12hForCopy,
+} from '@/lib/copyEnquiry';
 import GoogleCalendarSettingsModal, {
   GoogleCalendarIcon,
 } from '@/components/admin/GoogleCalendarSettingsModal';
@@ -73,33 +80,55 @@ function isSameDay(d1, d2) {
   }
 }
 
-function formatShootDateForCopy(rawDate) {
-  if (!rawDate) return 'Not specified';
-  const parsed = parseDateSafe(rawDate);
-  if (!parsed) return String(rawDate).trim() || 'Not specified';
-  const day = String(parsed.getDate()).padStart(2, '0');
-  const month = String(parsed.getMonth() + 1).padStart(2, '0');
-  const year = parsed.getFullYear();
-  const weekday = parsed.toLocaleDateString('en-US', { weekday: 'long' });
-  return `${day}-${month}-${year} (${weekday})`;
+function normalizeStatusSelectValue(status) {
+  const s = String(status || 'New').toLowerCase();
+  if (s === 'completed' || s === 'resolved') return 'Completed';
+  if (s === 'contacted') return 'Contacted';
+  if (s === 'booked') return 'Booked';
+  if (s === 'lost') return 'Lost';
+  return 'New';
 }
 
-function formatTime12hForCopy(rawTime) {
-  const s = String(rawTime || '').trim();
-  if (!s) return '';
-  const amPmMatch = s.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  if (amPmMatch) {
-    const h = String(parseInt(amPmMatch[1], 10)).padStart(2, '0');
-    return `${h}:${amPmMatch[2]} ${amPmMatch[3].toUpperCase()}`;
-  }
-  const match24 = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
-  if (!match24) return s;
-  let hours = parseInt(match24[1], 10);
-  const mins = match24[2];
-  if (isNaN(hours) || hours < 0 || hours > 23) return s;
-  const period = hours >= 12 ? 'PM' : 'AM';
-  hours = hours % 12 || 12;
-  return `${String(hours).padStart(2, '0')}:${mins} ${period}`;
+function getStatusControlClass(status) {
+  const s = String(status || 'New').toLowerCase();
+  if (s === 'new') return 'bg-[#F28C3C]/20 text-[#F28C3C] border-[#F28C3C]/40';
+  if (s === 'contacted') return 'bg-blue-500/20 text-blue-300 border-blue-500/40';
+  if (s === 'booked') return 'bg-purple-500/20 text-purple-300 border-purple-500/40';
+  if (s === 'lost') return 'bg-zinc-600/30 text-zinc-300 border-zinc-500/40';
+  return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+}
+
+function buildInquiryRowMeta(inq) {
+  const name = String(inq.customerName || inq.fullName || 'Client').trim();
+  const service = String(inq.selectedService || inq.serviceType || 'General Shoot').trim();
+  const sanitizedPhone = String(inq.phone || '').replace(/\D/g, '');
+  const waNumber = sanitizedPhone.startsWith('91') ? sanitizedPhone : `91${sanitizedPhone}`;
+  const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(
+    `Hello ${name}! Thank you for choosing reelXpress. We received your booking enquiry for "${service}".`
+  )}`;
+  const mailLink = `mailto:${inq.email || ''}?subject=${encodeURIComponent(
+    `reelXpress Booking Confirmation - ${service}`
+  )}&body=${encodeURIComponent(
+    `Hi ${name},\n\nThank you for reaching out to reelXpress regarding your booking for ${service}.\n\nOur Bengaluru shoot crew is ready to assist you!`
+  )}`;
+
+  const startFormatted = formatTime12hForCopy(inq.eventStartTime || inq.startTime || '');
+  const endFormatted = formatTime12hForCopy(inq.eventEndTime || inq.endTime || '');
+  const timeDisplay =
+    startFormatted || endFormatted
+      ? `${startFormatted || '--:--'} - ${endFormatted || '--:--'}`
+      : '';
+
+  return {
+    name,
+    service,
+    waLink,
+    mailLink,
+    timeDisplay,
+    locationDisplay: extractLocationForCopy(inq),
+    statusValue: normalizeStatusSelectValue(inq.status),
+    statusClass: getStatusControlClass(inq.status),
+  };
 }
 
 export function formatEnquiryDateTime(inq) {
@@ -181,6 +210,18 @@ export default function AdminInquiriesPage() {
   const [currentPage, setCurrentPage] = useState(1);
 
   const [selectedInquiry, setSelectedInquiry] = useState(null);
+  const [isEditingDetails, setIsEditingDetails] = useState(false);
+  const [editForm, setEditForm] = useState({
+    selectedService: '',
+    city: 'Bengaluru',
+    locality: '',
+    locationUrl: '',
+    eventDate: '',
+    eventStartTime: '',
+    eventEndTime: '',
+    enquiryMessage: '',
+  });
+  const [savingDetails, setSavingDetails] = useState(false);
 
   const [inquiryToDelete, setInquiryToDelete] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
@@ -333,97 +374,96 @@ export default function AdminInquiriesPage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  const handleCopyEnquiry = (inq, e) => {
+  const openInquiryModal = (inq) => {
+    setSelectedInquiry(inq);
+    setIsEditingDetails(false);
+    setEditForm({
+      selectedService: inq?.selectedService || inq?.serviceType || '',
+      city: inq?.city || 'Bengaluru',
+      locality: inq?.locality || '',
+      locationUrl: inq?.locationUrl || inq?.googleMapsUrl || '',
+      eventDate: inq?.eventDate || inq?.date || '',
+      eventStartTime: inq?.eventStartTime || inq?.startTime || '',
+      eventEndTime: inq?.eventEndTime || inq?.endTime || '',
+      enquiryMessage: inq?.enquiryMessage || inq?.message || '',
+    });
+  };
+
+  const handleSaveInquiryDetails = async (e) => {
+    if (e) e.preventDefault();
+    if (!selectedInquiry) return;
+    setSavingDetails(true);
+    try {
+      const payload = {
+        id: selectedInquiry.id,
+        selectedService: editForm.selectedService.trim() || 'General Shoot',
+        city: editForm.city.trim() || 'Bengaluru',
+        locality: editForm.locality.trim(),
+        locationUrl: editForm.locationUrl.trim(),
+        eventDate: editForm.eventDate.trim(),
+        eventStartTime: editForm.eventStartTime.trim(),
+        eventEndTime: editForm.eventEndTime.trim(),
+        enquiryMessage: editForm.enquiryMessage.trim(),
+        adminEmail: user?.email || 'admin@reelxpress.com',
+      };
+      const res = await fetch('/api/enquiries', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to save enquiry details.');
+      }
+
+      const updatedFields = {
+        selectedService: payload.selectedService,
+        serviceType: payload.selectedService,
+        city: payload.city,
+        locality: payload.locality,
+        locationUrl: payload.locationUrl,
+        eventDate: payload.eventDate,
+        eventStartTime: payload.eventStartTime,
+        eventEndTime: payload.eventEndTime,
+        startTime: payload.eventStartTime,
+        endTime: payload.eventEndTime,
+        eventTime:
+          payload.eventStartTime && payload.eventEndTime
+            ? `${payload.eventStartTime} - ${payload.eventEndTime}`
+            : payload.eventStartTime,
+        enquiryMessage: payload.enquiryMessage,
+        message: payload.enquiryMessage,
+      };
+
+      setInquiries((prev) =>
+        prev.map((item) => (item.id === selectedInquiry.id ? { ...item, ...updatedFields } : item))
+      );
+      setSelectedInquiry((prev) => (prev ? { ...prev, ...updatedFields } : prev));
+      setIsEditingDetails(false);
+      showToast('Enquiry details updated!');
+    } catch (err) {
+      showToast(err.message || 'Could not update enquiry details.');
+    } finally {
+      setSavingDetails(false);
+    }
+  };
+
+  const handleCopyEnquiry = async (inq, e) => {
     if (e) {
       e.stopPropagation();
       e.preventDefault();
     }
     if (!inq) return;
 
-    const name = (inq.customerName || inq.fullName || 'Client').trim();
-    const phone = (inq.phone || 'Not provided').trim();
-    const occasion = (inq.selectedService || inq.serviceType || 'General Shoot').trim();
-    const city = (inq.city || 'Bengaluru').trim();
-    const shootDate = formatShootDateForCopy(inq.eventDate || inq.date);
-
-    let rawStart = (inq.eventStartTime || inq.startTime || '').trim();
-    let rawEnd = (inq.eventEndTime || inq.endTime || '').trim();
-    const combinedTime = (inq.eventTime || inq.time || '').trim();
-    if ((!rawStart || !rawEnd) && combinedTime.includes('-')) {
-      const parts = combinedTime.split(/\s*-\s*/);
-      if (!rawStart && parts[0]) rawStart = parts[0].trim();
-      if (!rawEnd && parts[1]) rawEnd = parts[1].trim();
-    } else if (!rawStart && combinedTime) {
-      rawStart = combinedTime;
-    }
-
-    const startTime = formatTime12hForCopy(rawStart) || 'Not specified';
-    const endTime = formatTime12hForCopy(rawEnd) || 'Not specified';
-
-    const messageText = String(inq.enquiryMessage || inq.message || inq.notes || '');
-    const mapUrlInMessage = messageText.match(/https?:\/\/\S+/)?.[0] || '';
-    const locationValue =
-      (
-        inq.locationUrl ||
-        inq.googleMapsUrl ||
-        inq.location ||
-        inq.locality ||
-        inq.area ||
-        mapUrlInMessage ||
-        ''
-      ).trim() || city;
-
-    const detailsText = [
-      `Name : ${name}`,
-      `Phone : ${phone}`,
-      `Occasion: ${occasion}`,
-      `City: ${city}`,
-      `Shoot Date: ${shootDate}`,
-      `Start Time: ${startTime}`,
-      `End Time: ${endTime}`,
-      `location - ${locationValue}`,
-    ].join('\n');
-
-    const onSuccess = () => {
+    const name = String(inq.customerName || inq.fullName || 'Client').trim();
+    const detailsText = formatEnquiryForCopy(inq);
+    const ok = await copyTextToClipboard(detailsText);
+    if (ok) {
       setCopiedInquiryId(inq.id);
       showToast(`Copied enquiry details for ${name}!`);
       setTimeout(() => {
         setCopiedInquiryId((curr) => (curr === inq.id ? null : curr));
       }, 2000);
-    };
-
-    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(detailsText).then(onSuccess).catch(() => {
-        try {
-          const textarea = document.createElement('textarea');
-          textarea.value = detailsText;
-          textarea.style.position = 'fixed';
-          textarea.style.opacity = '0';
-          document.body.appendChild(textarea);
-          textarea.focus();
-          textarea.select();
-          document.execCommand('copy');
-          document.body.removeChild(textarea);
-          onSuccess();
-        } catch (err) {
-          console.warn('Copy failed:', err);
-        }
-      });
-    } else {
-      try {
-        const textarea = document.createElement('textarea');
-        textarea.value = detailsText;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.focus();
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-        onSuccess();
-      } catch (err) {
-        console.warn('Copy failed:', err);
-      }
     }
   };
 
@@ -476,7 +516,24 @@ export default function AdminInquiriesPage() {
       onData: (data) => {
         if (!isMounted) return;
         if (Array.isArray(data) && data.length > 0) {
-          setInquiries(data);
+          setInquiries((prev) => {
+            const byId = new Map();
+            for (const item of data) {
+              byId.set(item.id, { ...item, cloudSynced: true });
+            }
+            for (const existing of prev) {
+              if (!byId.has(existing.id)) {
+                byId.set(existing.id, existing);
+              }
+            }
+            const merged = Array.from(byId.values());
+            merged.sort(
+              (a, b) =>
+                new Date(b.createdAt || b.timestampDate || 0).getTime() -
+                new Date(a.createdAt || a.timestampDate || 0).getTime()
+            );
+            return merged;
+          });
           setIsConnected(true);
           setErrorNotice(null);
           setLoading(false);
@@ -705,11 +762,109 @@ export default function AdminInquiriesPage() {
     return filteredInquiries.slice(startIndex, startIndex + PAGE_SIZE);
   }, [filteredInquiries, currentPage]);
 
+  const renderActionButtons = (inq, meta, compact = false) => (
+    <div
+      className={
+        compact
+          ? 'inline-flex items-center justify-end gap-1.5 flex-wrap'
+          : 'flex items-center gap-2 flex-wrap pt-2 border-t border-white/10'
+      }
+      onClick={(e) => e.stopPropagation()}
+    >
+      <button
+        type="button"
+        onClick={(e) => handleCopyEnquiry(inq, e)}
+        title={copiedInquiryId === inq.id ? 'Copied to clipboard!' : 'Copy Enquiry Details'}
+        className={`${
+          compact
+            ? 'h-8 px-2.5 rounded-lg text-xs font-bold gap-1'
+            : 'flex-1 min-w-[105px] py-2 px-3 rounded-xl text-xs font-bold gap-1.5'
+        } inline-flex items-center justify-center transition-all cursor-pointer border active:scale-95 ${
+          copiedInquiryId === inq.id
+            ? 'bg-emerald-500/25 border-emerald-500/50 text-emerald-300'
+            : 'bg-[#F28C3C]/15 border-[#F28C3C]/40 text-[#F28C3C]'
+        }`}
+      >
+        <Icon name={copiedInquiryId === inq.id ? 'check' : 'content_copy'} size={14} />
+        <span>{copiedInquiryId === inq.id ? 'Copied!' : 'Copy'}</span>
+      </button>
+
+      <a
+        href={meta.waLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Chat on WhatsApp"
+        className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 inline-flex items-center justify-center transition-colors shrink-0"
+      >
+        <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.81 13.47 3.81 11.91C3.81 7.37 7.5 3.67 12.05 3.67M9.53 7.34C9.36 7.34 9.09 7.4 8.87 7.65C8.64 7.89 8 8.49 8 9.72C8 10.95 8.89 12.14 9.01 12.3C9.14 12.46 10.77 14.96 13.25 16.03C13.84 16.29 14.3 16.44 14.66 16.55C15.25 16.74 15.79 16.71 16.22 16.65C16.7 16.58 17.69 16.05 17.89 15.48C18.1 14.9 18.1 14.41 18.04 14.31C17.97 14.2 17.8 14.14 17.55 14.02C17.3 13.89 16.07 13.29 15.84 13.21C15.62 13.12 15.45 13.08 15.29 13.33C15.12 13.57 14.64 14.14 14.5 14.31C14.35 14.47 14.21 14.49 13.96 14.37C13.71 14.24 12.89 13.98 11.93 13.12C11.18 12.45 10.67 11.63 10.53 11.38C10.38 11.13 10.51 11 10.64 10.87C10.75 10.76 10.89 10.58 11.01 10.43C11.14 10.29 11.18 10.18 11.26 10.02C11.35 9.85 11.3 9.71 11.24 9.58C11.18 9.46 10.7 8.28 10.5 7.79C10.3 7.31 10.1 7.38 9.95 7.37C9.81 7.36 9.67 7.34 9.53 7.34Z" />
+        </svg>
+      </a>
+
+      {inq.googleCalendarSyncStatus === 'synced' ? (
+        <a
+          href={inq.googleCalendarEventUrl || 'https://calendar.google.com'}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="View in Google Calendar (Synced)"
+          className="w-8 h-8 rounded-lg bg-[#4285F4]/15 text-[#4285F4] transition-colors relative inline-flex items-center justify-center shrink-0"
+        >
+          <GoogleCalendarIcon className="w-4 h-4" />
+          <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#120f12]" title="Synced to Google Calendar" />
+        </a>
+      ) : (
+        <button
+          type="button"
+          onClick={() => handleAddToCalendar(inq)}
+          disabled={syncingInquiryId === inq.id}
+          title={
+            inq.googleCalendarSyncStatus === 'failed'
+              ? 'Sync Failed - Click to Retry'
+              : !inq.eventDate
+              ? 'Add to Google Calendar (Shoot date required)'
+              : 'Add to Google Calendar'
+          }
+          className={`w-8 h-8 rounded-lg transition-colors cursor-pointer relative inline-flex items-center justify-center shrink-0 ${
+            inq.googleCalendarSyncStatus === 'failed'
+              ? 'bg-red-500/15 text-red-400'
+              : 'bg-[#4285F4]/15 text-[#4285F4]'
+          } disabled:opacity-50 disabled:cursor-not-allowed`}
+        >
+          {syncingInquiryId === inq.id ? (
+            <span className="w-4 h-4 border-2 border-[#4285F4] border-t-transparent rounded-full animate-spin inline-block" />
+          ) : (
+            <GoogleCalendarIcon className="w-4 h-4" />
+          )}
+          {inq.googleCalendarSyncStatus === 'failed' && (
+            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-red-400 ring-2 ring-[#120f12]" title="Sync Failed" />
+          )}
+        </button>
+      )}
+
+      <a
+        href={meta.mailLink}
+        title="Email Customer"
+        className="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 inline-flex items-center justify-center transition-colors shrink-0"
+      >
+        <Icon name="mail" size={15} />
+      </a>
+
+      <button
+        type="button"
+        onClick={() => setInquiryToDelete(inq)}
+        title="Delete Enquiry"
+        className="w-8 h-8 rounded-lg bg-red-500/15 text-red-400 inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+      >
+        <Icon name="delete" size={15} />
+      </button>
+    </div>
+  );
+
   return (
     <div className="space-y-6 select-none">
       {toastMessage && (
         <div className="fixed top-6 right-6 z-[100050] px-5 py-3 rounded-2xl bg-emerald-950/95 border border-emerald-500/50 text-white text-sm shadow-[0_15px_40px_rgba(0,0,0,0.8)] flex items-center gap-2.5 animate-fadeIn">
-          <span className="material-symbols-outlined text-emerald-400">check_circle</span>
+          <Icon name="check_circle" size={18} className="text-emerald-400" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -768,7 +923,7 @@ export default function AdminInquiriesPage() {
             className="px-4 py-2.5 rounded-xl bg-emerald-600/90 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all active:scale-95 shadow-md"
             title="Download inquiries as a CSV spreadsheet"
           >
-            <span className="material-symbols-outlined text-sm">download</span>
+            <Icon name="download" size={15} />
             <span>Export CSV</span>
           </button>
 
@@ -778,7 +933,7 @@ export default function AdminInquiriesPage() {
             className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F28C3C] to-[#DC6A2C] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all active:scale-95 disabled:opacity-60 shadow-[0_0_15px_rgba(242,140,60,0.3)]"
             title="Upload pending server enquiries to Cloud Firestore"
           >
-            <span className={`material-symbols-outlined text-sm ${syncing ? 'animate-spin' : ''}`}>cloud_upload</span>
+            <Icon name="cloud_upload" size={15} className={syncing ? 'animate-spin' : ''} />
             <span>{syncing ? 'Syncing...' : 'Sync Firestore'}</span>
           </button>
 
@@ -786,7 +941,7 @@ export default function AdminInquiriesPage() {
             onClick={manualRefresh}
             className="px-4 py-2.5 rounded-xl bg-white/[0.08] border border-white/15 text-white font-medium text-sm flex items-center gap-2 cursor-pointer transition-all active:scale-95"
           >
-            <span className="material-symbols-outlined text-sm">refresh</span>
+            <Icon name="refresh" size={15} />
             <span>Refresh</span>
           </button>
         </div>
@@ -795,9 +950,7 @@ export default function AdminInquiriesPage() {
       {errorNotice && (
         <div className="p-5 rounded-2xl bg-amber-950/60 border border-amber-500/50 text-amber-100 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 animate-fadeIn">
           <div className="flex items-start gap-3">
-            <span className="material-symbols-outlined text-amber-400 text-2xl shrink-0 mt-0.5">
-              database
-            </span>
+            <Icon name="database" size={22} className="text-amber-400 shrink-0 mt-0.5" />
             <div>
               <div className="font-bold text-amber-200 text-sm">
                 Cloud Firestore Setup Step Required
@@ -814,7 +967,7 @@ export default function AdminInquiriesPage() {
             className="px-4 py-2 rounded-xl bg-amber-500 text-black font-bold text-xs tracking-wider uppercase whitespace-nowrap flex items-center gap-1.5 transition-all shrink-0"
           >
             <span>Open Firebase Console</span>
-            <span className="material-symbols-outlined text-sm">open_in_new</span>
+            <Icon name="open_in_new" size={14} />
           </a>
         </div>
       )}
@@ -828,9 +981,7 @@ export default function AdminInquiriesPage() {
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0c0a0c] border border-white/15 text-white placeholder:text-text-muted/40 focus:border-[#F28C3C] focus:outline-none text-sm transition-all"
           />
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-lg">
-            search
-          </span>
+          <Icon name="search" size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none" />
         </div>
 
         <div className="md:col-span-4 flex items-center gap-1 p-1 rounded-xl bg-[#0c0a0c] border border-white/10 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
@@ -882,56 +1033,25 @@ export default function AdminInquiriesPage() {
           </div>
         ) : paginatedInquiries.length === 0 ? (
           <div className="py-20 text-center text-text-muted text-sm px-4">
-            <span className="material-symbols-outlined text-4xl text-white/20 mb-2 block">
-              inbox
-            </span>
+            <Icon name="inbox" size={40} className="text-white/20 mx-auto mb-2 block" />
             No customer enquiries match your current filters.
           </div>
         ) : (
-          <div className="overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-[#0e0b0e] border-b border-white/10 text-xs uppercase tracking-wider text-text-muted">
-                <tr>
-                  <th className="py-3.5 px-5 font-semibold">Customer / Brand</th>
-                  <th className="py-3.5 px-4 font-semibold">Contact Details</th>
-                  <th className="py-3.5 px-4 font-semibold">Selected Service</th>
-                  <th className="py-3.5 px-4 font-semibold">Shoot Date &amp; City</th>
-                  <th className="py-3.5 px-4 font-semibold">Status</th>
-                  <th className="py-3.5 px-5 font-semibold text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {(paginatedInquiries ?? []).map((inq, idx) => {
-                  const sanitizedPhone = (inq.phone || '').replace(/\D/g, '');
-                  const waNumber = sanitizedPhone.startsWith('91') ? sanitizedPhone : `91${sanitizedPhone}`;
-                  const waLink = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-                    `Hello ${inq.customerName || inq.fullName}! Thank you for choosing reelXpress. We received your booking enquiry for "${inq.selectedService || inq.serviceType}".`
-                  )}`;
-                  const mailLink = `mailto:${inq.email}?subject=${encodeURIComponent(
-                    `reelXpress Booking Confirmation - ${inq.selectedService || inq.serviceType}`
-                  )}&body=${encodeURIComponent(
-                    `Hi ${inq.customerName || inq.fullName},\n\nThank you for reaching out to reelXpress regarding your booking for ${inq.selectedService || inq.serviceType}.\n\nOur Bengaluru shoot crew is ready to assist you!`
-                  )}`;
-
-                  const currentStatus = (inq.status || 'New').toLowerCase();
-
-                  return (
-                    <tr
-                      key={inq.id ?? `inq-${idx}`}
-                      className="transition-colors group cursor-pointer"
-                      onClick={() => setSelectedInquiry(inq)}
-                    >
-                      <td className="py-4 px-5">
-                        <div className="font-extrabold text-white text-base">
-                          {inq.customerName || inq.fullName}
-                        </div>
-                        {inq.companyName && (
-                          <div className="text-xs text-[#F28C3C] font-medium mt-0.5">
-                            🏢 {inq.companyName}
-                          </div>
-                        )}
+          <>
+            <div className="lg:hidden divide-y divide-white/10">
+              {(paginatedInquiries ?? []).map((inq, idx) => {
+                const meta = buildInquiryRowMeta(inq);
+                return (
+                  <div
+                    key={inq.id ?? `inq-card-${idx}`}
+                    onClick={() => openInquiryModal(inq)}
+                    className="p-4 space-y-3 cursor-pointer"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-extrabold text-white text-base truncate">{meta.name}</div>
                         <div className="text-[11px] text-text-muted mt-0.5 flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[13px] text-text-muted shrink-0">schedule</span>
+                          <Icon name="schedule" size={12} className="text-text-muted shrink-0" />
                           <span>{formatEnquiryDateTime(inq)}</span>
                         </div>
                         {inq.cloudSynced ? (
@@ -945,83 +1065,14 @@ export default function AdminInquiriesPage() {
                             <span>Local Buffer</span>
                           </div>
                         )}
-                      </td>
+                      </div>
 
-                      <td className="py-4 px-4" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center gap-1.5 text-xs text-white/90">
-                          <span className="material-symbols-outlined text-[15px] text-[#F28C3C]">mail</span>
-                          <a href={mailLink} className="">{inq.email}</a>
-                        </div>
-                        <div className="flex items-center gap-1.5 text-xs text-white/90 mt-1">
-                          <span className="material-symbols-outlined text-[15px] text-emerald-400">call</span>
-                          <a href={`tel:${inq.phone}`} className="">{inq.phone}</a>
-                        </div>
-                      </td>
-
-                      <td className="py-4 px-4">
-                        <div className="text-xs font-semibold text-white/90 max-w-[220px] truncate" title={inq.selectedService || inq.serviceType}>
-                          {inq.selectedService || inq.serviceType}
-                        </div>
-                        <div className="text-[11px] text-text-muted mt-0.5">
-                          Source: {inq.sourcePage || inq.source || 'Website'}
-                        </div>
-                      </td>
-
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        <div className="text-xs text-white">
-                          📅 {inq.eventDate || 'Date not specified'}
-                        </div>
-                        {(inq.eventStartTime || inq.startTime || inq.eventEndTime || inq.endTime) && (
-                          <div className="text-[11px] text-[#F28C3C] mt-0.5 font-medium">
-                            ⏰ {inq.eventStartTime || inq.startTime || '--:--'} - {inq.eventEndTime || inq.endTime || '--:--'}
-                          </div>
-                        )}
-                        <div className="text-[11px] text-text-muted mt-0.5">
-                          📍 {inq.locality ? `${inq.locality}, ` : ''}{inq.city || 'Bengaluru'}
-                        </div>
-                        {inq.googleCalendarSyncStatus === 'synced' ? (
-                          <div className="mt-1">
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#4285F4] bg-[#4285F4]/10 border border-[#4285F4]/30 px-2 py-0.5 rounded-full" title={`Synced: ${inq.googleCalendarSyncedAt || ''}`}>
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                              <span>Synced</span>
-                            </span>
-                          </div>
-                        ) : inq.googleCalendarSyncStatus === 'failed' ? (
-                          <div className="mt-1">
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-400 bg-red-500/10 border border-red-500/30 px-2 py-0.5 rounded-full" title="Calendar sync failed">
-                              <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
-                              <span>Sync Failed</span>
-                            </span>
-                          </div>
-                        ) : null}
-                      </td>
-
-                      <td className="py-4 px-4" onClick={(e) => e.stopPropagation()}>
+                      <div onClick={(e) => e.stopPropagation()} className="shrink-0">
                         <select
-                          value={
-                            currentStatus === 'completed' || currentStatus === 'resolved'
-                              ? 'Completed'
-                              : currentStatus === 'contacted'
-                              ? 'Contacted'
-                              : currentStatus === 'booked'
-                              ? 'Booked'
-                              : currentStatus === 'lost'
-                              ? 'Lost'
-                              : 'New'
-                          }
+                          value={meta.statusValue}
                           disabled={actionLoading}
                           onChange={(e) => handleStatusChange(inq.id, e.target.value)}
-                          className={`text-xs font-bold px-2.5 py-1 rounded-full border cursor-pointer focus:outline-none uppercase tracking-wider ${
-                            currentStatus === 'new'
-                              ? 'bg-[#F28C3C]/20 text-[#F28C3C] border-[#F28C3C]/40'
-                              : currentStatus === 'contacted'
-                              ? 'bg-blue-500/20 text-blue-300 border-blue-500/40'
-                              : currentStatus === 'booked'
-                              ? 'bg-purple-500/20 text-purple-300 border-purple-500/40'
-                              : currentStatus === 'lost'
-                              ? 'bg-zinc-600/30 text-zinc-300 border-zinc-500/40'
-                              : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                          }`}
+                          className={`text-[11px] font-bold px-2.5 py-1 rounded-full border cursor-pointer focus:outline-none uppercase tracking-wider ${meta.statusClass}`}
                         >
                           <option value="New" className="bg-[#151215] text-[#F28C3C]">NEW</option>
                           <option value="Contacted" className="bg-[#151215] text-blue-300">CONTACTED</option>
@@ -1029,100 +1080,144 @@ export default function AdminInquiriesPage() {
                           <option value="Lost" className="bg-[#151215] text-zinc-400">LOST</option>
                           <option value="Completed" className="bg-[#151215] text-emerald-300">COMPLETED</option>
                         </select>
-                      </td>
+                      </div>
+                    </div>
 
-                      <td className="py-4 px-5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                        <div className="inline-flex items-center gap-1.5">
-                          <a
-                            href={waLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title="Chat on WhatsApp"
-                            className="p-2 rounded-lg bg-emerald-500/15 text-emerald-400 transition-colors"
-                          >
-                            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.81 13.47 3.81 11.91C3.81 7.37 7.5 3.67 12.05 3.67M9.53 7.34C9.36 7.34 9.09 7.4 8.87 7.65C8.64 7.89 8 8.49 8 9.72C8 10.95 8.89 12.14 9.01 12.3C9.14 12.46 10.77 14.96 13.25 16.03C13.84 16.29 14.3 16.44 14.66 16.55C15.25 16.74 15.79 16.71 16.22 16.65C16.7 16.58 17.69 16.05 17.89 15.48C18.1 14.9 18.1 14.41 18.04 14.31C17.97 14.2 17.8 14.14 17.55 14.02C17.3 13.89 16.07 13.29 15.84 13.21C15.62 13.12 15.45 13.08 15.29 13.33C15.12 13.57 14.64 14.14 14.5 14.31C14.35 14.47 14.21 14.49 13.96 14.37C13.71 14.24 12.89 13.98 11.93 13.12C11.18 12.45 10.67 11.63 10.53 11.38C10.38 11.13 10.51 11 10.64 10.87C10.75 10.76 10.89 10.58 11.01 10.43C11.14 10.29 11.18 10.18 11.26 10.02C11.35 9.85 11.3 9.71 11.24 9.58C11.18 9.46 10.7 8.28 10.5 7.79C10.3 7.31 10.1 7.38 9.95 7.37C9.81 7.36 9.67 7.34 9.53 7.34Z" />
-                            </svg>
-                          </a>
+                    <div className="space-y-1 text-xs" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center gap-1.5 text-white/90 min-w-0">
+                        <Icon name="call" size={14} className="text-emerald-400 shrink-0" />
+                        <a href={`tel:${inq.phone}`} className="truncate">{inq.phone}</a>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-white/80 min-w-0">
+                        <Icon name="mail" size={14} className="text-[#F28C3C] shrink-0" />
+                        <a href={meta.mailLink} className="truncate">{inq.email}</a>
+                      </div>
+                    </div>
 
-                          {inq.googleCalendarSyncStatus === 'synced' ? (
-                            <a
-                              href={inq.googleCalendarEventUrl || 'https://calendar.google.com'}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title="View in Google Calendar (Synced)"
-                              className="p-2 rounded-lg bg-[#4285F4]/15 text-[#4285F4] transition-colors relative group cursor-pointer inline-flex items-center justify-center"
-                            >
-                              <GoogleCalendarIcon className="w-4 h-4" />
-                              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#120f12]" title="Synced to Google Calendar" />
-                            </a>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs">
+                      <div className="text-[#F28C3C] font-semibold truncate">{meta.service}</div>
+                      <div className="text-white/90">
+                        📅 {inq.eventDate || 'Date not specified'}
+                        {meta.timeDisplay ? ` · ⏰ ${meta.timeDisplay}` : ''}
+                      </div>
+                      <div className="text-text-muted sm:col-span-2 truncate">
+                        📍 {meta.locationDisplay} ({inq.city || 'Bengaluru'})
+                      </div>
+                    </div>
+
+                    {renderActionButtons(inq, meta, false)}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="hidden lg:block w-full overflow-x-auto">
+              <table className="w-full text-left text-sm table-fixed">
+                <thead className="bg-[#0e0b0e] border-b border-white/10 text-xs uppercase tracking-wider text-text-muted">
+                  <tr>
+                    <th className="w-[29%] py-3.5 px-4 font-semibold">Customer &amp; Contact</th>
+                    <th className="w-[29%] py-3.5 px-3 font-semibold">Service &amp; Shoot Details</th>
+                    <th className="w-[14%] py-3.5 px-3 font-semibold">Status</th>
+                    <th className="w-[28%] py-3.5 px-4 font-semibold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {(paginatedInquiries ?? []).map((inq, idx) => {
+                    const meta = buildInquiryRowMeta(inq);
+                    return (
+                      <tr
+                        key={inq.id ?? `inq-${idx}`}
+                        className="transition-colors group cursor-pointer"
+                        onClick={() => openInquiryModal(inq)}
+                      >
+                        <td className="py-3.5 px-4 align-top">
+                          <div className="font-extrabold text-white text-sm truncate" title={meta.name}>
+                            {meta.name}
+                          </div>
+                          <div className="mt-1 space-y-0.5 text-xs" onClick={(e) => e.stopPropagation()}>
+                            <div className="flex items-center gap-1.5 text-white/90 min-w-0">
+                              <Icon name="call" size={13} className="text-emerald-400 shrink-0" />
+                              <a href={`tel:${inq.phone}`} className="truncate">{inq.phone}</a>
+                            </div>
+                            <div className="flex items-center gap-1.5 text-white/75 min-w-0">
+                              <Icon name="mail" size={13} className="text-[#F28C3C] shrink-0" />
+                              <a href={meta.mailLink} className="truncate" title={inq.email}>{inq.email}</a>
+                            </div>
+                          </div>
+                          <div className="text-[11px] text-text-muted mt-1 flex items-center gap-1">
+                            <Icon name="schedule" size={12} className="text-text-muted shrink-0" />
+                            <span className="truncate">{formatEnquiryDateTime(inq)}</span>
+                          </div>
+                          {inq.cloudSynced ? (
+                            <div className="inline-flex items-center gap-1 text-[10px] text-emerald-400 font-semibold mt-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                              <span>Cloud Synced</span>
+                            </div>
                           ) : (
-                            <button
-                              type="button"
-                              onClick={() => handleAddToCalendar(inq)}
-                              disabled={syncingInquiryId === inq.id}
-                              title={
-                                inq.googleCalendarSyncStatus === 'failed'
-                                  ? 'Sync Failed - Click to Retry'
-                                  : !inq.eventDate
-                                  ? 'Add to Google Calendar (Shoot date required)'
-                                  : 'Add to Google Calendar'
-                              }
-                              className={`p-2 rounded-lg transition-colors cursor-pointer relative inline-flex items-center justify-center ${
-                                inq.googleCalendarSyncStatus === 'failed'
-                                  ? 'bg-red-500/15 text-red-400'
-                                  : 'bg-[#4285F4]/15 text-[#4285F4]'
-                              } disabled:opacity-50 disabled:cursor-not-allowed`}
-                            >
-                              {syncingInquiryId === inq.id ? (
-                                <span className="w-4 h-4 border-2 border-[#4285F4] border-t-transparent rounded-full animate-spin inline-block" />
-                              ) : (
-                                <GoogleCalendarIcon className="w-4 h-4" />
-                              )}
-                              {inq.googleCalendarSyncStatus === 'failed' && (
-                                <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-red-400 ring-2 ring-[#120f12]" title="Sync Failed" />
-                              )}
-                            </button>
+                            <div className="inline-flex items-center gap-1 text-[10px] text-amber-400 font-semibold mt-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                              <span>Local Buffer</span>
+                            </div>
                           )}
+                        </td>
 
-                          <button
-                            type="button"
-                            onClick={(e) => handleCopyEnquiry(inq, e)}
-                            title={copiedInquiryId === inq.id ? 'Copied to clipboard!' : 'Copy Enquiry Details'}
-                            className={`p-2 rounded-lg transition-all cursor-pointer relative inline-flex items-center justify-center ${
-                              copiedInquiryId === inq.id
-                                ? 'bg-emerald-500/25 border border-emerald-500/50 text-emerald-300'
-                                : 'bg-white/10 text-white/80 border border-white/5'
-                            }`}
-                          >
-                            <span className="material-symbols-outlined text-sm">
-                              {copiedInquiryId === inq.id ? 'check' : 'content_copy'}
-                            </span>
-                          </button>
+                        <td className="py-3.5 px-3 align-top">
+                          <div className="text-xs font-semibold text-white/95 truncate" title={meta.service}>
+                            {meta.service}
+                          </div>
+                          <div className="text-xs text-white/85 mt-1">
+                            📅 {inq.eventDate || 'Date not specified'}
+                          </div>
+                          {meta.timeDisplay && (
+                            <div className="text-[11px] text-[#F28C3C] mt-0.5 font-medium">
+                              ⏰ {meta.timeDisplay}
+                            </div>
+                          )}
+                          <div className="text-[11px] text-text-muted mt-0.5 truncate" title={meta.locationDisplay}>
+                            📍 {meta.locationDisplay} · {inq.city || 'Bengaluru'}
+                          </div>
+                        </td>
 
-                          <a
-                            href={mailLink}
-                            title="Email Customer"
-                            className="p-2 rounded-lg bg-blue-500/15 text-blue-400 transition-colors"
+                        <td className="py-3.5 px-3 align-top" onClick={(e) => e.stopPropagation()}>
+                          <select
+                            value={meta.statusValue}
+                            disabled={actionLoading}
+                            onChange={(e) => handleStatusChange(inq.id, e.target.value)}
+                            className={`text-[11px] font-bold px-2.5 py-1 rounded-full border cursor-pointer focus:outline-none uppercase tracking-wider ${meta.statusClass}`}
                           >
-                            <span className="material-symbols-outlined text-sm">mail</span>
-                          </a>
+                            <option value="New" className="bg-[#151215] text-[#F28C3C]">NEW</option>
+                            <option value="Contacted" className="bg-[#151215] text-blue-300">CONTACTED</option>
+                            <option value="Booked" className="bg-[#151215] text-purple-300">BOOKED</option>
+                            <option value="Lost" className="bg-[#151215] text-zinc-400">LOST</option>
+                            <option value="Completed" className="bg-[#151215] text-emerald-300">COMPLETED</option>
+                          </select>
+                          {inq.googleCalendarSyncStatus === 'synced' ? (
+                            <div className="mt-1.5">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#4285F4] bg-[#4285F4]/10 border border-[#4285F4]/30 px-2 py-0.5 rounded-full">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                <span>Synced</span>
+                              </span>
+                            </div>
+                          ) : inq.googleCalendarSyncStatus === 'failed' ? (
+                            <div className="mt-1.5">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-400 bg-red-500/10 border border-red-500/30 px-2 py-0.5 rounded-full">
+                                <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
+                                <span>Sync Failed</span>
+                              </span>
+                            </div>
+                          ) : null}
+                        </td>
 
-                          <button
-                            onClick={() => setInquiryToDelete(inq)}
-                            title="Delete Enquiry"
-                            className="p-2 rounded-lg bg-red-500/15 text-red-400 transition-colors cursor-pointer"
-                          >
-                            <span className="material-symbols-outlined text-sm">delete</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        <td className="py-3.5 px-4 text-right align-top">
+                          {renderActionButtons(inq, meta, true)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {totalItems > 0 && (
@@ -1139,7 +1234,7 @@ export default function AdminInquiriesPage() {
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 className="px-3 py-1.5 rounded-lg bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-all cursor-pointer flex items-center gap-1"
               >
-                <span className="material-symbols-outlined text-xs">chevron_left</span>
+                <Icon name="chevron_left" size={14} />
                 <span>Previous</span>
               </button>
 
@@ -1153,7 +1248,7 @@ export default function AdminInquiriesPage() {
                 className="px-3 py-1.5 rounded-lg bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-all cursor-pointer flex items-center gap-1"
               >
                 <span>Next</span>
-                <span className="material-symbols-outlined text-xs">chevron_right</span>
+                <Icon name="chevron_right" size={14} />
               </button>
             </div>
           </div>
@@ -1171,26 +1266,159 @@ export default function AdminInquiriesPage() {
             onWheel={(e) => e.stopPropagation()}
             className="w-full max-w-xl rounded-3xl bg-[#151215] border border-white/15 p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto"
           >
-            <button
-              onClick={() => setSelectedInquiry(null)}
-              className="absolute top-5 right-5 p-2 rounded-full text-white/60 transition-colors cursor-pointer"
-            >
-              <span className="material-symbols-outlined">close</span>
-            </button>
-
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-2xl bg-[#F28C3C]/20 text-[#F28C3C] flex items-center justify-center font-extrabold text-lg">
-                {(selectedInquiry.customerName || selectedInquiry.fullName || 'C').charAt(0)}
+            <div className="flex items-start justify-between gap-3 mb-6">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-12 h-12 rounded-2xl bg-[#F28C3C]/20 text-[#F28C3C] flex items-center justify-center font-extrabold text-lg shrink-0">
+                  {(selectedInquiry.customerName || selectedInquiry.fullName || 'C').charAt(0)}
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-xl font-extrabold text-white truncate">
+                    {selectedInquiry.customerName || selectedInquiry.fullName}
+                  </h3>
+                  <p className="text-xs text-text-muted truncate">
+                    Enquiry ID: <code className="text-white/80 font-mono">{selectedInquiry.id}</code>
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-xl font-extrabold text-white">
-                  {selectedInquiry.customerName || selectedInquiry.fullName}
-                </h3>
-                <p className="text-xs text-text-muted">
-                  Enquiry ID: <code className="text-white/80 font-mono">{selectedInquiry.id}</code>
-                </p>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleCopyEnquiry(selectedInquiry)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer border transition-all active:scale-95 ${
+                    copiedInquiryId === selectedInquiry.id
+                      ? 'bg-emerald-500/25 border-emerald-500/50 text-emerald-300'
+                      : 'bg-[#F28C3C]/15 border-[#F28C3C]/40 text-[#F28C3C]'
+                  }`}
+                >
+                  <Icon name={copiedInquiryId === selectedInquiry.id ? 'check' : 'content_copy'} size={14} />
+                  <span>{copiedInquiryId === selectedInquiry.id ? 'Copied!' : 'Copy'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsEditingDetails((prev) => !prev)}
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer border border-white/15 bg-white/10 text-white transition-all"
+                >
+                  <Icon name="edit" size={14} />
+                  <span>{isEditingDetails ? 'Cancel' : 'Edit'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedInquiry(null);
+                    setIsEditingDetails(false);
+                  }}
+                  className="p-2 rounded-full text-white/60 transition-colors cursor-pointer"
+                  aria-label="Close details"
+                >
+                  <Icon name="close" size={20} />
+                </button>
               </div>
             </div>
+
+            {isEditingDetails && (
+              <form
+                onSubmit={handleSaveInquiryDetails}
+                className="mb-6 p-4 rounded-2xl bg-white/[0.04] border border-[#F28C3C]/30 space-y-3 text-xs"
+              >
+                <div className="text-xs font-bold uppercase tracking-wider text-[#F28C3C]">
+                  Edit Shoot &amp; Location Details
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] text-text-muted font-bold mb-1">Occasion / Package</label>
+                    <input
+                      type="text"
+                      value={editForm.selectedService}
+                      onChange={(e) => setEditForm((p) => ({ ...p, selectedService: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-xl bg-[#0c0a0c] border border-white/15 text-white focus:border-[#F28C3C] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-text-muted font-bold mb-1">City</label>
+                    <input
+                      type="text"
+                      value={editForm.city}
+                      onChange={(e) => setEditForm((p) => ({ ...p, city: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-xl bg-[#0c0a0c] border border-white/15 text-white focus:border-[#F28C3C] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-text-muted font-bold mb-1">Locality / Area</label>
+                    <input
+                      type="text"
+                      value={editForm.locality}
+                      onChange={(e) => setEditForm((p) => ({ ...p, locality: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-xl bg-[#0c0a0c] border border-white/15 text-white focus:border-[#F28C3C] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-text-muted font-bold mb-1">Google Maps / Location Link</label>
+                    <input
+                      type="url"
+                      placeholder="https://share.google/..."
+                      value={editForm.locationUrl}
+                      onChange={(e) => setEditForm((p) => ({ ...p, locationUrl: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-xl bg-[#0c0a0c] border border-white/15 text-white placeholder:text-white/30 focus:border-[#F28C3C] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-text-muted font-bold mb-1">Shoot Date</label>
+                    <input
+                      type="date"
+                      value={editForm.eventDate}
+                      onChange={(e) => setEditForm((p) => ({ ...p, eventDate: e.target.value }))}
+                      className="w-full px-3 py-2 rounded-xl bg-[#0c0a0c] border border-white/15 text-white [color-scheme:dark] focus:border-[#F28C3C] focus:outline-none"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[11px] text-text-muted font-bold mb-1">Start Time</label>
+                      <input
+                        type="time"
+                        value={editForm.eventStartTime}
+                        onChange={(e) => setEditForm((p) => ({ ...p, eventStartTime: e.target.value }))}
+                        className="w-full px-3 py-2 rounded-xl bg-[#0c0a0c] border border-white/15 text-white [color-scheme:dark] focus:border-[#F28C3C] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-text-muted font-bold mb-1">End Time</label>
+                      <input
+                        type="time"
+                        value={editForm.eventEndTime}
+                        onChange={(e) => setEditForm((p) => ({ ...p, eventEndTime: e.target.value }))}
+                        className="w-full px-3 py-2 rounded-xl bg-[#0c0a0c] border border-white/15 text-white [color-scheme:dark] focus:border-[#F28C3C] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[11px] text-text-muted font-bold mb-1">Notes / Message</label>
+                  <textarea
+                    rows={2}
+                    value={editForm.enquiryMessage}
+                    onChange={(e) => setEditForm((p) => ({ ...p, enquiryMessage: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-xl bg-[#0c0a0c] border border-white/15 text-white focus:border-[#F28C3C] focus:outline-none"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingDetails(false)}
+                    className="px-4 py-2 rounded-xl bg-white/10 text-white font-semibold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingDetails}
+                    className="px-4 py-2 rounded-xl bg-[#F28C3C] text-white font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    {savingDetails ? 'Saving...' : 'Save Changes'}
+                  </button>
+                </div>
+              </form>
+            )}
 
             <div className="space-y-4 text-sm">
               <div className="grid grid-cols-2 gap-4 p-4 rounded-2xl bg-white/[0.03] border border-white/10">
@@ -1240,10 +1468,10 @@ export default function AdminInquiriesPage() {
 
                 <div>
                   <span className="text-[11px] uppercase tracking-wider text-text-muted font-bold block mb-1">
-                    Location / City &amp; Locality
+                    Location / Maps Link
                   </span>
-                  <span className="text-white font-semibold">
-                    {selectedInquiry.locality ? `${selectedInquiry.locality}, ` : ''}{selectedInquiry.city || 'Bengaluru'}
+                  <span className="text-white font-semibold break-all">
+                    {extractLocationForCopy(selectedInquiry)} ({selectedInquiry.city || 'Bengaluru'})
                   </span>
                 </div>
 
@@ -1252,7 +1480,7 @@ export default function AdminInquiriesPage() {
                     Enquiry Received (IST)
                   </span>
                   <span className="text-white font-semibold flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-sm text-[#F28C3C]">schedule</span>
+                    <Icon name="schedule" size={14} className="text-[#F28C3C]" />
                     <span>{formatEnquiryDateTime(selectedInquiry)}</span>
                   </span>
                 </div>
@@ -1304,7 +1532,7 @@ export default function AdminInquiriesPage() {
                       className="px-3 py-1.5 rounded-lg bg-[#4285F4] text-white text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1"
                     >
                       <span>View Event</span>
-                      <span className="material-symbols-outlined text-xs">open_in_new</span>
+                      <Icon name="open_in_new" size={13} />
                     </a>
                   ) : (
                     <button
@@ -1396,11 +1624,13 @@ export default function AdminInquiriesPage() {
               <button
                 type="button"
                 onClick={() => handleCopyEnquiry(selectedInquiry)}
-                className="flex-1 min-w-[130px] py-3 px-4 rounded-xl bg-white/10 border border-white/15 text-white font-bold text-xs tracking-wide flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+                className={`flex-1 min-w-[130px] py-3 px-4 rounded-xl border font-bold text-xs tracking-wide flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 ${
+                  copiedInquiryId === selectedInquiry.id
+                    ? 'bg-emerald-500/25 border-emerald-500/50 text-emerald-300'
+                    : 'bg-[#F28C3C]/15 border-[#F28C3C]/40 text-[#F28C3C]'
+                }`}
               >
-                <span className="material-symbols-outlined text-sm">
-                  {copiedInquiryId === selectedInquiry.id ? 'check' : 'content_copy'}
-                </span>
+                <Icon name={copiedInquiryId === selectedInquiry.id ? 'check' : 'content_copy'} size={15} />
                 <span>{copiedInquiryId === selectedInquiry.id ? 'Copied!' : 'Copy Details'}</span>
               </button>
 
@@ -1451,7 +1681,7 @@ export default function AdminInquiriesPage() {
             className="w-full max-w-md rounded-3xl bg-[#181318] border border-red-500/30 p-6 sm:p-7 shadow-2xl text-center"
           >
             <div className="w-14 h-14 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center mx-auto mb-4">
-              <span className="material-symbols-outlined text-3xl">delete_forever</span>
+              <Icon name="delete_forever" size={28} />
             </div>
             <h3 className="text-xl font-extrabold text-white mb-2">Delete Customer Enquiry?</h3>
             <p className="text-xs text-text-muted leading-relaxed mb-6">
@@ -1514,7 +1744,7 @@ export default function AdminInquiriesPage() {
           >
             <div className="flex items-start gap-3.5 mb-4">
               <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-xl">event_busy</span>
+                <Icon name="warning" size={20} />
               </div>
               <div>
                 <h3 className="text-base font-bold text-white tracking-tight">{validationModal.title}</h3>

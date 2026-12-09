@@ -3,6 +3,7 @@ import {
   createEnquiry,
   getEnquiriesFromFirestore,
   updateEnquiryStatusInFirestore,
+  updateEnquiryDetailsInFirestore,
   deleteEnquiryFromFirestore,
   validateEnquiryData,
   normalizeEnquiry,
@@ -12,6 +13,7 @@ import {
   writeServerEnquiries,
   saveServerEnquiry,
   updateServerEnquiryStatus,
+  updateServerEnquiryFields,
   deleteServerEnquiry,
 } from '@/lib/serverEnquiriesStore';
 import { isRequestAdmin } from '@/lib/auth';
@@ -71,6 +73,7 @@ export async function POST(request) {
     const enquiryMessage = sanitizeString(body.enquiryMessage || body.message || body.notes || '', 1500);
     const city = sanitizeString(body.city || 'Bengaluru', 60);
     const locality = sanitizeString(body.locality || body.area || '', 100);
+    const locationUrl = sanitizeString(body.locationUrl || body.googleMapsUrl || body.mapUrl || '', 500);
     const eventDate = sanitizeString(body.eventDate || body.date || '', 30);
     const eventStartTime = sanitizeString(body.eventStartTime || body.startTime || '', 30);
     const eventEndTime = sanitizeString(body.eventEndTime || body.endTime || '', 30);
@@ -90,6 +93,7 @@ export async function POST(request) {
       message: enquiryMessage,
       city,
       locality,
+      locationUrl,
       eventDate,
       eventStartTime,
       eventEndTime,
@@ -303,20 +307,83 @@ export async function PATCH(request) {
     const status = sanitizeString(body.status || '', 50);
     const adminEmail = sanitizeString(body.adminEmail || 'admin@reelxpress.com', 120);
 
-    if (!id || !status) {
+    if (!id) {
       return NextResponse.json(
-        { success: false, error: 'Missing enquiry ID or status.' },
+        { success: false, error: 'Missing enquiry ID.' },
         { status: 400 }
       );
     }
 
-    updateServerEnquiryStatus(id, status, adminEmail);
+    const detailUpdates = {};
+    if (body.selectedService !== undefined) {
+      const val = sanitizeString(body.selectedService, 120);
+      detailUpdates.selectedService = val;
+      detailUpdates.serviceType = val;
+      detailUpdates.companyName = val;
+    }
+    if (body.city !== undefined) {
+      detailUpdates.city = sanitizeString(body.city || 'Bengaluru', 60);
+    }
+    if (body.locality !== undefined) {
+      detailUpdates.locality = sanitizeString(body.locality, 150);
+    }
+    if (body.locationUrl !== undefined) {
+      detailUpdates.locationUrl = sanitizeString(body.locationUrl, 500);
+    }
+    if (body.eventDate !== undefined) {
+      const val = sanitizeString(body.eventDate, 30);
+      detailUpdates.eventDate = val;
+      detailUpdates.date = val;
+    }
+    if (body.eventStartTime !== undefined) {
+      const val = sanitizeString(body.eventStartTime, 30);
+      detailUpdates.eventStartTime = val;
+      detailUpdates.startTime = val;
+    }
+    if (body.eventEndTime !== undefined) {
+      const val = sanitizeString(body.eventEndTime, 30);
+      detailUpdates.eventEndTime = val;
+      detailUpdates.endTime = val;
+    }
+    if (detailUpdates.eventStartTime !== undefined && detailUpdates.eventEndTime !== undefined) {
+      const s = detailUpdates.eventStartTime || '';
+      const e = detailUpdates.eventEndTime || '';
+      detailUpdates.eventTime = s && e ? `${s} - ${e}` : s || '';
+    }
+    if (body.enquiryMessage !== undefined) {
+      const val = sanitizeString(body.enquiryMessage, 1500);
+      detailUpdates.enquiryMessage = val;
+      detailUpdates.message = val;
+    }
 
-    try {
-      await updateEnquiryStatusInFirestore(id, status, adminEmail);
-    } catch {}
+    const hasDetails = Object.keys(detailUpdates).length > 0;
+    if (!status && !hasDetails) {
+      return NextResponse.json(
+        { success: false, error: 'Missing enquiry status or detail fields to update.' },
+        { status: 400 }
+      );
+    }
 
-    return NextResponse.json({ success: true, id, status });
+    if (status) {
+      updateServerEnquiryStatus(id, status, adminEmail);
+      try {
+        await updateEnquiryStatusInFirestore(id, status, adminEmail);
+      } catch {}
+    }
+
+    if (hasDetails) {
+      updateServerEnquiryFields(id, { ...detailUpdates, updatedBy: adminEmail });
+      try {
+        await updateEnquiryDetailsInFirestore(id, detailUpdates, adminEmail);
+      } catch {}
+    }
+
+    return NextResponse.json({
+      success: true,
+      id,
+      ...(status ? { status } : {}),
+      ...(hasDetails ? { updatedFields: detailUpdates } : {}),
+    });
   } catch (error) {
     console.error('[API /api/enquiries] Update error:', error.message);
     return NextResponse.json(

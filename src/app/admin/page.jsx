@@ -11,10 +11,14 @@ import {
   getActivityLogs,
 } from '@/lib/cmsServices';
 import { useAdminAuth } from '@/context/AdminAuthContext';
+import Icon from '@/components/ui/Icon';
+import { copyTextToClipboard, formatEnquiryForCopy } from '@/lib/copyEnquiry';
 
 export default function AdminDashboardPage() {
   const { user } = useAdminAuth();
   const [loading, setLoading] = useState(true);
+  const [copiedInquiryId, setCopiedInquiryId] = useState(null);
+  const [toastMessage, setToastMessage] = useState(null);
   const [stats, setStats] = useState({
     totalInquiries: 0,
     newInquiries: 0,
@@ -120,6 +124,23 @@ export default function AdminDashboardPage() {
     };
   }, []);
 
+  const handleCopyRecent = async (inq) => {
+    if (!inq) return;
+    const text = formatEnquiryForCopy(inq);
+    const copied = await copyTextToClipboard(text);
+    if (copied) {
+      setCopiedInquiryId(inq.id);
+      const name = String(inq.customerName || inq.fullName || 'Client').trim();
+      setToastMessage(`Copied enquiry details for ${name}!`);
+      setTimeout(() => {
+        setToastMessage(null);
+      }, 3000);
+      setTimeout(() => {
+        setCopiedInquiryId((curr) => (curr === inq.id ? null : curr));
+      }, 2000);
+    }
+  };
+
   if (loading) {
     return (
       <div className="py-20 flex flex-col items-center justify-center text-center">
@@ -131,6 +152,12 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-8 select-none">
+      {toastMessage && (
+        <div className="fixed top-6 right-6 z-[100050] px-5 py-3 rounded-2xl bg-emerald-950/95 border border-emerald-500/50 text-white text-sm shadow-[0_15px_40px_rgba(0,0,0,0.8)] flex items-center gap-2.5 animate-fadeIn">
+          <Icon name="check_circle" size={18} className="text-emerald-400" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F28C3C]/15 border border-[#F28C3C]/30 text-[#F28C3C] text-xs font-bold uppercase tracking-wider mb-2">
@@ -300,65 +327,162 @@ export default function AdminDashboardPage() {
               No enquiries received yet. Submissions through the contact form will sync here in real time.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-text-muted">
-                    <th className="pb-3 font-semibold">Customer</th>
-                    <th className="pb-3 font-semibold">Shoot Type</th>
-                    <th className="pb-3 font-semibold">Date</th>
-                    <th className="pb-3 font-semibold">Status</th>
-                    <th className="pb-3 font-semibold text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5">
-                  {(recentInquiries ?? []).map((inq, idx) => {
-                    const st = (inq.status || 'New').toLowerCase();
-                    const statusBadgeClass =
-                      st === 'new'
-                        ? 'bg-[#F28C3C]/20 text-[#F28C3C] border-[#F28C3C]/40'
-                        : st === 'contacted'
-                        ? 'bg-blue-500/20 text-blue-300 border-blue-500/40'
-                        : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+            <>
+              <div className="sm:hidden space-y-3">
+                {(recentInquiries ?? []).map((inq, idx) => {
+                  const st = (inq.status || 'New').toLowerCase();
+                  const statusBadgeClass =
+                    st === 'new'
+                      ? 'bg-[#F28C3C]/20 text-[#F28C3C] border-[#F28C3C]/40'
+                      : st === 'contacted'
+                      ? 'bg-blue-500/20 text-blue-300 border-blue-500/40'
+                      : st === 'booked'
+                      ? 'bg-purple-500/20 text-purple-300 border-purple-500/40'
+                      : st === 'lost'
+                      ? 'bg-zinc-600/30 text-zinc-300 border-zinc-500/40'
+                      : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
 
-                    const statusLabel =
-                      st === 'completed' || st === 'resolved' ? 'COMPLETED' : st === 'contacted' ? 'CONTACTED' : 'NEW';
+                  const statusLabel =
+                    st === 'completed' || st === 'resolved'
+                      ? 'COMPLETED'
+                      : st === 'contacted'
+                      ? 'CONTACTED'
+                      : st === 'booked'
+                      ? 'BOOKED'
+                      : st === 'lost'
+                      ? 'LOST'
+                      : 'NEW';
 
-                    return (
-                      <tr key={inq.id ?? `recent-inq-${idx}`} className="transition-colors">
-                        <td className="py-3.5 pr-3">
-                          <div className="font-bold text-white">{inq.customerName || inq.fullName}</div>
+                  return (
+                    <div
+                      key={inq.id ?? `recent-inq-card-${idx}`}
+                      className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-bold text-white truncate">{inq.customerName || inq.fullName}</div>
                           <div className="text-xs text-text-muted">{inq.phone}</div>
-                        </td>
-                        <td className="py-3.5 pr-3 text-xs text-white/90 max-w-[200px] truncate">
-                          {inq.selectedService || inq.serviceType}
-                        </td>
-                        <td className="py-3.5 pr-3 text-xs text-text-muted whitespace-nowrap">
-                          {inq.formattedDate || new Date(inq.createdAt || Date.now()).toLocaleDateString([], {
-                            month: 'short',
-                            day: 'numeric',
-                          })}
-                        </td>
-                        <td className="py-3.5 pr-3">
-                          <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${statusBadgeClass}`}>
-                            {statusLabel}
-                          </span>
-                        </td>
-                        <td className="py-3.5 text-right whitespace-nowrap">
-                          <Link
-                            href="/admin/inquiries"
-                            className="inline-flex items-center gap-1 text-xs text-[#F28C3C] font-semibold"
-                          >
-                            <span>Details</span>
-                            <span className="material-symbols-outlined text-xs">arrow_forward</span>
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </div>
+                        <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border shrink-0 ${statusBadgeClass}`}>
+                          {statusLabel}
+                        </span>
+                      </div>
+                      <div className="text-xs text-white/80 truncate">
+                        {inq.selectedService || inq.serviceType}
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/5">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyRecent(inq)}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all border ${
+                            copiedInquiryId === inq.id
+                              ? 'bg-emerald-500/25 border-emerald-500/50 text-emerald-300'
+                              : 'bg-white/10 border-white/15 text-white'
+                          }`}
+                        >
+                          <Icon name={copiedInquiryId === inq.id ? 'check' : 'content_copy'} size={13} />
+                          <span>{copiedInquiryId === inq.id ? 'Copied!' : 'Copy'}</span>
+                        </button>
+                        <Link
+                          href="/admin/inquiries"
+                          className="inline-flex items-center gap-1 text-xs text-[#F28C3C] font-semibold"
+                        >
+                          <span>Details</span>
+                          <Icon name="arrow_forward" size={13} />
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-text-muted">
+                      <th className="pb-3 font-semibold">Customer</th>
+                      <th className="pb-3 font-semibold">Shoot Type</th>
+                      <th className="pb-3 font-semibold">Date</th>
+                      <th className="pb-3 font-semibold">Status</th>
+                      <th className="pb-3 font-semibold text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/5">
+                    {(recentInquiries ?? []).map((inq, idx) => {
+                      const st = (inq.status || 'New').toLowerCase();
+                      const statusBadgeClass =
+                        st === 'new'
+                          ? 'bg-[#F28C3C]/20 text-[#F28C3C] border-[#F28C3C]/40'
+                          : st === 'contacted'
+                          ? 'bg-blue-500/20 text-blue-300 border-blue-500/40'
+                          : st === 'booked'
+                          ? 'bg-purple-500/20 text-purple-300 border-purple-500/40'
+                          : st === 'lost'
+                          ? 'bg-zinc-600/30 text-zinc-300 border-zinc-500/40'
+                          : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+
+                      const statusLabel =
+                        st === 'completed' || st === 'resolved'
+                          ? 'COMPLETED'
+                          : st === 'contacted'
+                          ? 'CONTACTED'
+                          : st === 'booked'
+                          ? 'BOOKED'
+                          : st === 'lost'
+                          ? 'LOST'
+                          : 'NEW';
+
+                      return (
+                        <tr key={inq.id ?? `recent-inq-${idx}`} className="transition-colors">
+                          <td className="py-3.5 pr-3">
+                            <div className="font-bold text-white">{inq.customerName || inq.fullName}</div>
+                            <div className="text-xs text-text-muted">{inq.phone}</div>
+                          </td>
+                          <td className="py-3.5 pr-3 text-xs text-white/90 max-w-[180px] truncate">
+                            {inq.selectedService || inq.serviceType}
+                          </td>
+                          <td className="py-3.5 pr-3 text-xs text-text-muted whitespace-nowrap">
+                            {inq.formattedDate || new Date(inq.createdAt || Date.now()).toLocaleDateString([], {
+                              month: 'short',
+                              day: 'numeric',
+                            })}
+                          </td>
+                          <td className="py-3.5 pr-3">
+                            <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${statusBadgeClass}`}>
+                              {statusLabel}
+                            </span>
+                          </td>
+                          <td className="py-3.5 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleCopyRecent(inq)}
+                                title={copiedInquiryId === inq.id ? 'Copied!' : 'Copy Enquiry Details'}
+                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all border ${
+                                  copiedInquiryId === inq.id
+                                    ? 'bg-emerald-500/25 border-emerald-500/50 text-emerald-300'
+                                    : 'bg-white/10 border-white/15 text-white'
+                                }`}
+                              >
+                                <Icon name={copiedInquiryId === inq.id ? 'check' : 'content_copy'} size={13} />
+                                <span>{copiedInquiryId === inq.id ? 'Copied!' : 'Copy'}</span>
+                              </button>
+                              <Link
+                                href="/admin/inquiries"
+                                className="inline-flex items-center gap-1 text-xs text-[#F28C3C] font-semibold"
+                              >
+                                <span>Details</span>
+                                <Icon name="arrow_forward" size={13} />
+                              </Link>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
 

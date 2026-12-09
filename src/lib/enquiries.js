@@ -54,6 +54,7 @@ export function normalizeEnquiry(id, raw = {}) {
   const enquiryMessage = raw.enquiryMessage || raw.message || raw.notes || 'No message provided.';
   const city = raw.city || 'Bengaluru';
   const locality = raw.locality || raw.area || '';
+  const locationUrl = raw.locationUrl || raw.googleMapsUrl || raw.mapUrl || '';
   const eventDate = raw.eventDate || raw.date || '';
   const eventStartTime = raw.eventStartTime || raw.startTime || '';
   const eventEndTime = raw.eventEndTime || raw.endTime || '';
@@ -115,6 +116,7 @@ export function normalizeEnquiry(id, raw = {}) {
     message: enquiryMessage,
     city,
     locality,
+    locationUrl,
     eventDate,
     eventStartTime,
     eventEndTime,
@@ -125,6 +127,7 @@ export function normalizeEnquiry(id, raw = {}) {
     sourcePage,
     source: sourcePage,
     createdAt,
+    cloudSynced: Boolean(raw.cloudSynced),
     timestamp: raw.timestamp || null,
     timestampDate,
     formattedDate,
@@ -173,6 +176,7 @@ export function parseFirestoreDoc(doc) {
       data[key] = (val.arrayValue?.values || []).map((v) => v.stringValue || v);
     }
   }
+  data.cloudSynced = true;
   return normalizeEnquiry(data.id, data);
 }
 
@@ -199,6 +203,7 @@ export async function createEnquiry(enquiryData) {
   const enquiryMessage = (enquiryData.enquiryMessage || enquiryData.message || enquiryData.notes || '').trim() || 'No message provided.';
   const city = (enquiryData.city || 'Bengaluru').trim();
   const locality = (enquiryData.locality || enquiryData.area || '').trim();
+  const locationUrl = (enquiryData.locationUrl || enquiryData.googleMapsUrl || enquiryData.mapUrl || '').trim();
   const eventDate = enquiryData.eventDate || enquiryData.date || '';
   const eventStartTime = enquiryData.eventStartTime || enquiryData.startTime || '';
   const eventEndTime = enquiryData.eventEndTime || enquiryData.endTime || '';
@@ -218,6 +223,7 @@ export async function createEnquiry(enquiryData) {
     message: enquiryMessage,
     city,
     locality,
+    locationUrl,
     eventDate,
     eventStartTime,
     eventEndTime,
@@ -330,7 +336,9 @@ export function subscribeToEnquiries({ onData, onError }) {
     const unsubscribe = onSnapshot(
       q,
       (snapshot) => {
-        const items = snapshot.docs.map((docSnap) => normalizeEnquiry(docSnap.id, docSnap.data()));
+        const items = snapshot.docs.map((docSnap) =>
+          normalizeEnquiry(docSnap.id, { ...docSnap.data(), cloudSynced: true })
+        );
         items.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
         onData(items);
       },
@@ -340,7 +348,9 @@ export function subscribeToEnquiries({ onData, onError }) {
           return onSnapshot(
             colRef,
             (fallbackSnap) => {
-              const fallbackItems = fallbackSnap.docs.map((d) => normalizeEnquiry(d.id, d.data()));
+              const fallbackItems = fallbackSnap.docs.map((d) =>
+                normalizeEnquiry(d.id, { ...d.data(), cloudSynced: true })
+              );
               fallbackItems.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
               onData(fallbackItems);
             },
@@ -415,11 +425,16 @@ export async function getEnquiriesFromFirestore({ search = '', status = 'all', s
 }
 
 export async function updateEnquiryStatusInFirestore(id, newStatus, adminEmail = 'admin@reelxpress.com') {
+  const lowerStatus = String(newStatus || '').toLowerCase();
   const normalizedStatus =
-    newStatus.toLowerCase() === 'completed' || newStatus.toLowerCase() === 'resolved'
+    lowerStatus === 'completed' || lowerStatus === 'resolved'
       ? 'Completed'
-      : newStatus.toLowerCase() === 'contacted'
+      : lowerStatus === 'contacted'
       ? 'Contacted'
+      : lowerStatus === 'booked'
+      ? 'Booked'
+      : lowerStatus === 'lost'
+      ? 'Lost'
       : 'New';
 
   const updatedAt = new Date().toISOString();
@@ -546,6 +561,68 @@ export async function updateEnquiryCalendarSyncInFirestore(id, syncData, adminEm
   }
 
   return { success: true, id, ...syncData };
+}
+
+export async function updateEnquiryDetailsInFirestore(id, fields = {}, adminEmail = 'admin@reelxpress.com') {
+  const allowedKeys = [
+    'selectedService',
+    'serviceType',
+    'companyName',
+    'city',
+    'locality',
+    'locationUrl',
+    'eventDate',
+    'date',
+    'eventStartTime',
+    'eventEndTime',
+    'startTime',
+    'endTime',
+    'eventTime',
+    'enquiryMessage',
+    'message',
+  ];
+
+  const payload = {
+    updatedAt: new Date().toISOString(),
+    updatedBy: adminEmail,
+  };
+
+  for (const key of allowedKeys) {
+    if (fields[key] !== undefined) {
+      payload[key] = String(fields[key] ?? '');
+    }
+  }
+
+  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY || firebaseConfig?.apiKey;
+  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || firebaseConfig?.projectId;
+
+  if (apiKey && projectId) {
+    try {
+      const firestoreObj = toFirestoreFields(payload);
+      const mask = Object.keys(payload)
+        .map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`)
+        .join('&');
+      const restUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/${ENQUIRIES_COLLECTION}/${id}?${mask}&key=${apiKey}`;
+
+      const res = await fetch(restUrl, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(firestoreObj),
+      });
+
+      if (res.ok) {
+        return { success: true, id, ...payload };
+      }
+    } catch {}
+  }
+
+  if (db) {
+    const docRef = doc(db, ENQUIRIES_COLLECTION, id);
+    await updateDoc(docRef, payload);
+    return { success: true, id, ...payload };
+  }
+
+  throw new Error('Could not update enquiry details: Firestore database is not accessible.');
 }
 
 export const createInquiry = createEnquiry;
