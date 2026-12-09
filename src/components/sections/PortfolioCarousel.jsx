@@ -35,6 +35,8 @@ function buildCardSlotStyle(diff, totalCards, windowWidth) {
     spacing = Math.min(Math.round(windowWidth * 0.26), 114);
   } else if (isTablet) {
     spacing = 124;
+  } else if (windowWidth < 1320) {
+    spacing = Math.max(122, Math.round(windowWidth * 0.115));
   }
 
   const absDiff = Math.abs(diff);
