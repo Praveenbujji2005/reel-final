@@ -17,13 +17,123 @@ function formatTime(seconds) {
 
 const INITIAL_REELS = normalizeHeroSlides(REEL_PORTFOLIO);
 
+function getWrappedDiff(index, activeIndex, totalCards) {
+  const rawDiff = index - activeIndex;
+  let diff = ((rawDiff % totalCards) + totalCards) % totalCards;
+  if (diff > totalCards / 2) {
+    diff -= totalCards;
+  }
+  return diff;
+}
+
+function buildCardSlotStyle(diff, totalCards, windowWidth) {
+  const isMobile = windowWidth < 640;
+  const isTablet = windowWidth >= 640 && windowWidth < 1024;
+
+  let spacing = 165;
+  if (isMobile) {
+    spacing = Math.min(Math.round(windowWidth * 0.26), 114);
+  } else if (isTablet) {
+    spacing = 124;
+  }
+
+  const absDiff = Math.abs(diff);
+  const maxDesktopSide = totalCards >= 5 ? 3 : totalCards >= 3 ? 1 : 0;
+  const maxTabletSide = totalCards >= 5 ? 2 : totalCards >= 3 ? 1 : 0;
+
+  let tx = 0;
+  let ty = 0;
+  let scale = 1;
+  let rot = 0;
+  let zIndex = 10;
+  let opacity = 1;
+  let filter = 'brightness(1)';
+  let pointerEvents = 'auto';
+
+  if (isMobile) {
+    const cardWidth = Math.min(Math.round(windowWidth * 0.70), 248);
+    const cardGap = 15;
+    const mobileSpacing = cardWidth + cardGap;
+    tx = diff * mobileSpacing;
+    scale = absDiff === 0 ? 1 : 0.94;
+    zIndex = absDiff === 0 ? 30 : Math.max(1, 20 - absDiff);
+    opacity = absDiff === 0 ? 1 : absDiff === 1 ? 0.72 : 0;
+    filter = absDiff === 0 ? 'brightness(1) contrast(1)' : 'brightness(0.8) contrast(0.95)';
+    pointerEvents = absDiff <= 1 ? 'auto' : 'none';
+  } else if (isTablet) {
+    tx = diff * spacing;
+    ty = absDiff === 0 ? 0 : absDiff === 1 ? 10 : absDiff === 2 ? 20 : 30;
+    scale = absDiff === 0 ? 1.08 : absDiff === 1 ? 0.92 : absDiff === 2 ? 0.78 : 0.65;
+    rot = diff === 0 ? 0 : diff < 0 ? (diff === -1 ? -4.5 : diff === -2 ? -9 : -13) : diff === 1 ? 4.5 : diff === 2 ? 9 : 13;
+    zIndex = absDiff === 0 ? 30 : absDiff === 1 ? 20 : absDiff === 2 ? 10 : 5;
+    opacity =
+      absDiff === 0
+        ? 1
+        : absDiff <= maxTabletSide
+        ? absDiff === 1
+          ? 0.9
+          : 0.72
+        : 0;
+    pointerEvents = absDiff <= maxTabletSide ? 'auto' : 'none';
+    filter =
+      absDiff === 0
+        ? 'brightness(1) contrast(1)'
+        : absDiff === 1
+        ? 'brightness(0.9) contrast(0.96)'
+        : absDiff === 2
+        ? 'brightness(0.78) contrast(0.92)'
+        : 'brightness(0.65) contrast(0.88)';
+  } else {
+    tx = diff * spacing;
+    ty = absDiff === 0 ? 0 : absDiff === 1 ? 12 : absDiff === 2 ? 24 : 36;
+    scale = absDiff === 0 ? 1.1 : absDiff === 1 ? 0.95 : absDiff === 2 ? 0.82 : 0.70;
+    rot = diff === 0 ? 0 : diff < 0 ? (diff === -1 ? -5.5 : diff === -2 ? -11 : -16) : diff === 1 ? 5.5 : diff === 2 ? 11 : 16;
+    zIndex = absDiff === 0 ? 30 : absDiff === 1 ? 20 : absDiff === 2 ? 10 : 5;
+    opacity =
+      absDiff === 0
+        ? 1
+        : absDiff <= maxDesktopSide
+        ? absDiff === 1
+          ? 0.94
+          : absDiff === 2
+          ? 0.82
+          : 0.65
+        : 0;
+    pointerEvents = absDiff <= maxDesktopSide ? 'auto' : 'none';
+    filter =
+      absDiff === 0
+        ? 'brightness(1) contrast(1)'
+        : absDiff === 1
+        ? 'brightness(0.92) contrast(0.98)'
+        : absDiff === 2
+        ? 'brightness(0.84) contrast(0.94)'
+        : 'brightness(0.74) contrast(0.90)';
+  }
+
+  if (opacity === 0) {
+    pointerEvents = 'none';
+  }
+
+  return {
+    '--slot-tx': `${tx}px`,
+    '--slot-scale': `${scale}`,
+    transform: isMobile
+      ? `translateX(calc(-50% + ${tx}px)) translateY(-50%) scale(${scale})`
+      : `translateX(calc(-50% + ${tx}px)) translateY(calc(-50% + ${ty}px)) scale(${scale}) rotate(${rot}deg)`,
+    zIndex,
+    opacity,
+    filter,
+    pointerEvents,
+    visibility: opacity === 0 ? 'hidden' : 'visible',
+  };
+}
+
 export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
   const [reels, setReels] = useState(INITIAL_REELS);
   const [activeReelIndex, setActiveReelIndex] = useState(() => Math.floor(INITIAL_REELS.length / 2));
   const [windowWidth, setWindowWidth] = useState(1200);
   const [isMounted, setIsMounted] = useState(false);
   const [isInViewport, setIsInViewport] = useState(false);
-  const [shouldLoadSlides, setShouldLoadSlides] = useState(false);
 
   const containerRef = useRef(null);
   const activeVideoRef = useRef(null);
@@ -64,17 +174,12 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
       setIsInViewport(true);
-      setShouldLoadSlides(true);
       return;
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const visible = Boolean(entry?.isIntersecting);
-        setIsInViewport(visible);
-        if (visible) {
-          setShouldLoadSlides(true);
-        }
+        setIsInViewport(Boolean(entry?.isIntersecting));
       },
       { threshold: 0.05, rootMargin: '200px 0px' }
     );
@@ -84,8 +189,6 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
   }, []);
 
   useEffect(() => {
-    if (!shouldLoadSlides) return;
-
     let isSubscribed = true;
 
     const isPlayableReel = (item) =>
@@ -131,7 +234,7 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
       isSubscribed = false;
       window.removeEventListener('cms-cache-invalidated', handleCmsUpdate);
     };
-  }, [shouldLoadSlides]);
+  }, []);
 
   useEffect(() => {
     function handleResize() {
@@ -167,113 +270,8 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
 
   const getCardStyle = useCallback(
     (index) => {
-      const isMobile = windowWidth < 640;
-      const isTablet = windowWidth >= 640 && windowWidth < 1024;
-
-      let spacing = 165;
-      if (isMobile) {
-        spacing = Math.min(Math.round(windowWidth * 0.26), 114);
-      } else if (isTablet) {
-        spacing = 124;
-      }
-
-      const rawDiff = index - activeReelIndex;
-      let diff = ((rawDiff % totalCards) + totalCards) % totalCards;
-      if (diff > totalCards / 2) {
-        diff -= totalCards;
-      }
-
-      const absDiff = Math.abs(diff);
-      const maxDesktopSide = totalCards >= 7 ? 3 : totalCards >= 5 ? 2 : totalCards >= 3 ? 1 : 0;
-      const maxTabletSide = Math.min(2, maxDesktopSide);
-
-      let tx = 0,
-        ty = 0,
-        scale = 1,
-        rot = 0,
-        zIndex = 10,
-        opacity = 1,
-        filter = 'brightness(1)',
-        pointerEvents = 'auto';
-
-      if (isMobile) {
-        const cardWidth = Math.min(Math.round(windowWidth * 0.70), 248);
-        const cardGap = 15;
-        const mobileSpacing = cardWidth + cardGap;
-        tx = diff * mobileSpacing;
-        ty = 0;
-        rot = 0;
-        scale = absDiff === 0 ? 1 : 0.94;
-        zIndex = absDiff === 0 ? 30 : Math.max(1, 20 - absDiff);
-        opacity = absDiff === 0 ? 1 : absDiff === 1 ? 0.72 : 0;
-        filter = absDiff === 0 ? 'brightness(1) contrast(1)' : 'brightness(0.8) contrast(0.95)';
-        pointerEvents = absDiff <= 1 ? 'auto' : 'none';
-      } else if (isTablet) {
-        tx = diff * spacing;
-        ty = absDiff === 0 ? 0 : absDiff === 1 ? 10 : absDiff === 2 ? 20 : 30;
-        scale = absDiff === 0 ? 1.08 : absDiff === 1 ? 0.92 : absDiff === 2 ? 0.78 : 0.65;
-        rot = diff === 0 ? 0 : diff < 0 ? (diff === -1 ? -4.5 : diff === -2 ? -9 : -13) : diff === 1 ? 4.5 : diff === 2 ? 9 : 13;
-        zIndex = absDiff === 0 ? 30 : absDiff === 1 ? 20 : absDiff === 2 ? 10 : 5;
-        opacity =
-          absDiff === 0
-            ? 1
-            : absDiff <= maxTabletSide
-            ? absDiff === 1
-              ? 0.9
-              : 0.72
-            : 0;
-        pointerEvents = absDiff <= maxTabletSide ? 'auto' : 'none';
-        filter =
-          absDiff === 0
-            ? 'brightness(1) contrast(1)'
-            : absDiff === 1
-            ? 'brightness(0.9) contrast(0.96)'
-            : absDiff === 2
-            ? 'brightness(0.78) contrast(0.92)'
-            : 'brightness(0.65) contrast(0.88)';
-      } else {
-        tx = diff * spacing;
-        ty = absDiff === 0 ? 0 : absDiff === 1 ? 12 : absDiff === 2 ? 24 : 36;
-        scale = absDiff === 0 ? 1.1 : absDiff === 1 ? 0.95 : absDiff === 2 ? 0.82 : 0.70;
-        rot = diff === 0 ? 0 : diff < 0 ? (diff === -1 ? -5.5 : diff === -2 ? -11 : -16) : diff === 1 ? 5.5 : diff === 2 ? 11 : 16;
-        zIndex = absDiff === 0 ? 30 : absDiff === 1 ? 20 : absDiff === 2 ? 10 : 5;
-        opacity =
-          absDiff === 0
-            ? 1
-            : absDiff <= maxDesktopSide
-            ? absDiff === 1
-              ? 0.94
-              : absDiff === 2
-              ? 0.82
-              : 0.65
-            : 0;
-        pointerEvents = absDiff <= maxDesktopSide ? 'auto' : 'none';
-        filter =
-          absDiff === 0
-            ? 'brightness(1) contrast(1)'
-            : absDiff === 1
-            ? 'brightness(0.92) contrast(0.98)'
-            : absDiff === 2
-            ? 'brightness(0.84) contrast(0.94)'
-            : 'brightness(0.74) contrast(0.90)';
-      }
-
-      if (opacity === 0) {
-        pointerEvents = 'none';
-      }
-
-      return {
-        '--slot-tx': `${tx}px`,
-        '--slot-scale': `${scale}`,
-        transform: isMobile
-          ? `translateX(calc(-50% + ${tx}px)) translateY(-50%) scale(${scale})`
-          : `translateX(calc(-50% + ${tx}px)) translateY(calc(-50% + ${ty}px)) scale(${scale}) rotate(${rot}deg)`,
-        zIndex,
-        opacity,
-        filter,
-        pointerEvents,
-        visibility: opacity === 0 ? 'hidden' : 'visible',
-      };
+      const diff = getWrappedDiff(index, activeReelIndex, totalCards);
+      return buildCardSlotStyle(diff, totalCards, windowWidth);
     },
     [activeReelIndex, totalCards, windowWidth]
   );
@@ -498,7 +496,7 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
                 alt={reel.title || 'ReelXpress Visual'}
                 fill
                 sizes="(max-width: 640px) 248px, 275px"
-                loading="lazy"
+                loading={Math.abs(getWrappedDiff(index, activeReelIndex, totalCards)) <= 3 ? 'eager' : 'lazy'}
                 className="object-cover transition-transform duration-500 z-10 pointer-events-none"
                 onError={() => {
                   if (!failedPosters[reelIdKey]) {
@@ -576,6 +574,51 @@ export default function PortfolioCarousel({ onShowToast: _onShowToast } = {}) {
                   />
                 </button>
               )}
+            </div>
+          );
+        })}
+
+        {isMounted && windowWidth >= 1024 && totalCards >= 5 && totalCards < 7 && (
+          totalCards === 6 ? [-3] : [-3, 3]
+        ).map((wingDiff) => {
+          const targetIdx = ((activeReelIndex + wingDiff) % totalCards + totalCards) % totalCards;
+          const reel = reels[targetIdx];
+          if (!reel) return null;
+          const reelIdKey = String(reel.id !== undefined && reel.id !== null ? reel.id : targetIdx);
+          const fallbackPoster = getMediaCdnUrl(`/thumbnails/hero-video-${(targetIdx % 7) + 1}.webp`);
+          const rawPoster = reel.mediaType === 'image' ? (reel.imageUrl || reel.poster || fallbackPoster) : (reel.poster || fallbackPoster);
+          const posterSrc = failedPosters[reelIdKey] ? fallbackPoster : rawPoster;
+          const wingStyle = buildCardSlotStyle(wingDiff, totalCards, windowWidth);
+          return (
+            <div
+              key={`portfolio-wing-${wingDiff}`}
+              suppressHydrationWarning
+              onClick={() => handleCardClick(targetIdx)}
+              style={wingStyle}
+              className="fanned-card cursor-pointer overflow-hidden ring-1 ring-white/10"
+              role="button"
+              tabIndex={0}
+              aria-label={reel.title ? `${reel.title} - Select Reel` : 'Select video'}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleCardClick(targetIdx);
+                }
+              }}
+            >
+              <Image
+                src={posterSrc}
+                alt={reel.title || 'ReelXpress Visual'}
+                fill
+                sizes="275px"
+                loading="eager"
+                className="object-cover transition-transform duration-500 z-10 pointer-events-none"
+                onError={() => {
+                  if (!failedPosters[reelIdKey]) {
+                    setFailedPosters((prev) => ({ ...prev, [reelIdKey]: true }));
+                  }
+                }}
+              />
             </div>
           );
         })}
