@@ -17,7 +17,7 @@ export default function WhatsAppAlertsModal({
   status,
   onStatusChange,
 }) {
-  const [phone, setPhone] = useState('+918431912122');
+  const [phone, setPhone] = useState('+919880161474');
   const [enabled, setEnabled] = useState(true);
   const [greenApiUrl, setGreenApiUrl] = useState('https://api.green-api.com');
   const [greenApiInstanceId, setGreenApiInstanceId] = useState('');
@@ -31,7 +31,7 @@ export default function WhatsAppAlertsModal({
     setFeedback(null);
     setGreenApiToken('');
     if (status) {
-      setPhone(status.phone || '+918431912122');
+      setPhone(status.phone || '+919880161474');
       setEnabled(status.enabled !== false);
       setGreenApiUrl(status.greenApiUrl || 'https://api.green-api.com');
       setGreenApiInstanceId(status.greenApiInstanceId || '');
@@ -164,7 +164,7 @@ export default function WhatsAppAlertsModal({
               Sign up at Green-API and click <span className="text-white font-semibold">Create Instance → Developer (Free)</span>.
             </li>
             <li>
-              Scan the QR code under <span className="text-white font-semibold">WhatsApp → Linked Devices</span> (supports linking <span className="text-white font-semibold">+91 84319 12122</span> to text itself or using a second sender number).
+              Scan the QR code under <span className="text-white font-semibold">WhatsApp → Linked Devices</span> (supports linking <span className="text-white font-semibold">+91 98801 61474</span> to text itself or using a second sender number).
             </li>
             <li>
               Copy your <span className="text-white font-semibold">apiUrl</span>, <span className="text-white font-semibold">idInstance</span>, and <span className="text-white font-semibold">apiTokenInstance</span> below.
@@ -203,7 +203,7 @@ export default function WhatsAppAlertsModal({
               type="text"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="+918431912122"
+              placeholder="+919880161474"
               className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#25D366]/60 font-mono"
             />
           </div>
@@ -266,7 +266,7 @@ export default function WhatsAppAlertsModal({
           {!status?.envConfigured && (
             <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-200 leading-relaxed">
               For permanent production delivery on Vercel, add{' '}
-              <code className="font-mono text-white">WHATSAPP_ADMIN_NUMBER=&quot;+918431912122&quot;</code>,{' '}
+              <code className="font-mono text-white">WHATSAPP_ADMIN_NUMBER=&quot;+919880161474&quot;</code>,{' '}
               <code className="font-mono text-white">GREEN_API_URL</code>,{' '}
               <code className="font-mono text-white">GREEN_API_ID_INSTANCE</code>, and{' '}
               <code className="font-mono text-white">GREEN_API_TOKEN_INSTANCE</code> in Vercel Environment Variables.

@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { formatEnquiryForCopy } from './copyEnquiry.js';
 
-export const DEFAULT_ADMIN_WHATSAPP_NUMBER = '918431912122';
+export const DEFAULT_ADMIN_WHATSAPP_NUMBER = '919880161474';
 export const DEFAULT_GREEN_API_URL = 'https://api.green-api.com';
 
 const REQUEST_TIMEOUT_MS = 12000;

@@ -230,8 +230,8 @@ export default function AdminInquiriesPage() {
   const [whatsappStatus, setWhatsappStatus] = useState({
     configured: false,
     enabled: true,
-    phone: '+918431912122',
-    displayPhone: '+91 84319 12122',
+    phone: '+919880161474',
+    displayPhone: '+91 98801 61474',
     maskedApiKey: '',
     envConfigured: false,
     previewText: '',
