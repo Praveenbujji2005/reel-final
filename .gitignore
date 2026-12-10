@@ -19,7 +19,6 @@ dist/
 
 # Local runtime data & Sensitive enquiry storage
 data/*.json
-data/google_calendar_*.json
 data/enquiries.json
 data/creator_queries.json
 

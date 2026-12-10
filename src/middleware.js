@@ -153,10 +153,6 @@ export async function middleware(request) {
 
   const isAdminWhatsApp = pathname.startsWith('/api/admin/whatsapp');
 
-  const isGoogleCalendarAdmin =
-    pathname.startsWith('/api/google-calendar') &&
-    pathname !== '/api/google-calendar/callback';
-
   if (
     isEnquiryAdminMethod ||
     isCreatorAdminMethod ||
@@ -164,8 +160,7 @@ export async function middleware(request) {
     isCmsSeed ||
     isUpload ||
     isAdminPush ||
-    isAdminWhatsApp ||
-    isGoogleCalendarAdmin
+    isAdminWhatsApp
   ) {
     const auth = await checkAdminAuth(request);
     if (!auth) {
