@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import Icon from '@/components/ui/Icon';
-import { copyTextToClipboard } from '@/lib/copyEnquiry';
 
 export function WhatsAppIcon({ className = 'w-4 h-4' }) {
   return (
@@ -12,41 +11,26 @@ export function WhatsAppIcon({ className = 'w-4 h-4' }) {
   );
 }
 
-const CALLMEBOT_PHRASE = 'I allow callmebot to send me messages';
-
-const PROVIDER_TABS = [
-  { id: 'greenapi', label: 'Green-API', badge: 'Free • Instant' },
-  { id: 'textmebot', label: 'TextMeBot', badge: 'QR Key' },
-  { id: 'callmebot', label: 'CallMeBot', badge: 'Slot Full' },
-];
-
 export default function WhatsAppAlertsModal({
   isOpen,
   onClose,
   status,
   onStatusChange,
 }) {
-  const [provider, setProvider] = useState('greenapi');
   const [phone, setPhone] = useState('+918431912122');
   const [enabled, setEnabled] = useState(true);
   const [greenApiUrl, setGreenApiUrl] = useState('https://api.green-api.com');
   const [greenApiInstanceId, setGreenApiInstanceId] = useState('');
   const [greenApiToken, setGreenApiToken] = useState('');
-  const [textmebotApiKey, setTextmebotApiKey] = useState('');
-  const [callmebotApiKey, setCallmebotApiKey] = useState('');
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
-  const [copiedPhrase, setCopiedPhrase] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
   useEffect(() => {
     if (!isOpen) return;
     setFeedback(null);
     setGreenApiToken('');
-    setTextmebotApiKey('');
-    setCallmebotApiKey('');
     if (status) {
-      setProvider(status.provider || 'greenapi');
       setPhone(status.phone || '+918431912122');
       setEnabled(status.enabled !== false);
       setGreenApiUrl(status.greenApiUrl || 'https://api.green-api.com');
@@ -56,23 +40,12 @@ export default function WhatsAppAlertsModal({
 
   if (!isOpen) return null;
 
-  const handleCopyPhrase = async () => {
-    const ok = await copyTextToClipboard(CALLMEBOT_PHRASE);
-    if (ok) {
-      setCopiedPhrase(true);
-      setTimeout(() => setCopiedPhrase(false), 2000);
-    }
-  };
-
   const buildPayload = () => ({
-    provider,
     phone: phone.trim(),
     enabled,
     greenApiUrl: greenApiUrl.trim() || undefined,
     greenApiInstanceId: greenApiInstanceId.trim() || undefined,
     greenApiToken: greenApiToken.trim() || undefined,
-    textmebotApiKey: textmebotApiKey.trim() || undefined,
-    callmebotApiKey: callmebotApiKey.trim() || undefined,
   });
 
   const handleSave = async (e) => {
@@ -92,13 +65,11 @@ export default function WhatsAppAlertsModal({
       }
       onStatusChange?.(data);
       setGreenApiToken('');
-      setTextmebotApiKey('');
-      setCallmebotApiKey('');
       setFeedback({
         type: 'success',
         text: data.configured
-          ? `Saved! Auto-alerts via ${data.provider} are ${data.enabled ? 'active' : 'paused'} for ${data.displayPhone}.`
-          : 'Saved preferences. Enter your provider credentials to activate auto-sending.',
+          ? `Saved! Green-API WhatsApp alerts ${data.enabled ? 'active' : 'paused'} for ${data.displayPhone}.`
+          : 'Saved preferences. Enter Green-API idInstance and apiTokenInstance to activate.',
       });
     } catch (err) {
       setFeedback({
@@ -126,7 +97,7 @@ export default function WhatsAppAlertsModal({
       }
       setFeedback({
         type: 'success',
-        text: `Test WhatsApp sent to ${data.phone} via ${data.provider}. Check your WhatsApp!`,
+        text: `Test WhatsApp sent to ${data.phone}. Check your WhatsApp messages!`,
       });
     } catch (err) {
       setFeedback({
@@ -158,7 +129,7 @@ export default function WhatsAppAlertsModal({
                 Auto WhatsApp Alerts
               </h3>
               <p className="text-xs text-text-muted">
-                Send new enquiry details automatically to your WhatsApp number.
+                Send new enquiry details automatically to your WhatsApp via Green-API.
               </p>
             </div>
           </div>
@@ -173,121 +144,33 @@ export default function WhatsAppAlertsModal({
           </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          {PROVIDER_TABS.map((tab) => {
-            const active = provider === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setProvider(tab.id);
-                  setFeedback(null);
-                }}
-                className={`px-2.5 py-2 rounded-xl border text-left cursor-pointer transition-all ${
-                  active
-                    ? 'bg-[#25D366]/15 border-[#25D366]/50 text-white'
-                    : 'bg-white/[0.03] border-white/10 text-text-muted'
-                }`}
-              >
-                <div className="text-xs font-bold truncate">{tab.label}</div>
-                <div className={`text-[10px] mt-0.5 truncate ${active ? 'text-[#25D366]' : 'text-white/50'}`}>
-                  {tab.badge}
-                </div>
-              </button>
-            );
-          })}
+        <div className="mt-4 rounded-xl bg-white/[0.03] border border-white/10 p-3.5 space-y-2 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-bold text-white uppercase tracking-wider text-[11px]">
+              Green-API Free Setup
+            </span>
+            <a
+              href="https://console.green-api.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#25D366] font-semibold inline-flex items-center gap-1 text-[11px]"
+            >
+              <span>Open Green-API Console</span>
+              <Icon name="open_in_new" size={12} />
+            </a>
+          </div>
+          <ol className="list-decimal list-inside space-y-1 text-text-muted leading-relaxed">
+            <li>
+              Sign up at Green-API and click <span className="text-white font-semibold">Create Instance → Developer (Free)</span>.
+            </li>
+            <li>
+              Scan the QR code under <span className="text-white font-semibold">WhatsApp → Linked Devices</span> (supports linking <span className="text-white font-semibold">+91 84319 12122</span> to text itself or using a second sender number).
+            </li>
+            <li>
+              Copy your <span className="text-white font-semibold">apiUrl</span>, <span className="text-white font-semibold">idInstance</span>, and <span className="text-white font-semibold">apiTokenInstance</span> below.
+            </li>
+          </ol>
         </div>
-
-        {provider === 'greenapi' && (
-          <div className="mt-3 rounded-xl bg-white/[0.03] border border-white/10 p-3.5 space-y-2 text-xs">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-white uppercase tracking-wider text-[11px]">
-                Free Instant Setup (No Waitlist)
-              </span>
-              <a
-                href="https://console.green-api.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#25D366] font-semibold inline-flex items-center gap-1 text-[11px]"
-              >
-                <span>Open Green-API Console</span>
-                <Icon name="open_in_new" size={12} />
-              </a>
-            </div>
-            <ol className="list-decimal list-inside space-y-1 text-text-muted leading-relaxed">
-              <li>
-                Sign up at Green-API and click <span className="text-white font-semibold">Create Instance → Developer (Free)</span> — free unlimited messages to up to 3 numbers.
-              </li>
-              <li>
-                Link a WhatsApp sender number (your business number or secondary phone) by scanning the QR code under <span className="text-white font-semibold">WhatsApp → Linked Devices</span>.
-              </li>
-              <li>
-                Copy your <span className="text-white font-semibold">apiUrl</span>, <span className="text-white font-semibold">idInstance</span>, and <span className="text-white font-semibold">apiTokenInstance</span> below.
-              </li>
-            </ol>
-          </div>
-        )}
-
-        {provider === 'textmebot' && (
-          <div className="mt-3 rounded-xl bg-white/[0.03] border border-white/10 p-3.5 space-y-2 text-xs">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-white uppercase tracking-wider text-[11px]">
-                TextMeBot Setup
-              </span>
-              <a
-                href="https://textmebot.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#25D366] font-semibold inline-flex items-center gap-1 text-[11px]"
-              >
-                <span>Open TextMeBot</span>
-                <Icon name="open_in_new" size={12} />
-              </a>
-            </div>
-            <ol className="list-decimal list-inside space-y-1 text-text-muted leading-relaxed">
-              <li>Request an API key with your email on TextMeBot.</li>
-              <li>Follow the email link to scan the WhatsApp QR code on your sender device.</li>
-              <li>Paste your <span className="text-white font-semibold">TextMeBot API Key</span> below.</li>
-            </ol>
-          </div>
-        )}
-
-        {provider === 'callmebot' && (
-          <div className="mt-3 rounded-xl bg-amber-500/10 border border-amber-500/25 p-3.5 space-y-2 text-xs">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-amber-200 uppercase tracking-wider text-[11px]">
-                CallMeBot Shared Bot Note
-              </span>
-              <a
-                href="https://www.callmebot.com/blog/free-api-whatsapp-messages/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-amber-300 font-semibold inline-flex items-center gap-1 text-[11px]"
-              >
-                <span>Check Slot Status</span>
-                <Icon name="open_in_new" size={12} />
-              </a>
-            </div>
-            <p className="text-amber-100/80 leading-relaxed">
-              CallMeBot frequently pauses new free registrations when shared bot slots are full. Switch to the <span className="font-bold text-white">Green-API</span> tab above for immediate free setup, or paste an existing CallMeBot key below.
-            </p>
-            <div className="inline-flex flex-wrap items-center gap-1.5">
-              <span className="text-amber-200">Activation text:</span>
-              <code className="px-1.5 py-0.5 rounded bg-black/40 border border-white/10 text-[#25D366] text-[11px] font-mono">
-                {CALLMEBOT_PHRASE}
-              </code>
-              <button
-                type="button"
-                onClick={handleCopyPhrase}
-                className="px-2 py-0.5 rounded bg-white/10 text-white text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Icon name={copiedPhrase ? 'check' : 'content_copy'} size={11} />
-                <span>{copiedPhrase ? 'Copied' : 'Copy'}</span>
-              </button>
-            </div>
-          </div>
-        )}
 
         <form onSubmit={handleSave} className="mt-4 space-y-3">
           <div className="flex items-center justify-between rounded-xl bg-white/[0.03] border border-white/10 px-3.5 py-2.5">
@@ -295,8 +178,8 @@ export default function WhatsAppAlertsModal({
               <div className="text-xs font-bold text-white">Auto-Send on New Enquiry</div>
               <div className="text-[11px] text-text-muted">
                 {status?.configured
-                  ? `Active provider: ${status.provider} (${status.maskedApiKey})`
-                  : 'Enter credentials below to activate'}
+                  ? `Green-API configured (${status.maskedApiKey})`
+                  : 'Enter Green-API credentials below to activate'}
               </div>
             </div>
             <button
@@ -325,91 +208,49 @@ export default function WhatsAppAlertsModal({
             />
           </div>
 
-          {provider === 'greenapi' && (
-            <div className="space-y-2.5">
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1">
-                  Green-API Host URL (apiUrl)
-                </label>
-                <input
-                  type="text"
-                  value={greenApiUrl}
-                  onChange={(e) => setGreenApiUrl(e.target.value)}
-                  placeholder="https://1101.api.green-api.com"
-                  className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/15 text-xs sm:text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#25D366]/60 font-mono"
-                />
-              </div>
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1">
+              Green-API Host URL (apiUrl)
+            </label>
+            <input
+              type="text"
+              value={greenApiUrl}
+              onChange={(e) => setGreenApiUrl(e.target.value)}
+              placeholder="https://1101.api.green-api.com"
+              className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/15 text-xs sm:text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#25D366]/60 font-mono"
+            />
+          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1">
-                    idInstance
-                  </label>
-                  <input
-                    type="text"
-                    value={greenApiInstanceId}
-                    onChange={(e) => setGreenApiInstanceId(e.target.value)}
-                    placeholder="e.g. 1101987654"
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#25D366]/60 font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1">
-                    apiTokenInstance
-                  </label>
-                  <input
-                    type="password"
-                    value={greenApiToken}
-                    onChange={(e) => setGreenApiToken(e.target.value)}
-                    placeholder={
-                      status?.maskedGreenApiToken
-                        ? `Saved (${status.maskedGreenApiToken})`
-                        : 'Paste token'
-                    }
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white placeholder-white/35 focus:outline-none focus:border-[#25D366]/60 font-mono"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {provider === 'textmebot' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1">
-                TextMeBot API Key
+                idInstance
+              </label>
+              <input
+                type="text"
+                value={greenApiInstanceId}
+                onChange={(e) => setGreenApiInstanceId(e.target.value)}
+                placeholder="e.g. 1101987654"
+                className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#25D366]/60 font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1">
+                apiTokenInstance
               </label>
               <input
                 type="password"
-                value={textmebotApiKey}
-                onChange={(e) => setTextmebotApiKey(e.target.value)}
+                value={greenApiToken}
+                onChange={(e) => setGreenApiToken(e.target.value)}
                 placeholder={
-                  status?.maskedTextMeBotKey
-                    ? `Saved (${status.maskedTextMeBotKey})`
-                    : 'Paste TextMeBot apikey'
+                  status?.maskedGreenApiToken
+                    ? `Saved (${status.maskedGreenApiToken})`
+                    : 'Paste token'
                 }
                 className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white placeholder-white/35 focus:outline-none focus:border-[#25D366]/60 font-mono"
               />
             </div>
-          )}
-
-          {provider === 'callmebot' && (
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1">
-                CallMeBot API Key
-              </label>
-              <input
-                type="password"
-                value={callmebotApiKey}
-                onChange={(e) => setCallmebotApiKey(e.target.value)}
-                placeholder={
-                  status?.maskedCallMeBotKey
-                    ? `Saved (${status.maskedCallMeBotKey})`
-                    : 'e.g. 1234567'
-                }
-                className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white placeholder-white/35 focus:outline-none focus:border-[#25D366]/60 font-mono"
-              />
-            </div>
-          )}
+          </div>
 
           {status?.previewText && (
             <div className="rounded-xl bg-black/40 border border-white/10 p-3">
@@ -425,24 +266,10 @@ export default function WhatsAppAlertsModal({
           {!status?.envConfigured && (
             <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-200 leading-relaxed">
               For permanent production delivery on Vercel, add{' '}
-              {provider === 'greenapi' ? (
-                <>
-                  <code className="font-mono text-white">WHATSAPP_PROVIDER=&quot;greenapi&quot;</code>,{' '}
-                  <code className="font-mono text-white">GREEN_API_URL</code>,{' '}
-                  <code className="font-mono text-white">GREEN_API_ID_INSTANCE</code>,{' '}
-                  <code className="font-mono text-white">GREEN_API_TOKEN_INSTANCE</code>
-                </>
-              ) : provider === 'textmebot' ? (
-                <>
-                  <code className="font-mono text-white">WHATSAPP_PROVIDER=&quot;textmebot&quot;</code>,{' '}
-                  <code className="font-mono text-white">TEXTMEBOT_API_KEY</code>
-                </>
-              ) : (
-                <>
-                  <code className="font-mono text-white">CALLMEBOT_API_KEY</code>
-                </>
-              )}{' '}
-              and <code className="font-mono text-white">WHATSAPP_ADMIN_NUMBER=&quot;+918431912122&quot;</code> in Vercel Environment Variables.
+              <code className="font-mono text-white">WHATSAPP_ADMIN_NUMBER=&quot;+918431912122&quot;</code>,{' '}
+              <code className="font-mono text-white">GREEN_API_URL</code>,{' '}
+              <code className="font-mono text-white">GREEN_API_ID_INSTANCE</code>, and{' '}
+              <code className="font-mono text-white">GREEN_API_TOKEN_INSTANCE</code> in Vercel Environment Variables.
             </div>
           )}
 

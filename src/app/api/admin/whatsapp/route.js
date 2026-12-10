@@ -51,7 +51,6 @@ export async function POST(request) {
     }
 
     const body = await request.json().catch(() => ({}));
-    const provider = typeof body.provider === 'string' ? sanitizeString(body.provider, 24) : undefined;
     const phone = typeof body.phone === 'string' ? sanitizeString(body.phone, 30) : undefined;
     const enabled = typeof body.enabled === 'boolean' ? body.enabled : undefined;
     const greenApiUrl =
@@ -64,26 +63,13 @@ export async function POST(request) {
       typeof body.greenApiToken === 'string'
         ? sanitizeString(body.greenApiToken, 160)
         : undefined;
-    const textmebotApiKey =
-      typeof body.textmebotApiKey === 'string'
-        ? sanitizeString(body.textmebotApiKey, 160)
-        : undefined;
-    const callmebotApiKey =
-      typeof body.callmebotApiKey === 'string'
-        ? sanitizeString(body.callmebotApiKey, 160)
-        : typeof body.apiKey === 'string'
-        ? sanitizeString(body.apiKey, 160)
-        : undefined;
 
     const { status, storageTarget } = saveWhatsAppAlertSettings({
-      provider,
       phone,
       enabled,
       greenApiUrl,
       greenApiInstanceId,
       greenApiToken,
-      textmebotApiKey,
-      callmebotApiKey,
     });
 
     return NextResponse.json({
@@ -113,7 +99,6 @@ export async function PUT(request) {
     const messageText = formatEnquiryWhatsAppText(body.enquiry || SAMPLE_ENQUIRY);
 
     const result = await sendWhatsAppAlert(messageText, {
-      provider: typeof body.provider === 'string' ? sanitizeString(body.provider, 24) : undefined,
       phone:
         typeof body.phone === 'string' && body.phone.trim()
           ? sanitizeString(body.phone, 30)
@@ -129,16 +114,6 @@ export async function PUT(request) {
       greenApiToken:
         typeof body.greenApiToken === 'string' && body.greenApiToken.trim()
           ? sanitizeString(body.greenApiToken, 160)
-          : undefined,
-      textmebotApiKey:
-        typeof body.textmebotApiKey === 'string' && body.textmebotApiKey.trim()
-          ? sanitizeString(body.textmebotApiKey, 160)
-          : undefined,
-      callmebotApiKey:
-        typeof body.callmebotApiKey === 'string' && body.callmebotApiKey.trim()
-          ? sanitizeString(body.callmebotApiKey, 160)
-          : typeof body.apiKey === 'string' && body.apiKey.trim()
-          ? sanitizeString(body.apiKey, 160)
           : undefined,
       forceSend: true,
     });
