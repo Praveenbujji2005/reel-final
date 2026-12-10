@@ -20,6 +20,7 @@ import { isRequestAdmin } from '@/lib/auth';
 import { sanitizeString, validateEmail, validatePhone } from '@/lib/sanitize';
 import { sendLeadToGoogleSheet } from '@/lib/googleSheetsLeads';
 import { sendNewEnquiryPushNotification } from '@/lib/webPushServer';
+import { sendNewEnquiryWhatsAppAlert } from '@/lib/whatsappNotifier';
 
 const rateLimitMap = new Map();
 
@@ -155,6 +156,7 @@ export async function POST(request) {
       await Promise.allSettled([
         sendLeadToGoogleSheet(enquiryPayload),
         sendNewEnquiryPushNotification(enquiryPayload),
+        sendNewEnquiryWhatsAppAlert(enquiryPayload),
       ]);
     });
 

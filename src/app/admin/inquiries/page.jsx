@@ -15,6 +15,9 @@ import {
 import GoogleCalendarSettingsModal, {
   GoogleCalendarIcon,
 } from '@/components/admin/GoogleCalendarSettingsModal';
+import WhatsAppAlertsModal, {
+  WhatsAppIcon,
+} from '@/components/admin/WhatsAppAlertsModal';
 
 const PAGE_SIZE = 10;
 const FIREBASE_PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'reelxpress-a862c';
@@ -236,6 +239,16 @@ export default function AdminInquiriesPage() {
   const [syncingInquiryId, setSyncingInquiryId] = useState(null);
   const [isCalendarModalOpen, setIsCalendarModalOpen] = useState(false);
   const [pendingCalendarEnquiry, setPendingCalendarEnquiry] = useState(null);
+  const [whatsappStatus, setWhatsappStatus] = useState({
+    configured: false,
+    enabled: true,
+    phone: '+918431912122',
+    displayPhone: '+91 84319 12122',
+    maskedApiKey: '',
+    envConfigured: false,
+    previewText: '',
+  });
+  const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
   const [validationModal, setValidationModal] = useState({
     isOpen: false,
     title: '',
@@ -258,8 +271,19 @@ export default function AdminInquiriesPage() {
     }
   };
 
+  const refreshWhatsAppStatus = async () => {
+    try {
+      const res = await fetch('/api/admin/whatsapp', { cache: 'no-store' });
+      const data = await res.json();
+      if (data.success) {
+        setWhatsappStatus(data);
+      }
+    } catch {}
+  };
+
   useEffect(() => {
     refreshCalendarStatus();
+    refreshWhatsAppStatus();
 
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -941,6 +965,32 @@ export default function AdminInquiriesPage() {
             ) : (
               <span className="w-2 h-2 rounded-full bg-amber-400 ml-0.5" />
             )}
+          </button>
+
+          <button
+            onClick={() => setIsWhatsAppModalOpen(true)}
+            className={`px-4 py-2.5 rounded-xl border font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all active:scale-95 shadow-md ${
+              whatsappStatus?.configured && whatsappStatus?.enabled
+                ? 'bg-[#25D366]/15 border-[#25D366]/40 text-[#25D366]'
+                : 'bg-white/[0.06] border-white/15 text-white/80'
+            }`}
+            title="Auto WhatsApp Alert Settings"
+          >
+            <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+            <span>
+              {whatsappStatus?.configured
+                ? whatsappStatus.enabled
+                  ? 'WhatsApp ON'
+                  : 'WhatsApp Paused'
+                : 'WhatsApp Alerts'}
+            </span>
+            <span
+              className={`w-2 h-2 rounded-full ml-0.5 ${
+                whatsappStatus?.configured && whatsappStatus?.enabled
+                  ? 'bg-[#25D366] animate-pulse'
+                  : 'bg-amber-400'
+              }`}
+            />
           </button>
 
           <button
@@ -1755,6 +1805,15 @@ export default function AdminInquiriesPage() {
           }
         }}
         pendingEnquiry={pendingCalendarEnquiry}
+      />
+
+      <WhatsAppAlertsModal
+        isOpen={isWhatsAppModalOpen}
+        onClose={() => setIsWhatsAppModalOpen(false)}
+        status={whatsappStatus}
+        onStatusChange={(nextStatus) => {
+          setWhatsappStatus(nextStatus);
+        }}
       />
 
       {validationModal.isOpen && (
